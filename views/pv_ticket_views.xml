@@ -15,6 +15,7 @@
                 <field name="of" optional="show"/>
                 <field name="tipo_ticket" optional="hide"/>
                 <field name="certificado_id" optional="hide"/>
+                <field name="dias_atraso_carga" optional="hide"/>
                 <field name="concesionario_id" optional="hide"/>
                 <field name="sistema_id" optional="hide"/>
                 <field name="subsistema_id" optional="hide"/>
@@ -109,6 +110,8 @@
                             <field name="maquina_id" readonly="estado != 'borrador'" domain="[('estado', 'not in', ('liberada', 'pendiente'))]"/>
                             <field name="tipo_ticket" readonly="1" force_save="1"/>
                             <field name="certificado_id" readonly="1"/>
+                            <field name="cargado_con_plazo_vencido" readonly="1" invisible="not cargado_con_plazo_vencido"/>
+                            <field name="dias_atraso_carga" readonly="1" invisible="not cargado_con_plazo_vencido"/>
                             <field name="cliente_id" readonly="1"/>
                             <field name="concesionario_id" readonly="1"/>
                             <field name="garantia_vigente" readonly="1"/>
@@ -271,6 +274,7 @@
                 <filter string="Garantía Comercial" name="garantia_comercial" domain="[('tipo_garantia', '=', 'comercial')]"/>
                 <filter string="Máquina en garantía" name="en_garantia" domain="[('garantia_vigente', '=', True)]"/>
                 <filter string="Máquina fuera de garantía" name="fuera_garantia" domain="[('garantia_vigente', '=', False)]"/>
+                <filter string="Cargados con plazo vencido" name="plazo_vencido" domain="[('cargado_con_plazo_vencido', '=', True)]"/>
                 <filter string="Medidas Vencidas" name="medidas_vencidas" domain="[('medidas_vencidas_count', '>', 0)]"/>
                 <separator/>
                 <filter string="Cliente" name="group_cliente" context="{'group_by': 'cliente_id'}"/>

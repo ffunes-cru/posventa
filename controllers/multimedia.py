@@ -5,7 +5,7 @@ import os
 import re
 import shutil
 from markupsafe import Markup, escape
-from odoo import http, _
+from odoo import http
 from odoo.http import request
 from odoo.addons.posventa.models.pv_ticket_multimedia import get_staging_root
 
@@ -25,7 +25,9 @@ def _error(message, status=400):
 
 class PosventaMultimediaController(http.Controller):
 
-    @http.route('/posventa/ticket/upload_chunk', type='http', auth='user', methods=['POST'], csrf=False)
+    # Con CSRF: el navegador manda el token (static/src/shared/chunk_upload.js), así otro sitio no puede subir
+    # archivos a un reclamo usando la sesión del concesionario.
+    @http.route('/posventa/ticket/upload_chunk', type='http', auth='user', methods=['POST'])
     def upload_chunk(self, **post):
         """Recibe un chunk binario de un archivo pesado y lo almacena en staging.
 
@@ -158,7 +160,7 @@ class PosventaMultimediaController(http.Controller):
         })
         shutil.rmtree(staging_dir, ignore_errors=True)
         ticket.sudo().message_post(
-            body=Markup(_("📎 <b>Archivo adjuntado:</b> %s")) % escape(filename),
+            body=Markup(ticket.env._("📎 <b>Archivo adjuntado:</b> %s")) % escape(filename),
             message_type='comment',
             subtype_xmlid='mail.mt_note',
             attachment_ids=[attachment.id],
