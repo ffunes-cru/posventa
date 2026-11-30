@@ -172,6 +172,8 @@ def _maquina_de_estados(caso, estadisticas):
 
         @rule(ticket=tickets, rol=ROL_CONCESIONARIO)
         def enviar(self, ticket, rol):
+            if not env['pv.ticket'].browse(ticket).exists():
+                return  # el borrador se descartó al liberar o transferir la máquina
             dueno = env['pv.ticket'].browse(ticket).concesionario_id
             actor = self._actor(rol, dueno)
             hecho = self._intentar(
@@ -183,6 +185,8 @@ def _maquina_de_estados(caso, estadisticas):
               accion=st.sampled_from(['tomar', 'aceptar', 'cerrar', 'rechazar',
                                       'a_abierto', 'a_en_proceso', 'a_borrador', 'a_aceptado']))
         def operar(self, ticket, rol, accion):
+            if not env['pv.ticket'].browse(ticket).exists():
+                return  # el borrador se descartó al liberar o transferir la máquina
             if accion in ('a_borrador', 'a_aceptado') and rol == 'staff':
                 rol = 'admin'  # los retrocesos de admin, casi siempre los intenta el admin
             actor = self._actor(rol, env['pv.ticket'].browse(ticket).concesionario_id)
@@ -303,7 +307,7 @@ def _maquina_de_estados(caso, estadisticas):
 
         @invariant()
         def transiciones_de_reclamo_permitidas(self):
-            for ticket in env['pv.ticket'].browse(list(self.estado_ticket)):
+            for ticket in env['pv.ticket'].browse(list(self.estado_ticket)).exists():
                 anterior, actual = self.estado_ticket[ticket.id], ticket.estado
                 assert anterior == actual or (anterior, actual) in TRANSICIONES, \
                     f'{ticket.name}: {anterior} -> {actual} no es una transición válida'
@@ -313,7 +317,7 @@ def _maquina_de_estados(caso, estadisticas):
 
         @invariant()
         def datos_que_exige_cada_estado(self):
-            for t in env['pv.ticket'].browse(list(self.estado_ticket)):
+            for t in env['pv.ticket'].browse(list(self.estado_ticket)).exists():
                 if t.estado in ('en_proceso', 'aceptado', 'rechazado', 'cerrado'):
                     assert t.responsable_id and t.fecha_primera_atencion, f'{t.name} en {t.estado} sin responsable'
                 if t.estado in ('aceptado', 'cerrado'):
@@ -351,7 +355,7 @@ def _maquina_de_estados(caso, estadisticas):
 
         @invariant()
         def cada_uno_ve_solo_lo_suyo(self):
-            tickets = env['pv.ticket'].browse(list(self.estado_ticket))
+            tickets = env['pv.ticket'].browse(list(self.estado_ticket)).exists()
             maquinas = env['pv.maquina'].search([('of', 'like', 'OF-PROP-')])
             for actor, conc in concesionarios.items():
                 ve = self._como(actor, env['pv.ticket']).search([('id', 'in', tickets.ids)])

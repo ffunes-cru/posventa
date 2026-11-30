@@ -141,6 +141,10 @@ class PvMaquina(models.Model):
     def _get_certificados_vigentes(self):
         return self.certificado_ids.filtered(lambda c: c.active and c.estado_certificado == 'vigente')
 
+    def _get_certificados_para_reclamo(self):
+        """Certificados que respaldan un reclamo: vigentes y vencidos (el vencimiento no bloquea, se registra)."""
+        return self.certificado_ids.filtered(lambda c: c._respalda_reclamos())
+
     def _get_proximo_certificado_info(self):
         """Próximo certificado a cargar y su plazo nominal (alertas del portal)."""
         self.ensure_one()
@@ -195,7 +199,7 @@ class PvMaquina(models.Model):
                 'estado': t.estado,
                 'descripcion': (t.descripcion or '')[:100],
             } for t in self.ticket_ids.sorted('create_date', reverse=True)[:20]],
-            'puede_crear_ticket': self.estado not in ESTADOS_MAQUINA_SIN_TICKETS and bool(self._get_certificados_vigentes()),
+            'puede_crear_ticket': self.estado not in ESTADOS_MAQUINA_SIN_TICKETS and bool(self._get_certificados_para_reclamo()),
             'puede_crear_certificado': self.estado != 'pendiente' and puede_operar,
             'puede_transferir': self.estado == 'stock' and sin_tramite,
             'puede_solicitar_liberacion': self.estado in ESTADOS_LIBERABLES and sin_tramite,
