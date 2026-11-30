@@ -128,6 +128,11 @@ class PvCertificado(models.Model):
         for rec in self:
             rec.name = f"{dict(TIPO_CERTIFICADO).get(rec.tipo, '')} - {rec.maquina_id.sudo().of or ''}"
 
+    def _respalda_reclamos(self):
+        """Un certificado vencido sigue respaldando reclamos (queda registrado el atraso); uno archivado, no."""
+        self.ensure_one()
+        return self.active and self.estado_certificado in ('vigente', 'vencido')
+
     def _es_vigente_para_reclamos(self):
         self.ensure_one()
         return (self.active and self.estado_certificado == 'vigente'

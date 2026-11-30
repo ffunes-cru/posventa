@@ -234,14 +234,27 @@ class TestMaquinaCertificados(TestPosventaCommon):
         # Mark FRU as expired
         fru.sudo().write({'estado_certificado': 'vencido'})
 
-        # Creating ticket with expired certificate raises ValidationError
+        # Un certificado vencido no bloquea el reclamo (queda la trazabilidad al enviarlo)
+        ticket = self.env['pv.ticket'].create({
+            'maquina_id': maquina.id,
+            'certificado_id': fru.id,
+            'desvio_tipo_id': self.desvio_rotura.id,
+            'descripcion': 'Test con certificado vencido',
+        })
+        self.assertEqual(ticket.estado, 'borrador')
+        self.assertTrue(maquina._get_proximo_certificado_info() is not None)
+        self.assertTrue(maquina.get_portal_detail_data()['puede_crear_ticket'])
+
+        # Con el certificado archivado sí se rechaza
+        fru.sudo().write({'estado_certificado': 'archivado_manual'})
         with self.assertRaises(ValidationError):
             self.env['pv.ticket'].create({
                 'maquina_id': maquina.id,
                 'certificado_id': fru.id,
                 'desvio_tipo_id': self.desvio_rotura.id,
-                'descripcion': 'Test error con certificado vencido',
+                'descripcion': 'Test con certificado archivado',
             })
+        fru.sudo().write({'estado_certificado': 'vencido'})
 
         # FRU cannot be re-uploaded/renewed on this machine
         with self.assertRaises(ValidationError):
@@ -294,14 +307,13 @@ class TestMaquinaCertificados(TestPosventaCommon):
         # Expire FEU 1 (past 90 days)
         feu_1.sudo().write({'estado_certificado': 'vencido'})
 
-        # Cannot create new tickets on expired FEU 1
-        with self.assertRaises(ValidationError):
-            self.env['pv.ticket'].create({
-                'maquina_id': maquina.id,
-                'certificado_id': feu_1.id,
-                'desvio_tipo_id': self.desvio_rotura.id,
-                'descripcion': 'Reclamo sobre FEU vencido',
-            })
+        # Se puede crear un reclamo sobre el FEU 1 vencido (no bloquea)
+        self.env['pv.ticket'].create({
+            'maquina_id': maquina.id,
+            'certificado_id': feu_1.id,
+            'desvio_tipo_id': self.desvio_rotura.id,
+            'descripcion': 'Reclamo sobre FEU vencido',
+        })
 
         # FEU SÍ se puede renovar: concessionaire uploads FEU 2
         feu_2 = self.env['pv.certificado'].create({
@@ -559,3 +571,36 @@ class TestMaquinaCertificados(TestPosventaCommon):
         self.assertEqual(cpm.estado_certificado, 'vigente')
         self.assertEqual(maquina.estado, 'vendida')
 
+    def test_11_reclamo_enviado_con_plazo_vencido_deja_trazabilidad(self):
+        """Enviar con el certificado vencido no se bloquea: se marca el reclamo y se cuentan los días de atraso."""
+        maquina = self.env['pv.maquina'].create({
+            'tipo': 'plantor', 'of': 'OF-TEST-ATRASO', 'concesionario_id': self.concesionario_a.id,
+        })
+        fru = self.env['pv.certificado'].create({
+            'maquina_id': maquina.id, 'tipo': 'fru', 'fecha': fields.Date.today(),
+            'archivo': DUMMY_PDF_BASE64, 'archivo_nombre': 'fru.pdf',
+        })
+        en_plazo = self.env['pv.ticket'].with_user(self.user_concesionario_a).create({
+            'maquina_id': maquina.id, 'desvio_tipo_id': self.desvio_rotura.id, 'descripcion': 'En plazo',
+        })
+        tarde = self.env['pv.ticket'].with_user(self.user_concesionario_a).create({
+            'maquina_id': maquina.id, 'desvio_tipo_id': self.desvio_rotura.id, 'descripcion': 'Tarde',
+        })
+        for t in (en_plazo, tarde):
+            t.with_user(self.user_concesionario_a).portal_adjuntar_archivo('foto.png', DUMMY_PDF_BASE64, 'image/png')
+
+        en_plazo.with_user(self.user_concesionario_a).action_enviar_ticket()
+        self.assertFalse(en_plazo.cargado_con_plazo_vencido)
+        self.assertEqual(en_plazo.dias_atraso_carga, 0)
+
+        # Vence la vigencia hace 5 días (el cron lo pasa a Vencido)
+        fru.sudo().write({'fecha': fields.Date.today() - timedelta(days=8)})
+        self.assertEqual(fru.fecha_vencimiento, fields.Date.today() - timedelta(days=5))
+        fru.sudo().write({'estado_certificado': 'vencido'})
+
+        tarde.with_user(self.user_concesionario_a).action_enviar_ticket()
+        self.assertEqual(tarde.estado, 'abierto')
+        self.assertTrue(tarde.cargado_con_plazo_vencido)
+        self.assertEqual(tarde.dias_atraso_carga, 5)
+        mensajes = self.env['mail.message'].search([('model', '=', 'pv.ticket'), ('res_id', '=', tarde.id)])
+        self.assertTrue(any('5 días' in str(m.body) for m in mensajes), mensajes.mapped('body'))

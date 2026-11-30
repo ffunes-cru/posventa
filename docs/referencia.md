@@ -152,12 +152,14 @@ erDiagram
 |---|---|---|---|
 | `acciones_realizadas` | text | Acciones realizadas |  |
 | `campo_extra_ids` | one2many | Información adicional | → `pv.ticket.campo.valor` |
+| `cargado_con_plazo_vencido` | boolean | Cargado con plazo vencido | El reclamo se envió cuando la vigencia del certificado para reclamos ya había vencido. |
 | `certificado_id` | many2one | Certificado Asociado | → `pv.certificado`; calculado (guardado); Certificado vigente asociado al momento de la creación del ticket. |
 | `cliente_id` | many2one | Cliente | → `res.partner`; related `m.a.q.u.i.n.a._.i.d...c.l.i.e.n.t.e._.i.d` |
 | `color` | integer | Color |  |
 | `concesionario_id` | many2one | Concesionario | → `pv.concesionario`; related `m.a.q.u.i.n.a._.i.d...c.o.n.c.e.s.i.o.n.a.r.i.o._.i.d` |
 | `descripcion` | text | Descripción del reclamo |  |
 | `desvio_tipo_id` | many2one | Tipo de Desvío | → `pv.tipo.desvio` |
+| `dias_atraso_carga` | integer | Días de atraso | Días entre el vencimiento del certificado y el envío del reclamo. |
 | `drive_folder_url` | char | Carpeta en Google Drive |  |
 | `estado` | selection | Estado | valores: `borrador`, `abierto`, `en_proceso`, `aceptado`, `rechazado`, `cerrado`; obligatorio |
 | `fecha_cierre` | datetime | Fecha de cierre |  |
