@@ -109,3 +109,49 @@ class TestTransferenciaMaquina(TestPosventaCommon):
         self.assertEqual(self.fru.estado_certificado, 'archivado_traslado')
         self.assertEqual(self.maquina.estado, 'liberada')
         self.assertEqual(self.maquina.fecha_liberacion, fields.Date.today())
+
+    def _reclamo(self, enviar=False):
+        ticket = self.env['pv.ticket'].with_user(self.user_concesionario_a).create({
+            'maquina_id': self.maquina.id,
+            'desvio_tipo_id': self.desvio_rotura.id,
+            'descripcion': 'Manguera cortada',
+            'acciones_realizadas': 'Se fotografió',
+        })
+        if enviar:
+            ticket.with_user(self.user_concesionario_a).portal_adjuntar_archivo(
+                'foto.png', DUMMY_PDF_BASE64, 'image/png')
+            ticket.with_user(self.user_concesionario_a).action_enviar_ticket()
+        return ticket
+
+    def _trasladar(self):
+        self.maquina.with_user(self.user_concesionario_a).action_iniciar_transferencia_portal(
+            concesionario_destino_id=self.concesionario_b.id,
+            provincia_destino_id=self.state_cba.id,
+            ciudad_destino='Marcos Juárez',
+        )
+        self.maquina.with_user(self.user_concesionario_b).action_aceptar_transferencia()
+
+    def test_05_transfer_deletes_drafts_and_keeps_sent_claims(self):
+        """El traslado borra los borradores (con nota) y los reclamos enviados pasan al concesionario nuevo."""
+        borrador = self._reclamo()
+        numero = borrador.name
+        enviado = self._reclamo(enviar=True)
+        self.assertEqual(enviado.estado, 'abierto')
+
+        self._trasladar()
+
+        self.assertFalse(borrador.exists())
+        self.assertTrue(enviado.exists())
+        self.assertEqual(enviado.concesionario_id, self.concesionario_b)
+        notas = self.maquina.message_ids.mapped('body')
+        self.assertTrue(any(numero in str(n) for n in notas), "falta la nota con el número del borrador borrado")
+
+    def test_06_release_deletes_drafts(self):
+        """Liberar la máquina también borra los borradores y deja la nota."""
+        borrador = self._reclamo()
+        numero = borrador.name
+
+        self.maquina._liberar('Prueba')
+
+        self.assertFalse(borrador.exists())
+        self.assertTrue(any(numero in str(n) for n in self.maquina.message_ids.mapped('body')))

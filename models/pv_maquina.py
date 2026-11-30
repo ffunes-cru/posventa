@@ -308,12 +308,29 @@ class PvMaquina(models.Model):
             'liberacion_fecha_solicitud': False,
         })
 
+    def _descartar_borradores(self):
+        """Borra los reclamos en borrador de la máquina y deja la nota en el chatter.
+
+        Un borrador nunca llegó al Staff y, con los certificados archivados, ya no se puede enviar.
+        Los reclamos enviados no se tocan: siguen su curso (con el concesionario nuevo si hubo traslado).
+        """
+        self.ensure_one()
+        borradores = self.sudo().ticket_ids.filtered(lambda t: t.estado == 'borrador')
+        if not borradores:
+            return
+        numeros = ', '.join(borradores.mapped('name'))
+        cantidad = len(borradores)
+        borradores.unlink()
+        self._message_log(body=_('Se borraron %(cantidad)s reclamos en borrador: %(numeros)s.',
+                                 cantidad=cantidad, numeros=numeros))
+
     def _liberar(self, motivo):
         """Retorna la máquina a LIBERADA y archiva sus certificados vigentes/vencidos."""
         self.ensure_one()
         if self.estado not in ESTADOS_LIBERABLES:
             raise UserError(_('La máquina no se puede liberar en su estado actual.'))
         maquina = self.sudo()
+        maquina._descartar_borradores()
         maquina.certificado_ids.filtered(lambda c: c.estado_certificado in ('vigente', 'vencido')).write(
             {'estado_certificado': 'archivado_manual'})
         maquina.write({'estado': 'liberada', 'fecha_liberacion': fields.Date.today()})
@@ -387,6 +404,7 @@ class PvMaquina(models.Model):
         self._check_transferencia_pendiente(_("Solo el concesionario destino puede aceptar esta transferencia."))
         maquina = self.sudo()
         destino = maquina.concesionario_destino_id
+        maquina._descartar_borradores()
         maquina.certificado_ids.filtered(lambda c: c.estado_certificado in ('vigente', 'vencido')).write(
             {'estado_certificado': 'archivado_traslado'})
         maquina.write({
