@@ -85,3 +85,7 @@ un Staff (`staff_pv`), un Admin (`admin_pv`), un cliente final y un catálogo m�
 ## Ver también
 
 - [Conceptos de Odoo](odoo.md): cada pieza mencionada acá, con enlaces a la documentación oficial.
+
+## Resolver un conflicto de merge
+
+Ver [Resolver conflictos](conflictos.md): paso a paso, y qué archivo generado se regenera en vez de editarse.
