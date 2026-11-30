@@ -5,7 +5,7 @@ import os
 import re
 import shutil
 from markupsafe import Markup, escape
-from odoo import http, _
+from odoo import Command, http, _
 from odoo.http import request
 from odoo.addons.posventa.models.pv_ticket_multimedia import get_staging_root
 
@@ -157,12 +157,14 @@ class PosventaMultimediaController(http.Controller):
             'mimetype': mimetype,
         })
         shutil.rmtree(staging_dir, ignore_errors=True)
-        ticket.sudo().message_post(
+        mensaje = ticket.sudo().message_post(
             body=Markup(_("📎 <b>Archivo adjuntado:</b> %s")) % escape(filename),
             message_type='comment',
             subtype_xmlid='mail.mt_note',
-            attachment_ids=[attachment.id],
         )
+        # message_post(attachment_ids=...) descarta en silencio los adjuntos de un usuario portal que no sean
+        # "pendientes"; se vincula después, y el adjunto sigue colgando del reclamo.
+        mensaje.write({'attachment_ids': [Command.link(attachment.id)]})
         return request.make_json_response({
             'status': 'completed',
             'storage_mode': 'odoo',
