@@ -89,7 +89,9 @@ erDiagram
 | `es_concesionario_destino` | boolean | Es Concesionario Destino | calculado |
 | `estado` | selection | Estado | valores: `pendiente`, `liberada`, `stock`, `vendida`; obligatorio |
 | `fecha_liberacion` | date | Fecha de Liberación / Inicio Plazo | Fecha en la que la máquina fue liberada o transferida, base para cálculo de vencimientos de certificados. |
+| `fecha_salida_fabrica` | date | Salida de Fábrica | Desde acá corre la garantía. Se puede corregir si la máquina se cargó en el sistema antes o después de salir de fábrica. |
 | `fecha_venta` | datetime | Fecha de Venta | Fecha en la que la máquina pasó a estado VENDIDA |
+| `garantia_vence` | date | Vence la Garantía | calculado (guardado); Un año desde la salida de fábrica. Es informativa: no bloquea ningún reclamo. |
 | `is_pv_admin` | boolean | Is Pv Admin | calculado |
 | `liberacion_fecha_solicitud` | datetime | Fecha de Solicitud de Liberación |  |
 | `liberacion_motivo` | text | Motivo de Liberación |  |
@@ -169,6 +171,7 @@ erDiagram
 | `garantia_adjunto_name` | char | Nombre del adjunto de garantía |  |
 | `garantia_observaciones` | text | Observaciones de Garantía |  |
 | `garantia_rechazo_tag_ids` | many2many | Motivos sin Cobertura | → `pv.tipo.rechazo`; Motivos por los que la garantía no cubre la pieza (la abona el concesionario/cliente). |
+| `garantia_vigente` | boolean | En garantía al reclamar | calculado (guardado); La máquina estaba dentro del año de garantía cuando se creó el reclamo. Es informativo: no bloquea. |
 | `hectareas` | float | Hectáreas | Hectáreas trabajadas por la máquina al momento de la falla (obligatorio en reclamos Post-PM). |
 | `maquina_id` | many2one | Máquina | → `pv.maquina`; obligatorio |
 | `medida_count` | integer | Medida Count | calculado (guardado) |

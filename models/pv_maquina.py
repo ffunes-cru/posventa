@@ -1,5 +1,7 @@
 # Part of Crucianelli Posventa Module
 
+from dateutil.relativedelta import relativedelta
+
 from odoo import api, fields, models, _
 from odoo.exceptions import AccessError, UserError
 
@@ -26,7 +28,10 @@ ESTADOS_LIBERABLES = ('stock', 'vendida')
 ESTADOS_MAQUINA_SIN_TICKETS = ('liberada', 'pendiente')
 
 # Datos de fábrica que solo modifica el Administrador de Posventa
-CAMPOS_SOLO_ADMIN = {'of', 'tipo', 'concesionario_id', 'cliente_id', 'ciudad', 'provincia_id'}
+CAMPOS_SOLO_ADMIN = {'of', 'tipo', 'concesionario_id', 'cliente_id', 'ciudad', 'provincia_id', 'fecha_salida_fabrica'}
+
+# La garantía dura un año desde la salida de fábrica; liberar o trasladar la máquina no la renueva
+GARANTIA_MESES = 12
 
 
 class PvMaquina(models.Model):
@@ -50,6 +55,13 @@ class PvMaquina(models.Model):
         default=fields.Date.context_today,
         help='Fecha en la que la máquina fue liberada o transferida, base para cálculo de vencimientos de certificados.',
     )
+    fecha_salida_fabrica = fields.Date(
+        string='Salida de Fábrica', default=fields.Date.context_today, tracking=True,
+        help='Desde acá corre la garantía. Se puede corregir si la máquina se cargó en el sistema antes o después '
+             'de salir de fábrica.')
+    garantia_vence = fields.Date(
+        string='Vence la Garantía', compute='_compute_garantia_vence', store=True,
+        help='Un año desde la salida de fábrica. Es informativa: no bloquea ningún reclamo.')
     fecha_venta = fields.Datetime(string='Fecha de Venta', readonly=True,
                                   help='Fecha en la que la máquina pasó a estado VENDIDA')
     active = fields.Boolean(default=True)
@@ -81,6 +93,12 @@ class PvMaquina(models.Model):
     _of_unique = models.Constraint('UNIQUE(of)', 'Ya existe una máquina con esta Orden de Fabricación.')
 
     # --- Computes ---
+    @api.depends('fecha_salida_fabrica')
+    def _compute_garantia_vence(self):
+        for rec in self:
+            base = rec.fecha_salida_fabrica or fields.Date.to_date(rec.create_date) or fields.Date.today()
+            rec.garantia_vence = base + relativedelta(months=GARANTIA_MESES)
+
     @api.depends('tipo', 'of')
     def _compute_name(self):
         for rec in self:

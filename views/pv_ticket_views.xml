@@ -111,6 +111,7 @@
                             <field name="certificado_id" readonly="1"/>
                             <field name="cliente_id" readonly="1"/>
                             <field name="concesionario_id" readonly="1"/>
+                            <field name="garantia_vigente" readonly="1"/>
                         </group>
                         <group string="Operador e Información General">
                             <field name="operador_id" readonly="estado != 'borrador'"/>
@@ -268,6 +269,8 @@
                 <separator/>
                 <filter string="Garantía Técnica" name="garantia_tecnica" domain="[('tipo_garantia', '=', 'tecnica')]"/>
                 <filter string="Garantía Comercial" name="garantia_comercial" domain="[('tipo_garantia', '=', 'comercial')]"/>
+                <filter string="Máquina en garantía" name="en_garantia" domain="[('garantia_vigente', '=', True)]"/>
+                <filter string="Máquina fuera de garantía" name="fuera_garantia" domain="[('garantia_vigente', '=', False)]"/>
                 <filter string="Medidas Vencidas" name="medidas_vencidas" domain="[('medidas_vencidas_count', '>', 0)]"/>
                 <separator/>
                 <filter string="Cliente" name="group_cliente" context="{'group_by': 'cliente_id'}"/>

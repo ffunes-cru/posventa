@@ -1,8 +1,9 @@
 # Part of Crucianelli Posventa Module
 from .common import TestPosventaCommon, DUMMY_PDF_BASE64
-from odoo.exceptions import AccessError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo import fields
 from datetime import timedelta
+from dateutil.relativedelta import relativedelta
 
 
 class TestMaquinaCertificados(TestPosventaCommon):
@@ -559,3 +560,32 @@ class TestMaquinaCertificados(TestPosventaCommon):
         self.assertEqual(cpm.estado_certificado, 'vigente')
         self.assertEqual(maquina.estado, 'vendida')
 
+    def test_12_garantia_corre_desde_la_salida_de_fabrica(self):
+        """La garantía dura un año desde la salida de fábrica y no se renueva al liberar. Solo informa."""
+        hoy = fields.Date.today()
+        salida = hoy - timedelta(days=400)
+        maquina = self.env['pv.maquina'].create({
+            'tipo': 'plantor', 'of': 'OF-GARANTIA', 'concesionario_id': self.concesionario_a.id,
+            'fecha_salida_fabrica': salida,
+        })
+        self.assertEqual(maquina.garantia_vence, salida + relativedelta(months=12))
+
+        self.env['pv.certificado'].create({
+            'maquina_id': maquina.id, 'tipo': 'fru', 'fecha': hoy,
+            'archivo': DUMMY_PDF_BASE64, 'archivo_nombre': 'fru.pdf',
+        })
+        ticket = self.env['pv.ticket'].create({
+            'maquina_id': maquina.id, 'desvio_tipo_id': self.desvio_rotura.id, 'descripcion': 'Fuera de garantía',
+        })
+        self.assertFalse(ticket.garantia_vigente)
+        self.assertEqual(ticket.estado, 'borrador', "no bloquea")
+
+        nueva = self.env['pv.maquina'].create({
+            'tipo': 'plantor', 'of': 'OF-GARANTIA-2', 'concesionario_id': self.concesionario_a.id,
+        })
+        self.assertEqual(nueva.fecha_salida_fabrica, hoy)
+        maquina._liberar('Prueba')
+        self.assertEqual(maquina.garantia_vence, salida + relativedelta(months=12), "liberar no renueva")
+
+        with self.assertRaises(UserError):
+            maquina.with_user(self.user_concesionario_a).write({'fecha_salida_fabrica': hoy})
