@@ -17,20 +17,18 @@ from odoo.exceptions import AccessError, MissingError, UserError, ValidationErro
 from odoo.http import request
 
 from ..models.pv_api_clave import error_api
+from ..models.pv_maquina import ESTADO_MAQUINA, TIPO_MAQUINA
+from ..models.pv_ticket import ESTADO_TICKET, TIPO_TICKET
+from . import api_formato as formato
+from .api_formato import RAIZ, fecha_hora
 
 _logger = logging.getLogger(__name__)
 
-RAIZ = '/posventa/api/v1'
 LIMITE_POR_DEFECTO = 50
 LIMITE_MAXIMO = 200
 
 # Opciones comunes de las rutas: sin sesión ni token CSRF (no hay navegador, la clave va en cada pedido)
 RUTA = {'type': 'http', 'auth': 'posventa_api', 'csrf': False, 'save_session': False}
-
-
-def fecha_hora(valor):
-    """Fecha y hora en ISO 8601, UTC (Odoo las guarda en UTC)."""
-    return f'{valor.isoformat(timespec="seconds")}Z' if valor else None
 
 
 def paginacion(env, parametros):
@@ -97,4 +95,114 @@ class PosventaApi(http.Controller):
             'ciudad': concesionario.city or None,
             'provincia': concesionario.state_id.name or None,
             'clave': {'descripcion': clave.name, 'vence': fecha_hora(clave.vencimiento)},
+        })
+
+    # --- Lectura (etapa 2). Todo se busca como el usuario de la clave: lo ajeno no aparece y responde 404. ---
+    def _buscar(self, modelo, dominio):
+        registro = request.env[modelo].search(dominio, limit=1)
+        if not registro:
+            raise MissingError(_('El recurso no existe.'))
+        return registro
+
+    def _maquina(self, of):
+        return self._buscar('pv.maquina', [('of', '=', of)])
+
+    def _reclamo(self, numero):
+        return self._buscar('pv.ticket', [('name', '=', numero)])
+
+    def _lista(self, modelo, dominio, formato, parametros, orden):
+        limite, desde = paginacion(request.env, parametros)
+        Modelo = request.env[modelo]
+        registros = Modelo.search(dominio, limit=limite, offset=desde, order=orden)
+        return respuesta_lista([formato(rec) for rec in registros], Modelo.search_count(dominio), limite, desde)
+
+    def _filtro(self, parametros, nombre, campo, opciones):
+        """Condición de dominio para un parámetro de filtro con valores fijos, o [] si no vino."""
+        valor = parametros.get(nombre)
+        if not valor:
+            return []
+        if valor not in dict(opciones):
+            raise ValidationError(_('"%(parametro)s" debe ser uno de: %(opciones)s.',
+                                    parametro=nombre, opciones=', '.join(dict(opciones))))
+        return [(campo, '=', valor)]
+
+    @http.route(f'{RAIZ}/maquinas', methods=['GET'], **RUTA)
+    @endpoint
+    def maquinas(self, **kw):
+        """Máquinas del concesionario y las que le proponen trasladar. Filtros: estado, buscar (OF o cliente)."""
+        dominio = self._filtro(kw, 'estado', 'estado', ESTADO_MAQUINA)
+        if kw.get('buscar'):
+            dominio += ['|', ('of', 'ilike', kw['buscar']), ('cliente_nombre', 'ilike', kw['buscar'])]
+        return self._lista('pv.maquina', dominio, formato.maquina, kw, 'create_date desc, id desc')
+
+    @http.route(f'{RAIZ}/maquinas/<string:of>', methods=['GET'], **RUTA)
+    @endpoint
+    def maquina(self, of, **kw):
+        return respuesta(formato.maquina_detalle(self._maquina(of)))
+
+    @http.route(f'{RAIZ}/certificados', methods=['GET'], **RUTA)
+    @endpoint
+    def certificados(self, **kw):
+        """Certificados que cargó el concesionario y los de sus máquinas. Filtros: tipo, estado, of."""
+        Certificado = request.env['pv.certificado']
+        dominio = (self._filtro(kw, 'tipo', 'tipo', Certificado._fields['tipo'].selection)
+                   + self._filtro(kw, 'estado', 'estado_certificado', Certificado._fields['estado_certificado'].selection))
+        if kw.get('of'):
+            dominio.append(('maquina_id.of', '=', kw['of']))
+        return self._lista('pv.certificado', dominio, formato.certificado, kw, 'fecha desc, id desc')
+
+    @http.route(f'{RAIZ}/certificados/<int:certificado_id>', methods=['GET'], **RUTA)
+    @endpoint
+    def certificado(self, certificado_id, **kw):
+        return respuesta(formato.certificado(self._buscar('pv.certificado', [('id', '=', certificado_id)])))
+
+    @http.route(f'{RAIZ}/certificados/<int:certificado_id>/archivo', methods=['GET'], **RUTA)
+    @endpoint
+    def certificado_archivo(self, certificado_id, **kw):
+        certificado = self._buscar('pv.certificado', [('id', '=', certificado_id)])
+        return request.env['ir.binary']._get_stream_from(
+            certificado, 'archivo', filename=certificado.archivo_nombre).get_response(as_attachment=True)
+
+    @http.route(f'{RAIZ}/reclamos', methods=['GET'], **RUTA)
+    @endpoint
+    def reclamos(self, **kw):
+        """Reclamos del concesionario. Filtros: estado, tipo, of, buscar (número o descripción)."""
+        dominio = self._filtro(kw, 'estado', 'estado', ESTADO_TICKET) + self._filtro(kw, 'tipo', 'tipo_ticket', TIPO_TICKET)
+        if kw.get('of'):
+            dominio.append(('of', '=', kw['of']))
+        if kw.get('buscar'):
+            dominio += ['|', ('name', 'ilike', kw['buscar']), ('descripcion', 'ilike', kw['buscar'])]
+        return self._lista('pv.ticket', dominio, formato.reclamo, kw, 'create_date desc, id desc')
+
+    @http.route(f'{RAIZ}/reclamos/<string:numero>', methods=['GET'], **RUTA)
+    @endpoint
+    def reclamo(self, numero, **kw):
+        return respuesta(formato.reclamo_detalle(self._reclamo(numero)))
+
+    @http.route(f'{RAIZ}/reclamos/<string:numero>/archivos/<int:archivo_id>', methods=['GET'], **RUTA)
+    @endpoint
+    def reclamo_archivo(self, numero, archivo_id, **kw):
+        """Descarga un adjunto del reclamo. Con sudo, como el portal: el adjunto tiene que ser de ese reclamo."""
+        reclamo = self._reclamo(numero)
+        adjunto = request.env['ir.attachment'].sudo().search([
+            ('id', '=', archivo_id), ('res_model', '=', 'pv.ticket'), ('res_id', '=', reclamo.id), ('type', '=', 'binary'),
+            ('res_field', '=', False)])
+        if not adjunto:
+            raise MissingError(_('El recurso no existe.'))
+        return request.env['ir.binary']._get_stream_from(adjunto).get_response(as_attachment=True)
+
+    @http.route(f'{RAIZ}/catalogos', methods=['GET'], **RUTA)
+    @endpoint
+    def catalogos(self, **kw):
+        """Catálogos para clasificar un reclamo y valores posibles de los campos con opciones fijas."""
+        Certificado = request.env['pv.certificado']
+        return respuesta({
+            'sistemas': [formato.sistema(rec) for rec in request.env['pv.sistema'].search([])],
+            'tipos_desvio': [formato.codigo_nombre(rec) for rec in request.env['pv.tipo.desvio'].search([])],
+            'tipos_maquina': dict(TIPO_MAQUINA),
+            'estados_maquina': dict(ESTADO_MAQUINA),
+            'tipos_certificado': dict(Certificado._fields['tipo'].selection),
+            'estados_certificado': dict(Certificado._fields['estado_certificado'].selection),
+            'tipos_reclamo': dict(TIPO_TICKET),
+            'estados_reclamo': dict(ESTADO_TICKET),
         })
