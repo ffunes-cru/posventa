@@ -22,6 +22,7 @@ Leer en este orden. Los diagramas son [Mermaid](https://mermaid.js.org/): GitHub
 | [Arquitectura](docs/arquitectura.md) | Cómo está armado el módulo, qué hace cada archivo y cómo viaja un pedido. |
 | [Flujos](docs/flujos.md) | Estados de ticket, máquina y certificado, y qué acción los cambia. |
 | [Seguridad](docs/seguridad.md) | Quién ve y hace qué, y cómo diagnosticar un error de acceso. |
+| [API](docs/api.md) | La API para los sistemas de los concesionarios: reglas, rutas y errores. |
 | [Operación](docs/operacion.md) | Ajustes, tareas programadas, Google Drive, comandos y problemas comunes. |
 | [Despliegue](docs/despliegue.md) | Flujo de staging y producción, CI/CD con GitHub Actions y checklist de prueba. |
 | [Recetas](docs/recetas.md) | Paso a paso para los cambios más habituales. |
