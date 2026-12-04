@@ -14,4 +14,11 @@ from . import test_documentacion
 from . import test_propiedades
 from . import test_api
 from . import test_usuario_interno
+from . import test_api_lectura
+from . import test_api_certificados
+from . import test_api_reclamos
+from . import test_api_archivos_pesados
+from . import test_api_traslados
+from . import test_api_openapi
+from . import test_api_doc
 from . import test_sap

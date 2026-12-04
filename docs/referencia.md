@@ -176,6 +176,7 @@ erDiagram
 | Campo | Tipo | Etiqueta | Detalle |
 |---|---|---|---|
 | `acciones_realizadas` | text | Acciones realizadas |  |
+| `api_idempotencia` | char | Clave de Idempotencia (API) | La manda el sistema del concesionario al crear el reclamo por la API: si reintenta el mismo pedido, recibe este reclamo en lugar de crear otro. Lleva adelante el id del concesionario. |
 | `campo_extra_ids` | one2many | Información adicional | → `pv.ticket.campo.valor` |
 | `cargado_con_plazo_vencido` | boolean | Cargado con plazo vencido | El reclamo se envió cuando la vigencia del certificado para reclamos ya había vencido. |
 | `cerrado_por_liberacion` | boolean | Cerrado por Liberación | El reclamo estaba en curso cuando se liberó la máquina y se cerró solo, sin resolución del Staff. No cuenta para el T3 promedio y no se puede reabrir. |
@@ -334,10 +335,10 @@ Métodos públicos (invocables por RPC) de modelos y asistentes, y quién los ll
 | `pv.maquina` | `action_liberar_maquina` | Liberación directa por el admin (canje / reset), con motivo obligatorio. | `wizard/pv_liberar_maquina_wizard.py` |
 | `pv.maquina` | `action_rechazar_liberacion` |  | botón en vista `pv.maquina.view.form` |
 | `pv.maquina` | `action_rechazar_transferencia` |  | botón en vista `pv.maquina.view.form` |
-| `pv.maquina` | `action_solicitar_liberacion` | El concesionario dueño solicita liberar la máquina; la liberación la aprueba el admin. | `controllers/portal.py` |
+| `pv.maquina` | `action_solicitar_liberacion` | El concesionario dueño solicita liberar la máquina; la liberación la aprueba el admin. | `controllers/api.py`; `controllers/portal.py` |
 | `pv.maquina` | `action_view_certificados` |  | botón en vista `pv.maquina.view.form` |
 | `pv.maquina` | `action_view_tickets` |  | botón en vista `pv.maquina.view.form` |
-| `pv.maquina` | `get_portal_detail_data` | Datos de la máquina para el portal web y sus asistentes OWL. | JS `static/src/frontend/portal_posventa.js`; `controllers/portal.py` |
+| `pv.maquina` | `get_portal_detail_data` | Datos de la máquina para el portal web y sus asistentes OWL. | JS `static/src/frontend/portal_posventa.js`; `controllers/api_formato.py`; `controllers/portal.py` |
 | `pv.maquina` | `get_transfer_catalog_data` | Concesionarios y provincias para el formulario de traslado. | `controllers/portal.py` |
 | `pv.ticket` | `action_abrir_carpeta_drive` | Abre la carpeta de Google Drive del ticket o, si no hay, el primer enlace multimedia disponible. | botón en vista `pv.ticket.view.form` |
 | `pv.ticket` | `action_aceptar_ticket` | Acepta el reclamo (EN PROCESO -> ACEPTADO): es válido y queda en evaluación de garantía. | botón en vista `pv.ticket.view.form` |
@@ -347,19 +348,19 @@ Métodos públicos (invocables por RPC) de modelos y asistentes, y quién los ll
 | `pv.ticket` | `action_back_to_borrador` |  | botón en vista `pv.ticket.view.form` |
 | `pv.ticket` | `action_back_to_en_proceso` |  | botón en vista `pv.ticket.view.form` |
 | `pv.ticket` | `action_cerrar_ticket` | Abre el asistente de cierre (ACEPTADO -> CERRADO): solución aplicada, cobertura de garantía y datos SAP. | botón en vista `pv.ticket.view.form` |
-| `pv.ticket` | `action_enviar_ticket` | El concesionario envía el ticket al Staff (BORRADOR -> ABIERTO). | JS `static/src/frontend/wizards/ticket_wizard.js`; botón en vista `pv.ticket.view.form` |
+| `pv.ticket` | `action_enviar_ticket` | El concesionario envía el ticket al Staff (BORRADOR -> ABIERTO). | JS `static/src/frontend/wizards/ticket_wizard.js`; `controllers/api.py`; botón en vista `pv.ticket.view.form` |
 | `pv.ticket` | `action_rechazar_ticket` | Rechaza el reclamo por error de carga (EN PROCESO -> RECHAZADO) y abre el correo al concesionario. | botón en vista `pv.ticket.view.form` |
 | `pv.ticket` | `action_tomar_ticket` | El Staff toma el ticket (ABIERTO -> EN PROCESO) y queda como responsable. | botón en vista `pv.ticket.view.form` |
 | `pv.ticket` | `action_view_medidas` |  | botón en vista `pv.ticket.view.form` |
 | `pv.ticket` | `get_wizard_catalog_data` | Catálogo para el asistente de reclamo: desplegables en cascada, campos adicionales y límites de subida. | JS `static/src/frontend/wizards/ticket_wizard.js` |
-| `pv.ticket` | `portal_adjuntar_archivo` | Adjunta una foto/archivo chico al ticket (los usuarios portal no crean ir.attachment directamente). | JS `static/src/shared/chunk_upload.js` |
+| `pv.ticket` | `portal_adjuntar_archivo` | Adjunta una foto/archivo chico al ticket (los usuarios portal no crean ir.attachment directamente). | JS `static/src/shared/chunk_upload.js`; `controllers/api.py` |
 | `pv.ticket.medida` | `_cron_check_vencimientos` | Cron job: mark overdue measures and notify. | cron «Posventa: Verificar vencimientos de medidas» |
 | `pv.ticket.medida` | `action_completar` |  | botón en vista `pv.ticket.medida.view.form`; botón en vista `pv.ticket.medida.view.tree` |
 | `pv.ticket.medida` | `action_en_curso` |  | botón en vista `pv.ticket.medida.view.form` |
 | `pv.ticket.multimedia` | `_cron_sync_pending` | Sincroniza a Drive los archivos encolados o con error recuperable (uno por commit). | cron «Posventa: Sincronizar multimedia pendiente a Google Drive» |
 | `pv.ticket.multimedia` | `action_abrir_drive` |  | botón en vista `pv.ticket.multimedia.view.form`; botón en vista `pv.ticket.view.form` |
 | `pv.ticket.multimedia` | `action_reintentar_sync` | Reencola la sincronización (reinicia el contador de reintentos automáticos). | botón en vista `pv.ticket.multimedia.view.form`; botón en vista `pv.ticket.view.form` |
-| `pv.ticket.multimedia` | `get_upload_config` | Límites y destino de subida que usan los asistentes JS (portal y backend). | JS `static/src/backend/multimedia_chunk_uploader.js`; JS `static/src/frontend/portal_posventa.js` |
+| `pv.ticket.multimedia` | `get_upload_config` | Límites y destino de subida que usan los asistentes JS (portal y backend). | JS `static/src/backend/multimedia_chunk_uploader.js`; JS `static/src/frontend/portal_posventa.js`; `controllers/api.py` |
 | `pv.ticket.multimedia.wizard` | `action_adjuntar` |  | botón en vista `pv.ticket.multimedia.wizard.form` |
 | `pv.transferir.maquina.wizard` | `action_transferir` |  | botón en vista `pv.transferir.maquina.wizard.form` |
 

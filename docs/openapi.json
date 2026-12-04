@@ -1,0 +1,2867 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "API de Posventa Crucianelli",
+    "version": "1",
+    "description": "API para que el sistema de un concesionario consulte y cargue máquinas, certificados y reclamos de posventa. Guía paso a paso: https://github.com/ffunes-cru/posventa/blob/master/docs/api.md"
+  },
+  "tags": [
+    {
+      "name": "General"
+    },
+    {
+      "name": "Máquinas"
+    },
+    {
+      "name": "Certificados"
+    },
+    {
+      "name": "Reclamos"
+    },
+    {
+      "name": "Traslados y liberación"
+    }
+  ],
+  "servers": [
+    {
+      "url": "/posventa/api/v1",
+      "description": "Relativa al servidor de Odoo (producción o staging)."
+    }
+  ],
+  "security": [
+    {
+      "clave": []
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "clave": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Clave de API que genera el Administrador de Posventa para el concesionario."
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "codigo": {
+                "type": "string",
+                "enum": [
+                  "no_autenticado",
+                  "sin_concesionario",
+                  "sin_permiso",
+                  "no_encontrado",
+                  "datos_invalidos"
+                ]
+              },
+              "mensaje": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "Paginacion": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "integer"
+          },
+          "limite": {
+            "type": "integer"
+          },
+          "desde": {
+            "type": "integer"
+          }
+        }
+      },
+      "Concesionario": {
+        "type": "object",
+        "properties": {
+          "nombre": {
+            "type": "string"
+          },
+          "ciudad": {
+            "type": "string",
+            "nullable": true
+          },
+          "provincia": {
+            "type": "string",
+            "nullable": true
+          },
+          "clave": {
+            "type": "object",
+            "properties": {
+              "descripcion": {
+                "type": "string"
+              },
+              "vence": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          }
+        }
+      },
+      "ElementoDeCatalogo": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "codigo": {
+            "type": "string",
+            "nullable": true
+          },
+          "nombre": {
+            "type": "string"
+          }
+        }
+      },
+      "CampoAdicional": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "texto",
+              "numero",
+              "seleccion",
+              "booleano"
+            ]
+          },
+          "obligatorio": {
+            "type": "boolean"
+          },
+          "opciones": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "Maquina": {
+        "type": "object",
+        "properties": {
+          "of": {
+            "type": "string",
+            "description": "Orden de Fabricación: identifica la máquina."
+          },
+          "tipo": {
+            "type": "string"
+          },
+          "tipo_nombre": {
+            "type": "string"
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "pendiente",
+              "liberada",
+              "stock",
+              "vendida"
+            ]
+          },
+          "concesionario": {
+            "type": "string"
+          },
+          "cliente": {
+            "type": "string",
+            "nullable": true
+          },
+          "ciudad": {
+            "type": "string",
+            "nullable": true
+          },
+          "provincia": {
+            "type": "string",
+            "nullable": true
+          },
+          "fecha_liberacion": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "fecha_salida_fabrica": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "garantia_vence": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "fecha_venta": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "tiene": {
+            "type": "object",
+            "properties": {
+              "fru": {
+                "type": "boolean"
+              },
+              "feu": {
+                "type": "boolean"
+              },
+              "cpm": {
+                "type": "boolean"
+              }
+            }
+          },
+          "liberacion_solicitada": {
+            "type": "boolean"
+          },
+          "traslado_pendiente": {
+            "type": "object",
+            "properties": {
+              "destino": {
+                "type": "string"
+              },
+              "ciudad": {
+                "type": "string",
+                "nullable": true
+              },
+              "provincia": {
+                "type": "string",
+                "nullable": true
+              },
+              "soy_destino": {
+                "type": "boolean"
+              }
+            },
+            "nullable": true
+          }
+        }
+      },
+      "MaquinaDetalle": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Maquina"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "proximo_certificado": {
+                "type": "object",
+                "properties": {
+                  "tipo": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "fecha_limite": {
+                    "type": "string",
+                    "format": "date",
+                    "nullable": true
+                  },
+                  "dias_restantes": {
+                    "type": "integer",
+                    "nullable": true
+                  },
+                  "estado": {
+                    "type": "string",
+                    "enum": [
+                      "en_termino",
+                      "vence_hoy",
+                      "vencido",
+                      "cpm",
+                      "completa"
+                    ]
+                  }
+                }
+              },
+              "certificados": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Certificado"
+                }
+              },
+              "reclamos": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "numero": {
+                      "type": "string"
+                    },
+                    "estado": {
+                      "type": "string"
+                    },
+                    "tipo": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "puede": {
+                "type": "object",
+                "properties": {
+                  "crear_reclamo": {
+                    "type": "boolean"
+                  },
+                  "cargar_certificado": {
+                    "type": "boolean"
+                  },
+                  "trasladar": {
+                    "type": "boolean"
+                  },
+                  "solicitar_liberacion": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "Certificado": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "cpm",
+              "fru",
+              "feu",
+              "informe_servicio",
+              "recall"
+            ]
+          },
+          "of": {
+            "type": "string"
+          },
+          "fecha": {
+            "type": "string",
+            "format": "date"
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "vigente",
+              "vencido",
+              "archivado_traslado",
+              "archivado_manual",
+              "legacy"
+            ]
+          },
+          "concesionario": {
+            "type": "string",
+            "nullable": true
+          },
+          "fecha_limite_carga": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "dias_retraso_carga": {
+            "type": "integer"
+          },
+          "fecha_vencimiento": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "observaciones": {
+            "type": "string",
+            "nullable": true
+          },
+          "archivo": {
+            "type": "object",
+            "properties": {
+              "nombre": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "Reclamo": {
+        "type": "object",
+        "properties": {
+          "numero": {
+            "type": "string",
+            "description": "Número del reclamo (TK-000123): lo identifica."
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "borrador",
+              "abierto",
+              "en_proceso",
+              "aceptado",
+              "rechazado",
+              "cerrado"
+            ]
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "pre_pm",
+              "post_pm"
+            ]
+          },
+          "of": {
+            "type": "string"
+          },
+          "descripcion": {
+            "type": "string",
+            "nullable": true
+          },
+          "fecha_creacion": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "responsable": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "ReclamoDetalle": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Reclamo"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "certificado_id": {
+                "type": "integer",
+                "nullable": true
+              },
+              "cargado_por": {
+                "type": "string",
+                "nullable": true
+              },
+              "tipo_desvio": {
+                "$ref": "#/components/schemas/ElementoDeCatalogo",
+                "nullable": true
+              },
+              "sistema": {
+                "$ref": "#/components/schemas/ElementoDeCatalogo",
+                "nullable": true
+              },
+              "subsistema": {
+                "$ref": "#/components/schemas/ElementoDeCatalogo",
+                "nullable": true
+              },
+              "problema": {
+                "$ref": "#/components/schemas/ElementoDeCatalogo",
+                "nullable": true
+              },
+              "problema_no_listado": {
+                "type": "boolean"
+              },
+              "campos_adicionales": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "nombre": {
+                      "type": "string"
+                    },
+                    "valor": {
+                      "type": "string",
+                      "nullable": true
+                    }
+                  }
+                }
+              },
+              "acciones_realizadas": {
+                "type": "string",
+                "nullable": true
+              },
+              "ubicacion_actual": {
+                "type": "string",
+                "nullable": true
+              },
+              "hectareas": {
+                "type": "number"
+              },
+              "en_garantia_al_reclamar": {
+                "type": "boolean"
+              },
+              "cargado_con_plazo_vencido": {
+                "type": "boolean"
+              },
+              "dias_atraso_carga": {
+                "type": "integer"
+              },
+              "motivos_rechazo": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "garantia_aceptada": {
+                "type": "boolean",
+                "nullable": true
+              },
+              "motivos_sin_cobertura": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "solucion_aplicada": {
+                "type": "string",
+                "nullable": true
+              },
+              "cerrado_por_liberacion": {
+                "type": "boolean"
+              },
+              "enlace_multimedia": {
+                "type": "string",
+                "nullable": true
+              },
+              "archivos": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Archivo"
+                }
+              },
+              "archivos_pesados": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ArchivoPesado"
+                }
+              },
+              "medidas": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "titulo": {
+                      "type": "string"
+                    },
+                    "tipo": {
+                      "type": "string"
+                    },
+                    "estado": {
+                      "type": "string"
+                    },
+                    "fecha_vencimiento": {
+                      "type": "string",
+                      "format": "date",
+                      "nullable": true
+                    },
+                    "fecha_creacion": {
+                      "type": "string",
+                      "format": "date-time",
+                      "nullable": true
+                    },
+                    "fecha_completada": {
+                      "type": "string",
+                      "format": "date-time",
+                      "nullable": true
+                    }
+                  }
+                }
+              },
+              "mensajes": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Mensaje"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "Archivo": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "tipo": {
+            "type": "string"
+          },
+          "bytes": {
+            "type": "integer"
+          },
+          "url": {
+            "type": "string"
+          }
+        }
+      },
+      "ArchivoPesado": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "bytes": {
+            "type": "integer"
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "procesando",
+              "disponible",
+              "error"
+            ]
+          },
+          "url": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "Mensaje": {
+        "type": "object",
+        "properties": {
+          "fecha": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "autor": {
+            "type": "string",
+            "nullable": true
+          },
+          "texto": {
+            "type": "string"
+          }
+        }
+      },
+      "ReclamoNuevo": {
+        "type": "object",
+        "properties": {
+          "descripcion": {
+            "type": "string"
+          },
+          "acciones_realizadas": {
+            "type": "string"
+          },
+          "ubicacion_actual": {
+            "type": "string",
+            "description": "Post-PM."
+          },
+          "enlace_multimedia": {
+            "type": "string",
+            "format": "uri",
+            "description": "Dirección web (https://...) con fotos o videos."
+          },
+          "tipo_desvio_id": {
+            "type": "integer",
+            "description": "Pre-PM. Id de tipos_desvio en /catalogos."
+          },
+          "sistema_id": {
+            "type": "integer",
+            "description": "Post-PM, obligatorio. Id de /catalogos."
+          },
+          "subsistema_id": {
+            "type": "integer",
+            "description": "Post-PM, obligatorio. Id de /catalogos."
+          },
+          "problema_id": {
+            "type": "integer",
+            "description": "Post-PM: este o problema_no_listado, no los dos."
+          },
+          "problema_no_listado": {
+            "type": "boolean",
+            "description": "Post-PM: true si el problema no está en el catálogo."
+          },
+          "hectareas": {
+            "type": "number",
+            "description": "Post-PM, mayor que 0."
+          },
+          "campos_adicionales": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer"
+                },
+                "valor": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Los que pide el subsistema (están en /catalogos)."
+          },
+          "archivos": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "nombre": {
+                  "type": "string"
+                },
+                "contenido": {
+                  "type": "string",
+                  "format": "byte",
+                  "description": "Contenido en base64."
+                }
+              }
+            },
+            "description": "Fotos o PDF, hasta 20 MB cada uno."
+          },
+          "enviar": {
+            "type": "boolean",
+            "description": "true para crearlo y enviarlo en el mismo pedido."
+          }
+        },
+        "example": {
+          "descripcion": "Faltan los bulones de la tolva",
+          "tipo_desvio_id": 2,
+          "archivos": [
+            {
+              "nombre": "tolva.jpg",
+              "contenido": "<base64>"
+            }
+          ],
+          "enviar": true
+        }
+      },
+      "ReclamoCambios": {
+        "type": "object",
+        "properties": {
+          "descripcion": {
+            "type": "string"
+          },
+          "acciones_realizadas": {
+            "type": "string"
+          },
+          "ubicacion_actual": {
+            "type": "string"
+          },
+          "enlace_multimedia": {
+            "type": "string",
+            "format": "uri"
+          },
+          "tipo_desvio_id": {
+            "type": "integer"
+          },
+          "problema_id": {
+            "type": "integer"
+          },
+          "problema_no_listado": {
+            "type": "boolean"
+          },
+          "hectareas": {
+            "type": "number"
+          },
+          "campos_adicionales": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer"
+                },
+                "valor": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "example": {
+          "descripcion": "Faltan los bulones de la tolva y una chaveta"
+        }
+      }
+    }
+  },
+  "paths": {
+    "/concesionario": {
+      "get": {
+        "summary": "Concesionario de la clave y vencimiento de la clave. Sirve para probar la conexión.",
+        "tags": [
+          "General"
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "datos": {
+                      "$ref": "#/components/schemas/Concesionario"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta la clave, o es inválida, venció o fue revocada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "La clave no puede hacer esta operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/maquinas": {
+      "get": {
+        "summary": "Máquinas del concesionario y las que le proponen trasladar.",
+        "tags": [
+          "Máquinas"
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "datos": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Maquina"
+                      }
+                    },
+                    "paginacion": {
+                      "$ref": "#/components/schemas/Paginacion"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta la clave, o es inválida, venció o fue revocada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "La clave no puede hacer esta operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Un parámetro o un dato no pasa una validación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "estado",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "buscar",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "OF o nombre del cliente."
+          },
+          {
+            "name": "limite",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            }
+          },
+          {
+            "name": "desde",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ]
+      }
+    },
+    "/maquinas/{of}": {
+      "get": {
+        "summary": "Una máquina, con su próximo certificado, sus certificados, sus reclamos y qué se puede hacer con ella.",
+        "tags": [
+          "Máquinas"
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "datos": {
+                      "$ref": "#/components/schemas/MaquinaDetalle"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta la clave, o es inválida, venció o fue revocada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "La clave no puede hacer esta operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe o es de otro concesionario.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "of",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Orden de Fabricación."
+          }
+        ]
+      }
+    },
+    "/maquinas/{of}/certificados": {
+      "post": {
+        "summary": "Carga un certificado de la máquina (orden FRU → FEU → CPM).",
+        "tags": [
+          "Certificados"
+        ],
+        "responses": {
+          "201": {
+            "description": "Certificado cargado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "datos": {
+                      "$ref": "#/components/schemas/Certificado"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta la clave, o es inválida, venció o fue revocada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "La clave no puede hacer esta operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe o es de otro concesionario.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Un parámetro o un dato no pasa una validación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "of",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Orden de Fabricación."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "tipo": {
+                    "type": "string",
+                    "description": "fru, feu, cpm…"
+                  },
+                  "fecha": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "Hoy, si no viene."
+                  },
+                  "observaciones": {
+                    "type": "string"
+                  },
+                  "archivo": {
+                    "type": "object",
+                    "properties": {
+                      "nombre": {
+                        "type": "string"
+                      },
+                      "contenido": {
+                        "type": "string",
+                        "format": "byte",
+                        "description": "Contenido en base64."
+                      }
+                    },
+                    "description": "PDF, JPG o PNG, hasta 20 MB."
+                  }
+                },
+                "example": {
+                  "tipo": "fru",
+                  "fecha": "2026-01-31",
+                  "archivo": {
+                    "nombre": "fru.pdf",
+                    "contenido": "<base64>"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/maquinas/{of}/reclamos": {
+      "post": {
+        "summary": "Crea un reclamo de la máquina, en borrador o ya enviado. Es una sola operación.",
+        "tags": [
+          "Reclamos"
+        ],
+        "responses": {
+          "200": {
+            "description": "Ya existía un reclamo con esa clave de idempotencia.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "datos": {
+                      "$ref": "#/components/schemas/ReclamoDetalle"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Reclamo creado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "datos": {
+                      "$ref": "#/components/schemas/ReclamoDetalle"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta la clave, o es inválida, venció o fue revocada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "La clave no puede hacer esta operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe o es de otro concesionario.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Un parámetro o un dato no pasa una validación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "of",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Orden de Fabricación."
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "description": "Un valor propio de cada reclamo: un reintento con el mismo valor no crea otro."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReclamoNuevo"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/maquinas/{of}/traslado": {
+      "post": {
+        "summary": "Propone trasladar la máquina (en STOCK) a otro concesionario.",
+        "tags": [
+          "Traslados y liberación"
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "datos": {
+                      "$ref": "#/components/schemas/MaquinaDetalle"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta la clave, o es inválida, venció o fue revocada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "La clave no puede hacer esta operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe o es de otro concesionario.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Un parámetro o un dato no pasa una validación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "of",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Orden de Fabricación."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "concesionario_id": {
+                    "type": "integer"
+                  },
+                  "provincia_id": {
+                    "type": "integer"
+                  },
+                  "ciudad": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/maquinas/{of}/traslado/{accion}": {
+      "post": {
+        "summary": "Acepta o rechaza (el destino) o cancela (el dueño) un traslado pendiente.",
+        "tags": [
+          "Traslados y liberación"
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "datos": {
+                      "oneOf": [
+                        {
+                          "$ref": "#/components/schemas/MaquinaDetalle"
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "of": {
+                              "type": "string"
+                            },
+                            "traslado": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta la clave, o es inválida, venció o fue revocada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "La clave no puede hacer esta operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe o es de otro concesionario.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Un parámetro o un dato no pasa una validación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "of",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Orden de Fabricación."
+          },
+          {
+            "name": "accion",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "aceptar",
+                "rechazar",
+                "cancelar"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "/maquinas/{of}/liberacion": {
+      "post": {
+        "summary": "Pide liberar la máquina. La aprueba el Administrador de Posventa.",
+        "tags": [
+          "Traslados y liberación"
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "datos": {
+                      "$ref": "#/components/schemas/MaquinaDetalle"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta la clave, o es inválida, venció o fue revocada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "La clave no puede hacer esta operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe o es de otro concesionario.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Un parámetro o un dato no pasa una validación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "of",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Orden de Fabricación."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "motivo": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/certificados": {
+      "get": {
+        "summary": "Certificados que cargó el concesionario y los de sus máquinas.",
+        "tags": [
+          "Certificados"
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "datos": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Certificado"
+                      }
+                    },
+                    "paginacion": {
+                      "$ref": "#/components/schemas/Paginacion"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta la clave, o es inválida, venció o fue revocada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "La clave no puede hacer esta operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Un parámetro o un dato no pasa una validación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "tipo",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "estado",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "of",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limite",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            }
+          },
+          {
+            "name": "desde",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ]
+      }
+    },
+    "/certificados/{certificado_id}": {
+      "get": {
+        "summary": "Un certificado.",
+        "tags": [
+          "Certificados"
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "datos": {
+                      "$ref": "#/components/schemas/Certificado"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta la clave, o es inválida, venció o fue revocada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "La clave no puede hacer esta operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe o es de otro concesionario.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "certificado_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
+    },
+    "/certificados/{certificado_id}/archivo": {
+      "get": {
+        "summary": "Descarga el archivo del certificado.",
+        "tags": [
+          "Certificados"
+        ],
+        "responses": {
+          "200": {
+            "description": "El archivo.",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta la clave, o es inválida, venció o fue revocada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "La clave no puede hacer esta operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe o es de otro concesionario.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "certificado_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
+    },
+    "/reclamos": {
+      "get": {
+        "summary": "Reclamos del concesionario.",
+        "tags": [
+          "Reclamos"
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "datos": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Reclamo"
+                      }
+                    },
+                    "paginacion": {
+                      "$ref": "#/components/schemas/Paginacion"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta la clave, o es inválida, venció o fue revocada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "La clave no puede hacer esta operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Un parámetro o un dato no pasa una validación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "estado",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "tipo",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "of",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "buscar",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Número o descripción."
+          },
+          {
+            "name": "limite",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            }
+          },
+          {
+            "name": "desde",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ]
+      }
+    },
+    "/reclamos/{numero}": {
+      "get": {
+        "summary": "Un reclamo, con clasificación, medidas, archivos y mensajes con el Staff.",
+        "tags": [
+          "Reclamos"
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "datos": {
+                      "$ref": "#/components/schemas/ReclamoDetalle"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta la clave, o es inválida, venció o fue revocada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "La clave no puede hacer esta operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe o es de otro concesionario.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "numero",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Número del reclamo."
+          }
+        ]
+      },
+      "patch": {
+        "summary": "Modifica un reclamo en borrador: cambian solo los campos que vienen.",
+        "tags": [
+          "Reclamos"
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "datos": {
+                      "$ref": "#/components/schemas/ReclamoDetalle"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta la clave, o es inválida, venció o fue revocada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "La clave no puede hacer esta operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe o es de otro concesionario.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Un parámetro o un dato no pasa una validación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "numero",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Número del reclamo."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReclamoCambios"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reclamos/{numero}/archivos": {
+      "post": {
+        "summary": "Agrega un archivo liviano al reclamo.",
+        "tags": [
+          "Reclamos"
+        ],
+        "responses": {
+          "201": {
+            "description": "Archivo agregado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "datos": {
+                      "$ref": "#/components/schemas/Archivo"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta la clave, o es inválida, venció o fue revocada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "La clave no puede hacer esta operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe o es de otro concesionario.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Un parámetro o un dato no pasa una validación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "numero",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Número del reclamo."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nombre": {
+                    "type": "string"
+                  },
+                  "contenido": {
+                    "type": "string",
+                    "format": "byte",
+                    "description": "Contenido en base64."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reclamos/{numero}/archivos/{archivo_id}": {
+      "get": {
+        "summary": "Descarga un archivo del reclamo.",
+        "tags": [
+          "Reclamos"
+        ],
+        "responses": {
+          "200": {
+            "description": "El archivo.",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta la clave, o es inválida, venció o fue revocada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "La clave no puede hacer esta operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe o es de otro concesionario.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "numero",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Número del reclamo."
+          },
+          {
+            "name": "archivo_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
+    },
+    "/reclamos/{numero}/archivos_pesados": {
+      "post": {
+        "summary": "Recibe un fragmento de un archivo pesado. Con el último se arma el archivo.",
+        "tags": [
+          "Reclamos"
+        ],
+        "responses": {
+          "200": {
+            "description": "Fragmento recibido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "datos": {
+                      "type": "object",
+                      "properties": {
+                        "estado": {
+                          "type": "string",
+                          "enum": [
+                            "fragmento_recibido"
+                          ]
+                        },
+                        "fragmento": {
+                          "type": "integer"
+                        },
+                        "fragmentos": {
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Archivo completo.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "datos": {
+                      "type": "object",
+                      "properties": {
+                        "estado": {
+                          "type": "string",
+                          "enum": [
+                            "completo"
+                          ]
+                        },
+                        "almacenamiento": {
+                          "type": "string",
+                          "enum": [
+                            "drive",
+                            "odoo"
+                          ]
+                        },
+                        "archivo": {
+                          "oneOf": [
+                            {
+                              "$ref": "#/components/schemas/ArchivoPesado"
+                            },
+                            {
+                              "$ref": "#/components/schemas/Archivo"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta la clave, o es inválida, venció o fue revocada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "La clave no puede hacer esta operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe o es de otro concesionario.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Un parámetro o un dato no pasa una validación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "numero",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Número del reclamo."
+          },
+          {
+            "name": "subida",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{8,64}$"
+            },
+            "description": "Identificador del archivo, el mismo en todos sus fragmentos."
+          },
+          {
+            "name": "nombre",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Nombre del archivo."
+          },
+          {
+            "name": "fragmento",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Número de fragmento, desde 0."
+          },
+          {
+            "name": "fragmentos",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Cantidad total de fragmentos."
+          },
+          {
+            "name": "bytes",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Tamaño total del archivo."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reclamos/{numero}/enviar": {
+      "post": {
+        "summary": "Envía el borrador al Staff. Necesita al menos un archivo o el enlace de multimedia.",
+        "tags": [
+          "Reclamos"
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "datos": {
+                      "$ref": "#/components/schemas/ReclamoDetalle"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta la clave, o es inválida, venció o fue revocada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "La clave no puede hacer esta operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe o es de otro concesionario.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Un parámetro o un dato no pasa una validación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "numero",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Número del reclamo."
+          }
+        ]
+      }
+    },
+    "/reclamos/{numero}/mensajes": {
+      "post": {
+        "summary": "Deja un mensaje para el Staff.",
+        "tags": [
+          "Reclamos"
+        ],
+        "responses": {
+          "201": {
+            "description": "Mensaje enviado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "datos": {
+                      "$ref": "#/components/schemas/Mensaje"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta la clave, o es inválida, venció o fue revocada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "La clave no puede hacer esta operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe o es de otro concesionario.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Un parámetro o un dato no pasa una validación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "numero",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Número del reclamo."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "texto": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/catalogos": {
+      "get": {
+        "summary": "Catálogos para clasificar un reclamo y valores posibles de estados y tipos.",
+        "tags": [
+          "General"
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "datos": {
+                      "type": "object",
+                      "properties": {
+                        "sistemas": {
+                          "type": "array",
+                          "items": {
+                            "allOf": [
+                              {
+                                "$ref": "#/components/schemas/ElementoDeCatalogo"
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "subsistemas": {
+                                    "type": "array",
+                                    "items": {
+                                      "allOf": [
+                                        {
+                                          "$ref": "#/components/schemas/ElementoDeCatalogo"
+                                        },
+                                        {
+                                          "type": "object",
+                                          "properties": {
+                                            "ayuda_descripcion": {
+                                              "type": "string",
+                                              "nullable": true
+                                            },
+                                            "problemas": {
+                                              "type": "array",
+                                              "items": {
+                                                "$ref": "#/components/schemas/ElementoDeCatalogo"
+                                              }
+                                            },
+                                            "campos_adicionales": {
+                                              "type": "array",
+                                              "items": {
+                                                "$ref": "#/components/schemas/CampoAdicional"
+                                              }
+                                            }
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        "tipos_desvio": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/ElementoDeCatalogo"
+                          }
+                        },
+                        "tipos_maquina": {
+                          "type": "object",
+                          "properties": {},
+                          "additionalProperties": {
+                            "type": "string"
+                          },
+                          "description": "valor → nombre"
+                        },
+                        "estados_maquina": {
+                          "type": "object",
+                          "properties": {},
+                          "additionalProperties": {
+                            "type": "string"
+                          },
+                          "description": "valor → nombre"
+                        },
+                        "tipos_certificado": {
+                          "type": "object",
+                          "properties": {},
+                          "additionalProperties": {
+                            "type": "string"
+                          },
+                          "description": "valor → nombre"
+                        },
+                        "estados_certificado": {
+                          "type": "object",
+                          "properties": {},
+                          "additionalProperties": {
+                            "type": "string"
+                          },
+                          "description": "valor → nombre"
+                        },
+                        "tipos_reclamo": {
+                          "type": "object",
+                          "properties": {},
+                          "additionalProperties": {
+                            "type": "string"
+                          },
+                          "description": "valor → nombre"
+                        },
+                        "estados_reclamo": {
+                          "type": "object",
+                          "properties": {},
+                          "additionalProperties": {
+                            "type": "string"
+                          },
+                          "description": "valor → nombre"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta la clave, o es inválida, venció o fue revocada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "La clave no puede hacer esta operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/concesionarios": {
+      "get": {
+        "summary": "Concesionarios de la red, para elegir el destino de un traslado.",
+        "tags": [
+          "General"
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "datos": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "nombre": {
+                            "type": "string"
+                          },
+                          "propio": {
+                            "type": "boolean"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta la clave, o es inválida, venció o fue revocada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "La clave no puede hacer esta operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/provincias": {
+      "get": {
+        "summary": "Provincias de Argentina.",
+        "tags": [
+          "General"
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "datos": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "codigo": {
+                            "type": "string"
+                          },
+                          "nombre": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta la clave, o es inválida, venció o fue revocada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "La clave no puede hacer esta operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/limites": {
+      "get": {
+        "summary": "Tamaños máximos de archivo común, fragmento y archivo pesado, y dónde se guardan.",
+        "tags": [
+          "General"
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "datos": {
+                      "type": "object",
+                      "properties": {
+                        "archivo_bytes": {
+                          "type": "integer"
+                        },
+                        "fragmento_bytes": {
+                          "type": "integer"
+                        },
+                        "archivo_pesado_bytes": {
+                          "type": "integer"
+                        },
+                        "almacenamiento": {
+                          "type": "string",
+                          "enum": [
+                            "drive",
+                            "odoo"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta la clave, o es inválida, venció o fue revocada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "La clave no puede hacer esta operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

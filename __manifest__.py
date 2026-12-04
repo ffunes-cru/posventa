@@ -60,6 +60,7 @@ Módulo para la gestión integral de reclamos de posventa:
         'views/pv_dashboard_views.xml',
         'views/pv_menu.xml',
         'views/portal_templates.xml',
+        'views/api_doc_templates.xml',
         # Report
         'report/pv_ticket_report.xml',
     ],

@@ -166,7 +166,20 @@ una persona, para que la clave no dependa de que esa persona siga en el concesio
 no existe **o es de otro concesionario** (la API no revela qué existe), 422 si los datos no pasan una validación.
 Cada llamada queda en el log del servidor con usuario, concesionario, ruta y estado, sin el contenido.
 
-Los tests están en `tests/test_api.py` y prueban por HTTP, desde afuera. **Cada endpoint nuevo lleva su test de
+**Escritura.** El controlador valida la forma del pedido y llama a los métodos del modelo que usa el portal; las
+reglas de negocio no están duplicadas. Acepta solo una lista fija de campos por ruta: los datos del Staff (estado,
+prioridad, SAP, responsable) se rechazan. El tipo de un archivo sale de su nombre y las descargas son siempre como
+adjunto. La clave de idempotencia de un reclamo se guarda con el id del concesionario adelante, así dos
+concesionarios pueden usar el mismo valor sin verse.
+
+**Documentación pública.** `/posventa/api/v1/doc` y `/posventa/api/v1/openapi.json` no piden clave ni sesión: muestran
+solo la especificación, que ya es pública en el repositorio, y ningún dato. Están en un controlador aparte
+(`controllers/api_doc.py`) para que en el de la API no haya ninguna ruta sin clave.
+
+**En el servidor:** el límite de pedidos por IP para `/posventa/api/` (respuesta 429) no es del módulo: se configura
+en nginx, en el repo de infraestructura.
+
+Los tests están en `tests/test_api*.py` y prueban por HTTP, desde afuera. **Cada endpoint nuevo lleva su test de
 aislamiento** entre dos concesionarios.
 
 ## Diagnosticar un error de acceso
