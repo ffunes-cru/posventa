@@ -333,7 +333,7 @@ Métodos públicos (invocables por RPC) de modelos y asistentes, y quién los ll
 | `pv.maquina` | `action_liberar_maquina` | Liberación directa por el admin (canje / reset), con motivo obligatorio. | `wizard/pv_liberar_maquina_wizard.py` |
 | `pv.maquina` | `action_rechazar_liberacion` |  | botón en vista `pv.maquina.view.form` |
 | `pv.maquina` | `action_rechazar_transferencia` |  | botón en vista `pv.maquina.view.form` |
-| `pv.maquina` | `action_solicitar_liberacion` | El concesionario dueño solicita liberar la máquina; la liberación la aprueba el admin. | `controllers/portal.py` |
+| `pv.maquina` | `action_solicitar_liberacion` | El concesionario dueño solicita liberar la máquina; la liberación la aprueba el admin. | `controllers/api.py`; `controllers/portal.py` |
 | `pv.maquina` | `action_view_certificados` |  | botón en vista `pv.maquina.view.form` |
 | `pv.maquina` | `action_view_tickets` |  | botón en vista `pv.maquina.view.form` |
 | `pv.maquina` | `get_portal_detail_data` | Datos de la máquina para el portal web y sus asistentes OWL. | JS `static/src/frontend/portal_posventa.js`; `controllers/api_formato.py`; `controllers/portal.py` |

@@ -436,6 +436,58 @@ class PosventaApi(http.Controller):
         reclamo = self._reclamo(numero)
         return respuesta(formato.archivo_reclamo(reclamo, self._adjuntar(reclamo, cuerpo())), status=201)
 
+    # --- Traslados y liberación (etapa 6): los mismos métodos del modelo que usa el portal ---
+    @http.route(f'{RAIZ}/concesionarios', methods=['GET'], **RUTA)
+    @endpoint
+    def concesionarios(self, **kw):
+        """Concesionarios de la red, para elegir el destino de un traslado."""
+        propio = self._concesionario()
+        return respuesta([{'id': rec.id, 'nombre': rec.name, 'propio': rec == propio}
+                          for rec in request.env['pv.concesionario'].search([])])
+
+    @http.route(f'{RAIZ}/provincias', methods=['GET'], **RUTA)
+    @endpoint
+    def provincias(self, **kw):
+        return respuesta([{'id': rec.id, 'codigo': rec.code, 'nombre': rec.name}
+                          for rec in request.env['res.country.state'].search([('country_id.code', '=', 'AR')])])
+
+    @http.route(f'{RAIZ}/maquinas/<string:of>/traslado', methods=['POST'], **RUTA)
+    @endpoint
+    def traslado_proponer(self, of, **kw):
+        """Propone trasladar una máquina en STOCK a otro concesionario; queda pendiente hasta que el destino acepte."""
+        maquina = self._maquina(of)
+        datos = cuerpo()
+        solo_campos(datos, ('concesionario_id', 'provincia_id', 'ciudad'))
+        maquina._iniciar_transferencia(
+            request.env['pv.concesionario'].browse(campo_entero(datos, 'concesionario_id') or []),
+            request.env['res.country.state'].browse(campo_entero(datos, 'provincia_id') or []),
+            campo_texto(datos, 'ciudad') or '')
+        return respuesta(formato.maquina_detalle(maquina))
+
+    @http.route(f'{RAIZ}/maquinas/<string:of>/traslado/<string:accion>', methods=['POST'], **RUTA)
+    @endpoint
+    def traslado_resolver(self, of, accion, **kw):
+        """`aceptar` o `rechazar` (el concesionario destino) o `cancelar` (el de origen) un traslado pendiente."""
+        maquina = self._maquina(of)
+        acciones = {'aceptar': maquina.action_aceptar_transferencia, 'rechazar': maquina.action_rechazar_transferencia,
+                    'cancelar': maquina.action_cancelar_transferencia}
+        if accion not in acciones:
+            raise MissingError(_('El recurso no existe.'))
+        acciones[accion]()
+        if accion == 'rechazar':  # el destino deja de ver la máquina
+            return respuesta({'of': of, 'traslado': 'rechazado'})
+        return respuesta(formato.maquina_detalle(maquina))
+
+    @http.route(f'{RAIZ}/maquinas/<string:of>/liberacion', methods=['POST'], **RUTA)
+    @endpoint
+    def liberacion_solicitar(self, of, **kw):
+        """Pide liberar la máquina (canje o reinicio). La aprueba el Administrador de Posventa."""
+        maquina = self._maquina(of)
+        datos = cuerpo()
+        solo_campos(datos, ('motivo',))
+        maquina.action_solicitar_liberacion(campo_texto(datos, 'motivo') or '')
+        return respuesta(formato.maquina_detalle(maquina))
+
     # --- Archivos pesados por fragmentos (etapa 5): la misma subida del portal, controllers/multimedia.py ---
     @http.route(f'{RAIZ}/limites', methods=['GET'], **RUTA)
     @endpoint
