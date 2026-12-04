@@ -48,6 +48,7 @@ Error:
 | `/reclamos/<número>` | El reclamo con su clasificación, medidas de seguimiento, archivos y mensajes con el Staff. | — |
 | `/reclamos/<número>/archivos/<id>` | Un archivo del reclamo (descarga). Los archivos pesados traen su enlace de Drive en `archivos_pesados`. | — |
 | `/catalogos` | Sistemas → subsistemas → problemas y campos adicionales, tipos de desvío, y los valores posibles de estados y tipos. | — |
+| `/limites` | Tamaño máximo de un archivo común, de un fragmento y de un archivo pesado, y dónde se guardan. | — |
 
 Se publica lo mismo que el concesionario ve en el portal. No salen los datos internos del Staff (números de SAP,
 prioridad, notas internas, comentarios de las medidas) ni, del cliente final, más que el nombre.
@@ -68,6 +69,7 @@ y 30 MB por pedido. El tipo de archivo sale del nombre.
 | `/maquinas/<OF>/reclamos` | Crea un reclamo, en borrador o ya enviado. El tipo (Pre o Post-PM) sale de la máquina. | Ver abajo |
 | `PATCH /reclamos/<número>` | Modifica un reclamo en borrador: cambian solo los campos que vienen. No cambia el sistema ni el subsistema. | Los de crear, salvo `sistema_id`, `subsistema_id`, `archivos` y `enviar` |
 | `/reclamos/<número>/archivos` | Agrega un archivo liviano, también después de enviado (no si está rechazado o cerrado). | `nombre`, `contenido` |
+| `/reclamos/<número>/archivos_pesados` | Recibe un fragmento de un archivo pesado. Ver abajo. | Bytes del fragmento |
 | `/reclamos/<número>/enviar` | Envía el borrador al Staff. Necesita al menos un archivo o el enlace de multimedia. | — |
 | `/reclamos/<número>/mensajes` | Deja un mensaje para el Staff. | `texto` (texto plano) |
 
@@ -97,6 +99,31 @@ curl -X POST https://<servidor>/posventa/api/v1/maquinas/OF-1234/reclamos \
   -H "Authorization: Bearer <clave>" -H "Content-Type: application/json" -H "Idempotency-Key: reclamo-8841" \
   -d '{"descripcion": "Faltan los bulones de la tolva", "tipo_desvio_id": 2, "enviar": true,
        "archivos": [{"nombre": "tolva.jpg", "contenido": "/9j/4AAQ..."}]}'
+```
+
+### Subir un archivo pesado (videos)
+
+Lo que supera el tamaño de un archivo común (`archivo_bytes` en `GET /limites`, 20 MB) se sube **por fragmentos**,
+con la misma subida que usa el portal: queda en el servidor y pasa a Google Drive en segundo plano.
+
+1. `GET /limites` dice el tamaño de fragmento (`fragmento_bytes`) y el máximo por archivo (`archivo_pesado_bytes`).
+2. Partir el archivo en fragmentos de `fragmento_bytes` (el último, lo que quede) y mandarlos **en orden**:
+
+   `POST /reclamos/<número>/archivos_pesados?subida=<id>&nombre=<archivo>&fragmento=<n>&fragmentos=<total>&bytes=<tamaño total>`
+
+   con los bytes del fragmento en el cuerpo (`Content-Type: application/octet-stream`). `subida` es un identificador
+   que elige el sistema (por ejemplo un UUID), el mismo para todos los fragmentos del archivo; `fragmento` empieza
+   en 0.
+3. Cada fragmento responde 200 (`"estado": "fragmento_recibido"`); el último, **201** con `"estado": "completo"` y
+   el archivo. Un fragmento que falló se puede reenviar; el último tiene que llegar cuando ya están todos.
+
+El archivo aparece en `archivos_pesados` del reclamo con `estado` `procesando` hasta que está en Drive
+(`disponible`, con su `url`). Si el servidor guarda los archivos en Odoo (`"almacenamiento": "odoo"` en `/limites`),
+queda como un archivo común del reclamo, en `archivos`.
+
+```bash
+curl -X POST "https://<servidor>/posventa/api/v1/reclamos/TK-000123/archivos_pesados?subida=6f1c2a9e4b7d&nombre=falla.mp4&fragmento=0&fragmentos=40&bytes=31457280" \
+  -H "Authorization: Bearer <clave>" -H "Content-Type: application/octet-stream" --data-binary @falla.mp4.parte00
 ```
 
 ### Cargar un certificado

@@ -358,7 +358,7 @@ Métodos públicos (invocables por RPC) de modelos y asistentes, y quién los ll
 | `pv.ticket.multimedia` | `_cron_sync_pending` | Sincroniza a Drive los archivos encolados o con error recuperable (uno por commit). | cron «Posventa: Sincronizar multimedia pendiente a Google Drive» |
 | `pv.ticket.multimedia` | `action_abrir_drive` |  | botón en vista `pv.ticket.multimedia.view.form`; botón en vista `pv.ticket.view.form` |
 | `pv.ticket.multimedia` | `action_reintentar_sync` | Reencola la sincronización (reinicia el contador de reintentos automáticos). | botón en vista `pv.ticket.multimedia.view.form`; botón en vista `pv.ticket.view.form` |
-| `pv.ticket.multimedia` | `get_upload_config` | Límites y destino de subida que usan los asistentes JS (portal y backend). | JS `static/src/backend/multimedia_chunk_uploader.js`; JS `static/src/frontend/portal_posventa.js` |
+| `pv.ticket.multimedia` | `get_upload_config` | Límites y destino de subida que usan los asistentes JS (portal y backend). | JS `static/src/backend/multimedia_chunk_uploader.js`; JS `static/src/frontend/portal_posventa.js`; `controllers/api.py` |
 | `pv.ticket.multimedia.wizard` | `action_adjuntar` |  | botón en vista `pv.ticket.multimedia.wizard.form` |
 | `pv.transferir.maquina.wizard` | `action_transferir` |  | botón en vista `pv.transferir.maquina.wizard.form` |
 

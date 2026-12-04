@@ -15,6 +15,7 @@ import functools
 import json
 import logging
 import mimetypes
+import re
 
 from odoo import _, fields, http
 from odoo.exceptions import AccessError, MissingError, UserError, ValidationError
@@ -26,6 +27,7 @@ from ..models.pv_ticket import ESTADO_TICKET, TIPO_TICKET
 from ..models.pv_ticket_multimedia import MAX_ADJUNTO_MB
 from . import api_formato as formato
 from .api_formato import RAIZ, fecha_hora
+from .multimedia import ErrorDeSubida, _sanitize_filename, recibir_fragmento
 
 _logger = logging.getLogger(__name__)
 
@@ -155,6 +157,17 @@ def campo_si_no(datos, nombre):
     valor = datos.get(nombre, False)
     if not isinstance(valor, bool):
         raise ValidationError(_('"%s" debe ser true o false.', nombre))
+    return valor
+
+
+def parametro_entero(parametros, nombre):
+    """Entero no negativo de la dirección del pedido (?nombre=...), obligatorio."""
+    try:
+        valor = int(parametros.get(nombre))
+    except (TypeError, ValueError):
+        raise ValidationError(_('El parámetro "%s" es obligatorio y debe ser un número entero.', nombre))
+    if valor < 0:
+        raise ValidationError(_('El parámetro "%s" no puede ser negativo.', nombre))
     return valor
 
 
@@ -422,6 +435,58 @@ class PosventaApi(http.Controller):
         """Agrega un archivo liviano (foto, PDF) al reclamo, también después de enviado."""
         reclamo = self._reclamo(numero)
         return respuesta(formato.archivo_reclamo(reclamo, self._adjuntar(reclamo, cuerpo())), status=201)
+
+    # --- Archivos pesados por fragmentos (etapa 5): la misma subida del portal, controllers/multimedia.py ---
+    @http.route(f'{RAIZ}/limites', methods=['GET'], **RUTA)
+    @endpoint
+    def limites(self, **kw):
+        """Tamaños que acepta la API. Un archivo más grande que `archivo_bytes` se sube por fragmentos."""
+        config = request.env['pv.ticket.multimedia'].get_upload_config()
+        return respuesta({
+            'archivo_bytes': config['max_adjunto_bytes'],
+            'fragmento_bytes': config['chunk_size_bytes'],
+            'archivo_pesado_bytes': config['max_file_size_bytes'],
+            'almacenamiento': config['storage_mode'],
+        })
+
+    @http.route(f'{RAIZ}/reclamos/<string:numero>/archivos_pesados', methods=['POST'], **RUTA)
+    @endpoint
+    def reclamo_fragmento(self, numero, **kw):
+        """Recibe un fragmento de un archivo pesado: los bytes en el cuerpo del pedido y los datos en la dirección
+        (`subida`, `nombre`, `fragmento`, `fragmentos`, `bytes`). Con el último fragmento se arma el archivo."""
+        reclamo = self._reclamo(numero)
+        if reclamo.estado in ('rechazado', 'cerrado'):
+            raise UserError(_('No se pueden agregar archivos a un reclamo %s.', dict(ESTADO_TICKET)[reclamo.estado]))
+        subida = kw.get('subida') or ''
+        if not re.fullmatch(r'[A-Za-z0-9_-]{8,64}', subida):
+            raise ValidationError(_('"subida" identifica el archivo que se está subiendo: de 8 a 64 letras, números, '
+                                    'guiones o guiones bajos, el mismo en todos sus fragmentos.'))
+        nombre = (kw.get('nombre') or '').strip()
+        if not nombre:
+            raise ValidationError(_('El parámetro "nombre" (nombre del archivo) es obligatorio.'))
+        fragmento, fragmentos, tamano = (parametro_entero(kw, p) for p in ('fragmento', 'fragmentos', 'bytes'))
+        limite = request.env['pv.ticket.multimedia']._get_chunk_size_bytes()
+        if (request.httprequest.content_length or 0) > limite:
+            raise ValidationError(_('El fragmento supera el tamaño máximo (%s bytes).', limite))
+        datos = request.httprequest.get_data()
+        try:
+            # La carpeta de staging lleva el reclamo: una subida no puede pisar la de otro reclamo
+            resultado = recibir_fragmento(reclamo, f'api-{reclamo.id}-{subida}', _sanitize_filename(nombre),
+                                          fragmento, fragmentos, tamano, lambda archivo: archivo.write(datos))
+        except ErrorDeSubida as e:
+            if e.status == 404:
+                raise MissingError(e.mensaje)
+            if e.status == 403:
+                raise AccessError(e.mensaje)
+            raise ValidationError(e.mensaje)
+        if resultado['status'] != 'completed':
+            return respuesta({'estado': 'fragmento_recibido', 'fragmento': fragmento, 'fragmentos': fragmentos})
+        if resultado['storage_mode'] == 'odoo':
+            adjunto = request.env['ir.attachment'].sudo().browse(resultado['attachment_id'])
+            archivo = formato.archivo_reclamo(reclamo, adjunto)
+        else:
+            archivo = formato.archivo_pesado(request.env['pv.ticket.multimedia'].browse(resultado['multimedia_id']))
+        return respuesta({'estado': 'completo', 'almacenamiento': resultado['storage_mode'], 'archivo': archivo}, status=201)
 
     @http.route(f'{RAIZ}/reclamos/<string:numero>/enviar', methods=['POST'], **RUTA)
     @endpoint
