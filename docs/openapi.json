@@ -3,8 +3,25 @@
   "info": {
     "title": "API de Posventa Crucianelli",
     "version": "1",
-    "description": "API para los sistemas de los concesionarios. Guía y ejemplos: docs/api.md."
+    "description": "API para que el sistema de un concesionario consulte y cargue máquinas, certificados y reclamos de posventa. Guía paso a paso: https://github.com/ffunes-cru/posventa/blob/master/docs/api.md"
   },
+  "tags": [
+    {
+      "name": "General"
+    },
+    {
+      "name": "Máquinas"
+    },
+    {
+      "name": "Certificados"
+    },
+    {
+      "name": "Reclamos"
+    },
+    {
+      "name": "Traslados y liberación"
+    }
+  ],
   "servers": [
     {
       "url": "/posventa/api/v1",
@@ -645,29 +662,37 @@
             "type": "string"
           },
           "ubicacion_actual": {
-            "type": "string"
+            "type": "string",
+            "description": "Post-PM."
           },
           "enlace_multimedia": {
             "type": "string",
-            "format": "uri"
+            "format": "uri",
+            "description": "Dirección web (https://...) con fotos o videos."
           },
           "tipo_desvio_id": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Pre-PM. Id de tipos_desvio en /catalogos."
           },
           "sistema_id": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Post-PM, obligatorio. Id de /catalogos."
           },
           "subsistema_id": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Post-PM, obligatorio. Id de /catalogos."
           },
           "problema_id": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Post-PM: este o problema_no_listado, no los dos."
           },
           "problema_no_listado": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Post-PM: true si el problema no está en el catálogo."
           },
           "hectareas": {
-            "type": "number"
+            "type": "number",
+            "description": "Post-PM, mayor que 0."
           },
           "campos_adicionales": {
             "type": "array",
@@ -681,7 +706,8 @@
                   "type": "string"
                 }
               }
-            }
+            },
+            "description": "Los que pide el subsistema (están en /catalogos)."
           },
           "archivos": {
             "type": "array",
@@ -697,12 +723,24 @@
                   "description": "Contenido en base64."
                 }
               }
-            }
+            },
+            "description": "Fotos o PDF, hasta 20 MB cada uno."
           },
           "enviar": {
             "type": "boolean",
             "description": "true para crearlo y enviarlo en el mismo pedido."
           }
+        },
+        "example": {
+          "descripcion": "Faltan los bulones de la tolva",
+          "tipo_desvio_id": 2,
+          "archivos": [
+            {
+              "nombre": "tolva.jpg",
+              "contenido": "<base64>"
+            }
+          ],
+          "enviar": true
         }
       },
       "ReclamoCambios": {
@@ -747,6 +785,9 @@
               }
             }
           }
+        },
+        "example": {
+          "descripcion": "Faltan los bulones de la tolva y una chaveta"
         }
       }
     }
@@ -755,6 +796,9 @@
     "/concesionario": {
       "get": {
         "summary": "Concesionario de la clave y vencimiento de la clave. Sirve para probar la conexión.",
+        "tags": [
+          "General"
+        ],
         "responses": {
           "200": {
             "description": "Correcto.",
@@ -797,6 +841,9 @@
     "/maquinas": {
       "get": {
         "summary": "Máquinas del concesionario y las que le proponen trasladar.",
+        "tags": [
+          "Máquinas"
+        ],
         "responses": {
           "200": {
             "description": "Correcto.",
@@ -891,6 +938,9 @@
     "/maquinas/{of}": {
       "get": {
         "summary": "Una máquina, con su próximo certificado, sus certificados, sus reclamos y qué se puede hacer con ella.",
+        "tags": [
+          "Máquinas"
+        ],
         "responses": {
           "200": {
             "description": "Correcto.",
@@ -954,6 +1004,9 @@
     "/maquinas/{of}/certificados": {
       "post": {
         "summary": "Carga un certificado de la máquina (orden FRU → FEU → CPM).",
+        "tags": [
+          "Certificados"
+        ],
         "responses": {
           "201": {
             "description": "Certificado cargado.",
@@ -1030,11 +1083,13 @@
                 "type": "object",
                 "properties": {
                   "tipo": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "fru, feu, cpm…"
                   },
                   "fecha": {
                     "type": "string",
-                    "format": "date"
+                    "format": "date",
+                    "description": "Hoy, si no viene."
                   },
                   "observaciones": {
                     "type": "string"
@@ -1050,7 +1105,16 @@
                         "format": "byte",
                         "description": "Contenido en base64."
                       }
-                    }
+                    },
+                    "description": "PDF, JPG o PNG, hasta 20 MB."
+                  }
+                },
+                "example": {
+                  "tipo": "fru",
+                  "fecha": "2026-01-31",
+                  "archivo": {
+                    "nombre": "fru.pdf",
+                    "contenido": "<base64>"
                   }
                 }
               }
@@ -1062,6 +1126,9 @@
     "/maquinas/{of}/reclamos": {
       "post": {
         "summary": "Crea un reclamo de la máquina, en borrador o ya enviado. Es una sola operación.",
+        "tags": [
+          "Reclamos"
+        ],
         "responses": {
           "200": {
             "description": "Ya existía un reclamo con esa clave de idempotencia.",
@@ -1169,6 +1236,9 @@
     "/maquinas/{of}/traslado": {
       "post": {
         "summary": "Propone trasladar la máquina (en STOCK) a otro concesionario.",
+        "tags": [
+          "Traslados y liberación"
+        ],
         "responses": {
           "200": {
             "description": "Correcto.",
@@ -1263,6 +1333,9 @@
     "/maquinas/{of}/traslado/{accion}": {
       "post": {
         "summary": "Acepta o rechaza (el destino) o cancela (el dueño) un traslado pendiente.",
+        "tags": [
+          "Traslados y liberación"
+        ],
         "responses": {
           "200": {
             "description": "Correcto.",
@@ -1364,6 +1437,9 @@
     "/maquinas/{of}/liberacion": {
       "post": {
         "summary": "Pide liberar la máquina. La aprueba el Administrador de Posventa.",
+        "tags": [
+          "Traslados y liberación"
+        ],
         "responses": {
           "200": {
             "description": "Correcto.",
@@ -1452,6 +1528,9 @@
     "/certificados": {
       "get": {
         "summary": "Certificados que cargó el concesionario y los de sus máquinas.",
+        "tags": [
+          "Certificados"
+        ],
         "responses": {
           "200": {
             "description": "Correcto.",
@@ -1552,6 +1631,9 @@
     "/certificados/{certificado_id}": {
       "get": {
         "summary": "Un certificado.",
+        "tags": [
+          "Certificados"
+        ],
         "responses": {
           "200": {
             "description": "Correcto.",
@@ -1614,6 +1696,9 @@
     "/certificados/{certificado_id}/archivo": {
       "get": {
         "summary": "Descarga el archivo del certificado.",
+        "tags": [
+          "Certificados"
+        ],
         "responses": {
           "200": {
             "description": "El archivo.",
@@ -1672,6 +1757,9 @@
     "/reclamos": {
       "get": {
         "summary": "Reclamos del concesionario.",
+        "tags": [
+          "Reclamos"
+        ],
         "responses": {
           "200": {
             "description": "Correcto.",
@@ -1780,6 +1868,9 @@
     "/reclamos/{numero}": {
       "get": {
         "summary": "Un reclamo, con clasificación, medidas, archivos y mensajes con el Staff.",
+        "tags": [
+          "Reclamos"
+        ],
         "responses": {
           "200": {
             "description": "Correcto.",
@@ -1841,6 +1932,9 @@
       },
       "patch": {
         "summary": "Modifica un reclamo en borrador: cambian solo los campos que vienen.",
+        "tags": [
+          "Reclamos"
+        ],
         "responses": {
           "200": {
             "description": "Correcto.",
@@ -1924,6 +2018,9 @@
     "/reclamos/{numero}/archivos": {
       "post": {
         "summary": "Agrega un archivo liviano al reclamo.",
+        "tags": [
+          "Reclamos"
+        ],
         "responses": {
           "201": {
             "description": "Archivo agregado.",
@@ -2017,6 +2114,9 @@
     "/reclamos/{numero}/archivos/{archivo_id}": {
       "get": {
         "summary": "Descarga un archivo del reclamo.",
+        "tags": [
+          "Reclamos"
+        ],
         "responses": {
           "200": {
             "description": "El archivo.",
@@ -2084,6 +2184,9 @@
     "/reclamos/{numero}/archivos_pesados": {
       "post": {
         "summary": "Recibe un fragmento de un archivo pesado. Con el último se arma el archivo.",
+        "tags": [
+          "Reclamos"
+        ],
         "responses": {
           "200": {
             "description": "Fragmento recibido.",
@@ -2268,6 +2371,9 @@
     "/reclamos/{numero}/enviar": {
       "post": {
         "summary": "Envía el borrador al Staff. Necesita al menos un archivo o el enlace de multimedia.",
+        "tags": [
+          "Reclamos"
+        ],
         "responses": {
           "200": {
             "description": "Correcto.",
@@ -2341,6 +2447,9 @@
     "/reclamos/{numero}/mensajes": {
       "post": {
         "summary": "Deja un mensaje para el Staff.",
+        "tags": [
+          "Reclamos"
+        ],
         "responses": {
           "201": {
             "description": "Mensaje enviado.",
@@ -2429,6 +2538,9 @@
     "/catalogos": {
       "get": {
         "summary": "Catálogos para clasificar un reclamo y valores posibles de estados y tipos.",
+        "tags": [
+          "General"
+        ],
         "responses": {
           "200": {
             "description": "Correcto.",
@@ -2573,6 +2685,9 @@
     "/concesionarios": {
       "get": {
         "summary": "Concesionarios de la red, para elegir el destino de un traslado.",
+        "tags": [
+          "General"
+        ],
         "responses": {
           "200": {
             "description": "Correcto.",
@@ -2629,6 +2744,9 @@
     "/provincias": {
       "get": {
         "summary": "Provincias de Argentina.",
+        "tags": [
+          "General"
+        ],
         "responses": {
           "200": {
             "description": "Correcto.",
@@ -2685,6 +2803,9 @@
     "/limites": {
       "get": {
         "summary": "Tamaños máximos de archivo común, fragmento y archivo pesado, y dónde se guardan.",
+        "tags": [
+          "General"
+        ],
         "responses": {
           "200": {
             "description": "Correcto.",

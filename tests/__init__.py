@@ -19,4 +19,5 @@ from . import test_api_reclamos
 from . import test_api_archivos_pesados
 from . import test_api_traslados
 from . import test_api_openapi
+from . import test_api_doc
 from . import test_sap

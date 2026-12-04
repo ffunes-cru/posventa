@@ -1,0 +1,59 @@
+/* Página pública de documentación de la API (views/api_doc_templates.xml). Es una página suelta: no carga los
+   estilos de Odoo, así que todo lo que usa está acá. */
+:root {
+    --pv-doc-texto: #1f2933;
+    --pv-doc-suave: #5f6b7a;
+    --pv-doc-borde: #d9dee5;
+    --pv-doc-fondo: #f5f7fa;
+    --pv-doc-acento: #0b6e4f;
+    --pv-doc-codigo: #f0f2f5;
+}
+.pv-doc {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--pv-doc-texto);
+    background: #fff;
+}
+.pv-doc-contenedor { display: flex; align-items: flex-start; max-width: 1280px; margin: 0 auto; }
+.pv-doc-indice {
+    position: sticky; top: 0; flex: 0 0 250px; max-height: 100vh; overflow-y: auto;
+    padding: 24px 16px; border-right: 1px solid var(--pv-doc-borde); font-size: 14px;
+}
+.pv-doc-indice-titulo { margin: 16px 0 4px; font-weight: 600; color: var(--pv-doc-suave); text-transform: uppercase; font-size: 12px; }
+.pv-doc-indice a { display: block; padding: 2px 0; color: var(--pv-doc-texto); text-decoration: none; overflow-wrap: anywhere; }
+.pv-doc-indice a:hover { color: var(--pv-doc-acento); }
+.pv-doc-principal { flex: 1 1 auto; min-width: 0; padding: 24px 32px 80px; }
+.pv-doc h1 { margin: 0 0 8px; font-size: 28px; }
+.pv-doc h2 { margin: 40px 0 12px; padding-bottom: 6px; border-bottom: 2px solid var(--pv-doc-borde); font-size: 22px; }
+.pv-doc h3 { margin: 20px 0 6px; font-size: 14px; color: var(--pv-doc-suave); text-transform: uppercase; }
+.pv-doc a { color: var(--pv-doc-acento); }
+.pv-doc code, .pv-doc pre { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 13px; }
+.pv-doc code { padding: 1px 4px; border-radius: 3px; background: var(--pv-doc-codigo); overflow-wrap: anywhere; }
+.pv-doc pre { margin: 8px 0; padding: 12px; border-radius: 6px; background: var(--pv-doc-codigo); overflow-x: auto; white-space: pre; }
+.pv-doc-nota { padding: 12px 16px; border-left: 4px solid var(--pv-doc-acento); background: var(--pv-doc-fondo); }
+.pv-doc-suave { color: var(--pv-doc-suave); }
+
+.pv-doc-operacion { margin: 10px 0; border: 1px solid var(--pv-doc-borde); border-radius: 6px; }
+.pv-doc-operacion > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; padding: 10px 14px; cursor: pointer; background: var(--pv-doc-fondo); border-radius: 6px; }
+.pv-doc-operacion[open] > summary { border-bottom: 1px solid var(--pv-doc-borde); border-radius: 6px 6px 0 0; }
+.pv-doc-operacion-cuerpo { padding: 4px 14px 14px; }
+.pv-doc-metodo { flex: 0 0 auto; min-width: 54px; padding: 1px 8px; border-radius: 4px; color: #fff; font-size: 12px; font-weight: 700; text-align: center; }
+.pv-doc-metodo-get { background: #1d6fb8; }
+.pv-doc-metodo-post { background: #0b6e4f; }
+.pv-doc-metodo-patch { background: #a15c00; }
+.pv-doc-ruta { font-weight: 600; }
+.pv-doc-resumen { flex: 1 1 260px; color: var(--pv-doc-suave); }
+
+.pv-doc-tabla { width: 100%; border-collapse: collapse; font-size: 14px; }
+.pv-doc-tabla th, .pv-doc-tabla td { padding: 5px 8px; border-bottom: 1px solid var(--pv-doc-borde); text-align: left; vertical-align: top; }
+.pv-doc-tabla th { color: var(--pv-doc-suave); font-weight: 600; }
+.pv-doc-estado { font-weight: 700; }
+.pv-doc-estado-error { color: #a12622; }
+
+@media (max-width: 800px) {
+    .pv-doc-contenedor { display: block; }
+    .pv-doc-indice { position: static; max-height: none; border-right: 0; border-bottom: 1px solid var(--pv-doc-borde); }
+    .pv-doc-principal { padding: 16px; }
+}

@@ -143,6 +143,10 @@ prioridad, SAP, responsable) se rechazan. El tipo de un archivo sale de su nombr
 adjunto. La clave de idempotencia de un reclamo se guarda con el id del concesionario adelante, así dos
 concesionarios pueden usar el mismo valor sin verse.
 
+**Documentación pública.** `/posventa/api/v1/doc` y `/posventa/api/v1/openapi.json` no piden clave ni sesión: muestran
+solo la especificación, que ya es pública en el repositorio, y ningún dato. Están en un controlador aparte
+(`controllers/api_doc.py`) para que en el de la API no haya ninguna ruta sin clave.
+
 **En el servidor:** el límite de pedidos por IP para `/posventa/api/` (respuesta 429) no es del módulo: se configura
 en nginx, en el repo de infraestructura.
 

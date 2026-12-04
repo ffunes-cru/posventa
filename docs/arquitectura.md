@@ -53,6 +53,8 @@ mano: las reglas se cumplen igual. Los tests `test_security_hardening.py` prueba
 | `controllers/portal.py` | [Rutas](odoo.md#controllers-y-rutas) `/my/posventa/...` del portal. Lee como el usuario logueado y traduce errores a mensajes. |
 | `controllers/multimedia.py` | Subida de archivos pesados por fragmentos: `recibir_fragmento()` (sin nada de HTTP, la usan el portal, el backend y la API) y la ruta `/posventa/ticket/upload_chunk`. |
 | `controllers/api.py` | API `/posventa/api/v1/...` para los sistemas de los concesionarios: traduce JSON y errores, con las mismas reglas que el portal. Ver [API](api.md) y [Seguridad](seguridad.md#api-para-los-sistemas-de-los-concesionarios). |
+| `controllers/api_doc.py` | Página pública de documentación de la API (`/posventa/api/v1/doc`) y su especificación. |
+| `tools/openapi_pagina.py` | Arma esa página a partir de una especificación OpenAPI cualquiera (no depende de posventa). |
 | `tools/openapi.py` | Especificación OpenAPI de la API; genera `docs/openapi.json` y la compara con el código. |
 | `controllers/api_formato.py` | Formato JSON de la API: qué campos de cada registro se publican y con qué nombre. |
 | `models/pv_api_clave.py` | Claves de la API (generar, revocar) y su autenticación (`auth='posventa_api'`). |

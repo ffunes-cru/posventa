@@ -111,16 +111,27 @@ ESQUEMAS = {
     'ArchivoPesado': objeto(id=ENTERO, nombre=TEXTO, bytes=ENTERO,
                             estado=dict(TEXTO, enum=['procesando', 'disponible', 'error']), url=opcional(TEXTO)),
     'Mensaje': objeto(fecha=FECHA_HORA, autor=opcional(TEXTO), texto=TEXTO),
-    'ReclamoNuevo': objeto(
-        descripcion=TEXTO, acciones_realizadas=TEXTO, ubicacion_actual=TEXTO,
-        enlace_multimedia=dict(TEXTO, format='uri'), tipo_desvio_id=ENTERO, sistema_id=ENTERO, subsistema_id=ENTERO,
-        problema_id=ENTERO, problema_no_listado=SI_NO, hectareas=NUMERO,
-        campos_adicionales=lista(objeto(id=ENTERO, valor=TEXTO)), archivos=lista(ARCHIVO_BASE64),
+    'ReclamoNuevo': dict(objeto(
+        descripcion=TEXTO, acciones_realizadas=TEXTO,
+        ubicacion_actual=dict(TEXTO, description='Post-PM.'),
+        enlace_multimedia=dict(TEXTO, format='uri', description='Dirección web (https://...) con fotos o videos.'),
+        tipo_desvio_id=dict(ENTERO, description='Pre-PM. Id de tipos_desvio en /catalogos.'),
+        sistema_id=dict(ENTERO, description='Post-PM, obligatorio. Id de /catalogos.'),
+        subsistema_id=dict(ENTERO, description='Post-PM, obligatorio. Id de /catalogos.'),
+        problema_id=dict(ENTERO, description='Post-PM: este o problema_no_listado, no los dos.'),
+        problema_no_listado=dict(SI_NO, description='Post-PM: true si el problema no está en el catálogo.'),
+        hectareas=dict(NUMERO, description='Post-PM, mayor que 0.'),
+        campos_adicionales=dict(lista(objeto(id=ENTERO, valor=TEXTO)),
+                                description='Los que pide el subsistema (están en /catalogos).'),
+        archivos=dict(lista(ARCHIVO_BASE64), description='Fotos o PDF, hasta 20 MB cada uno.'),
         enviar=dict(SI_NO, description='true para crearlo y enviarlo en el mismo pedido.')),
-    'ReclamoCambios': objeto(
+        example={'descripcion': 'Faltan los bulones de la tolva', 'tipo_desvio_id': 2,
+                 'archivos': [{'nombre': 'tolva.jpg', 'contenido': '<base64>'}], 'enviar': True}),
+    'ReclamoCambios': dict(objeto(
         descripcion=TEXTO, acciones_realizadas=TEXTO, ubicacion_actual=TEXTO,
         enlace_multimedia=dict(TEXTO, format='uri'), tipo_desvio_id=ENTERO, problema_id=ENTERO,
         problema_no_listado=SI_NO, hectareas=NUMERO, campos_adicionales=lista(objeto(id=ENTERO, valor=TEXTO))),
+        example={'descripcion': 'Faltan los bulones de la tolva y una chaveta'}),
 }
 
 # --- Atajos para escribir operaciones ---
@@ -175,7 +186,10 @@ RUTAS = {
         respuestas={200: datos(ref('MaquinaDetalle'))})},
     '/maquinas/{of}/certificados': {'post': dict(
         resumen='Carga un certificado de la máquina (orden FRU → FEU → CPM).',
-        cuerpo=cuerpo(objeto(tipo=TEXTO, fecha=FECHA, observaciones=TEXTO, archivo=ARCHIVO_BASE64)),
+        cuerpo=cuerpo(dict(
+            objeto(tipo=dict(TEXTO, description='fru, feu, cpm…'), fecha=dict(FECHA, description='Hoy, si no viene.'),
+                   observaciones=TEXTO, archivo=dict(ARCHIVO_BASE64, description='PDF, JPG o PNG, hasta 20 MB.')),
+            example={'tipo': 'fru', 'fecha': '2026-01-31', 'archivo': {'nombre': 'fru.pdf', 'contenido': '<base64>'}})),
         respuestas={201: datos(ref('Certificado'), 'Certificado cargado.')})},
     '/maquinas/{of}/reclamos': {'post': dict(
         resumen='Crea un reclamo de la máquina, en borrador o ya enviado. Es una sola operación.',
@@ -260,6 +274,20 @@ RUTAS = {
 }
 
 
+GRUPOS = ['General', 'Máquinas', 'Certificados', 'Reclamos', 'Traslados y liberación']
+
+
+def grupo(ruta):
+    """Sección de la documentación en la que va una ruta."""
+    if 'traslado' in ruta or 'liberacion' in ruta:
+        return 'Traslados y liberación'
+    if 'reclamos' in ruta:
+        return 'Reclamos'
+    if 'certificados' in ruta:
+        return 'Certificados'
+    return 'Máquinas' if ruta.startswith('/maquinas') else 'General'
+
+
 def _error(descripcion):
     return {'description': descripcion, 'content': {'application/json': {'schema': ref('Error')}}}
 
@@ -272,7 +300,7 @@ def _operacion(ruta, metodo, definicion):
         respuestas['404'] = _error('No existe o es de otro concesionario.')
     if metodo != 'get' or definicion.get('parametros'):
         respuestas['422'] = _error('Un parámetro o un dato no pasa una validación.')
-    operacion = {'summary': definicion['resumen'], 'responses': dict(sorted(respuestas.items()))}
+    operacion = {'summary': definicion['resumen'], 'tags': [grupo(ruta)], 'responses': dict(sorted(respuestas.items()))}
     parametros = [PARAMETROS[nombre] for nombre in re.findall(r'{(\w+)}', ruta)] + definicion.get('parametros', [])
     if parametros:
         operacion['parameters'] = parametros
@@ -288,8 +316,11 @@ def generar():
         'info': {
             'title': 'API de Posventa Crucianelli',
             'version': '1',
-            'description': 'API para los sistemas de los concesionarios. Guía y ejemplos: docs/api.md.',
+            'description': 'API para que el sistema de un concesionario consulte y cargue máquinas, certificados y '
+                           'reclamos de posventa. Guía paso a paso: '
+                           'https://github.com/ffunes-cru/posventa/blob/master/docs/api.md',
         },
+        'tags': [{'name': nombre} for nombre in GRUPOS],
         'servers': [{'url': RAIZ, 'description': 'Relativa al servidor de Odoo (producción o staging).'}],
         'security': [{'clave': []}],
         'components': {

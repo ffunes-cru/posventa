@@ -4,7 +4,12 @@ Deja que el sistema de un concesionario haga por HTTP lo que su gente hace en el
 con `/posventa/api/v1`. Cómo se generan las claves: [Operación](operacion.md#claves-de-la-api). Qué protege cada
 cosa: [Seguridad](seguridad.md#api-para-los-sistemas-de-los-concesionarios).
 
-La especificación completa, en formato OpenAPI 3, está en [`openapi.json`](openapi.json): se puede abrir en
+**La misma información está en el servidor, sin entrar al repositorio:** `https://<servidor>/posventa/api/v1/doc`
+es una página pública con todas las rutas, sus campos, sus respuestas y un ejemplo de `curl` de cada una. Es la
+dirección para pasarle a quien va a integrar.
+
+La especificación completa, en formato OpenAPI 3, está en [`openapi.json`](openapi.json) y en
+`https://<servidor>/posventa/api/v1/openapi.json`: se puede abrir en
 [Swagger Editor](https://editor.swagger.io/) o importar en Postman, y sirve para generar un cliente.
 
 ## Primeros pasos para integrar
@@ -184,6 +189,9 @@ curl -X POST https://<servidor>/posventa/api/v1/maquinas/OF-1234/certificados \
 - **Una ruta nueva o un campo nuevo se agrega también a `tools/openapi.py`** y se regenera `docs/openapi.json`
   ([Operación](operacion.md#comandos-frecuentes)). `tests/test_api_openapi.py` falla si la especificación no coincide
   con las rutas del código o con los campos de las respuestas.
+- La página `/posventa/api/v1/doc` (`controllers/api_doc.py`, `views/api_doc_templates.xml`) se arma sola desde la
+  especificación con `tools/openapi_pagina.py`, que no depende de posventa: otro módulo con su propio
+  `openapi.py` puede usarlo igual. Para que un pedido tenga un ejemplo que funcione, ponerle `example` al esquema.
 - Rutas en `controllers/api.py`; qué campos se publican y con qué nombre, en `controllers/api_formato.py`.
 - **Los nombres del JSON son un contrato**: no se renombran ni se quitan. Se puede agregar. Un cambio incompatible
   va en `/posventa/api/v2`.
