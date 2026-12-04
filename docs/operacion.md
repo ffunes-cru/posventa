@@ -95,8 +95,10 @@ sin importar mayúsculas.
 | `ciudad` | No | Texto libre. |
 | `provincia` | No | Provincia argentina. También `CABA` o `Capital Federal`. |
 | `estado` | No | `liberada` (si está vacío), `stock` o `vendida`. |
+| `salida de fábrica` | No | Fecha desde la que corre la garantía: celda de fecha o texto `día/mes/año`. No puede ser futura. Si falta la columna o está vacía, queda la fecha de la importación. |
 
-Las columnas `cliente`, `ciudad`, `provincia` y `estado` tienen que estar en el encabezado aunque estén vacías.
+Las columnas `cliente`, `ciudad`, `provincia` y `estado` tienen que estar en el encabezado aunque estén vacías;
+`salida de fábrica` puede no estar.
 
 1. **Vista previa** valida todo el archivo sin crear nada: muestra las filas válidas y, por cada fila con
    problemas, la línea de la planilla y los errores.
