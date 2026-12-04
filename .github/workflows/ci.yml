@@ -62,6 +62,22 @@ jobs:
                 --test-tags=/posventa --stop-after-init --log-level=test
             '
 
+  # Genera el sitio de documentación en modo estricto: falla con un enlace roto entre documentos o un archivo
+  # Python que no se puede leer. No lo publica.
+  documentacion:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q -r scripts/mkdocs_requisitos.txt
+      - run: mkdocs build
+        env:
+          NO_MKDOCS_2_WARNING: '1'
+          DISABLE_MKDOCS_2_WARNING: 'true'
+
   staging:
     needs: tests
     if: >-
