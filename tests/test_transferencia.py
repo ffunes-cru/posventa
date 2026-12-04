@@ -155,3 +155,23 @@ class TestTransferenciaMaquina(TestPosventaCommon):
 
         self.assertFalse(borrador.exists())
         self.assertTrue(any(numero in str(n) for n in self.maquina.message_ids.mapped('body')))
+
+    def test_07_release_closes_claims_in_progress(self):
+        """Liberar la máquina cierra los reclamos en curso, con marca, y no se pueden reabrir."""
+        enviado = self._reclamo(enviar=True)
+        tomado = self._reclamo(enviar=True)
+        tomado.with_user(self.user_staff).action_tomar_ticket()
+
+        self.maquina._liberar('Canje')
+
+        for ticket in (enviado, tomado):
+            self.assertEqual(ticket.estado, 'cerrado')
+            self.assertTrue(ticket.cerrado_por_liberacion)
+            self.assertTrue(ticket.fecha_cierre)
+            self.assertIn('Canje', ticket.solucion_aplicada)
+        notas = ' '.join(str(n) for n in self.maquina.message_ids.mapped('body'))
+        self.assertIn(enviado.name, notas)
+        self.assertIn(tomado.name, notas)
+        with self.assertRaises(UserError):
+            tomado.with_user(self.user_admin).action_back_to_aceptado()
+        self.assertEqual(self.env['pv.ticket']._get_kpis_promedio([('id', 'in', (enviado | tomado).ids)])['avg_t3'], 0)

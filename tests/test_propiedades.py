@@ -309,7 +309,9 @@ def _maquina_de_estados(caso, estadisticas):
         def transiciones_de_reclamo_permitidas(self):
             for ticket in env['pv.ticket'].browse(list(self.estado_ticket)).exists():
                 anterior, actual = self.estado_ticket[ticket.id], ticket.estado
-                assert anterior == actual or (anterior, actual) in TRANSICIONES, \
+                # Liberar la máquina cierra sus reclamos en curso desde cualquier estado
+                por_liberacion = ticket.cerrado_por_liberacion and actual == 'cerrado' and anterior != 'borrador'
+                assert anterior == actual or (anterior, actual) in TRANSICIONES or por_liberacion, \
                     f'{ticket.name}: {anterior} -> {actual} no es una transición válida'
                 if anterior != actual:
                     estadisticas[f'transición {anterior} -> {actual}'] += 1
@@ -318,9 +320,12 @@ def _maquina_de_estados(caso, estadisticas):
         @invariant()
         def datos_que_exige_cada_estado(self):
             for t in env['pv.ticket'].browse(list(self.estado_ticket)).exists():
-                if t.estado in ('en_proceso', 'aceptado', 'rechazado', 'cerrado'):
+                assert not t.cerrado_por_liberacion or t.estado == 'cerrado', \
+                    f'{t.name} marcado como cerrado por liberación en {t.estado}'
+                # Un cierre por liberación no pasó por el Staff: puede no tener responsable ni fecha de solución
+                if t.estado in ('en_proceso', 'aceptado', 'rechazado', 'cerrado') and not t.cerrado_por_liberacion:
                     assert t.responsable_id and t.fecha_primera_atencion, f'{t.name} en {t.estado} sin responsable'
-                if t.estado in ('aceptado', 'cerrado'):
+                if t.estado in ('aceptado', 'cerrado') and not t.cerrado_por_liberacion:
                     assert t.fecha_solucion, f'{t.name} en {t.estado} sin fecha de solución'
                 if t.estado == 'rechazado':
                     assert t.rechazo_tag_ids and t.fecha_cierre, f'{t.name} rechazado sin motivo o fecha'

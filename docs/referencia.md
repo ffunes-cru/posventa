@@ -155,6 +155,7 @@ erDiagram
 | `acciones_realizadas` | text | Acciones realizadas |  |
 | `campo_extra_ids` | one2many | Información adicional | → `pv.ticket.campo.valor` |
 | `cargado_con_plazo_vencido` | boolean | Cargado con plazo vencido | El reclamo se envió cuando la vigencia del certificado para reclamos ya había vencido. |
+| `cerrado_por_liberacion` | boolean | Cerrado por Liberación | El reclamo estaba en curso cuando se liberó la máquina y se cerró solo, sin resolución del Staff. No cuenta para el T3 promedio y no se puede reabrir. |
 | `certificado_id` | many2one | Certificado Asociado | → `pv.certificado`; calculado (guardado); Certificado vigente asociado al momento de la creación del ticket. |
 | `cliente_id` | many2one | Cliente | → `res.partner`; related `m.a.q.u.i.n.a._.i.d...c.l.i.e.n.t.e._.i.d` |
 | `color` | integer | Color |  |
