@@ -23,7 +23,7 @@ Ver [grupos](odoo.md#grupos) y [usuarios portal](odoo.md#usuarios-internos-y-usu
 
 | Grupo (`posventa.`) | Tipo de usuario | Hereda |
 |---|---|---|
-| `group_pv_concesionario` — Concesionario | Portal | — |
+| `group_pv_concesionario` — Concesionario | Portal o interno | — |
 | `group_pv_staff` — Staff Call Center | Interno | — |
 | `group_pv_admin` — Administrador Posventa | Interno | Staff y "Administrar contactos" |
 
@@ -45,6 +45,12 @@ Si se cambia uno, hay que cambiar el otro.
 al portal* → marcar el contacto → *Otorgar acceso*. El contacto recibe el correo de invitación y queda en los
 grupos Portal y Concesionario (`wizard/portal_wizard.py`). Si la persona no figura, primero crearla como
 contacto de la empresa del concesionario.
+
+**Sumar a alguien que ya tiene un usuario interno** (por ejemplo, el que el concesionario usa para cotizar): abrir
+el concesionario → *Sumar Usuario Interno* → elegir el usuario. Su contacto pasa a depender de la empresa del
+concesionario y recibe el rol Concesionario (`pv.concesionario._agregar_usuario_interno()`). No se suma a quien es
+Staff de Posventa, a quien ya es de otro concesionario ni a quien tiene el contacto en otra empresa. Ver
+[Concesionario con usuario interno](#concesionario-con-usuario-interno).
 
 **Correo ya usado (ícono rojo en la línea del contacto):** en Odoo cada usuario entra con su correo como login, y no puede
 haber dos usuarios con el mismo, aunque uno esté archivado. Si el correo del contacto ya es el login de otro
@@ -110,6 +116,29 @@ Existen `cliente_nombre` (máquina), `operador_nombre` y `responsable_nombre` (r
 
 **Si se agrega al portal un dato de otro modelo, usar el mismo recurso** y probarlo en `tests/test_portal.py` con
 datos que pertenezcan a otra empresa (los tests con datos de la propia empresa no detectan el problema).
+
+## Concesionario con usuario interno
+
+El rol Concesionario se le puede dar a un usuario portal o a uno interno: así la gente del concesionario usa en
+posventa el mismo usuario que en otras apps. Ni los modelos ni las reglas miran el tipo de usuario; la pertenencia
+sale siempre de la empresa del contacto. Lo que cambia, y cómo se cubre:
+
+- **Una sola pantalla.** El concesionario trabaja en el portal `/my/posventa`, con cualquiera de los dos tipos de
+  usuario. En el backend ve una entrada *Posventa* que lo lleva al portal; los menús del Staff no le aparecen.
+- **Notas internas.** Odoo le oculta las notas internas a un usuario portal, pero un usuario interno las lee en
+  todo documento que puede leer. La regla global `rule_mail_message_concesionario_interno` hace que quien tiene el
+  rol Concesionario (y no es Staff) lea, en los documentos de posventa, solo los mensajes públicos: lo mismo que
+  ve un usuario portal. Si se agrega un modelo con chatter al módulo, hay que sumarlo al dominio de esa regla.
+- **Contactos.** Un usuario interno de Odoo lee todos los contactos; uno portal, solo los de su empresa. Posventa
+  no cambia eso: lo restringe la app que le dio el usuario interno al concesionario (en el cotizador, las reglas de
+  *usuario externo*). No dar el rol a un usuario interno que no tenga esa restricción.
+
+Tests: `tests/test_usuario_interno.py` (alta, aislamiento, notas internas y los asistentes del portal).
+
+Con el cotizador instalado, sus usuarios externos necesitan la versión que incluye
+[cotizador#37](https://github.com/ffunes-cru/cotizador/pull/37): sin ese arreglo, a un usuario externo las páginas
+del sitio (y por lo tanto el portal de posventa) le dan error 500. La suite de posventa pasa también con el
+cotizador instalado; ahí los usuarios internos de prueba de un concesionario son usuarios externos.
 
 ## API para los sistemas de los concesionarios
 

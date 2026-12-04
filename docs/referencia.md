@@ -316,8 +316,10 @@ Métodos públicos (invocables por RPC) de modelos y asistentes, y quién los ll
 | `pv.certificado` | `get_portal_list_data` | Certificados visibles por el usuario para el listado del portal. | `controllers/portal.py` |
 | `pv.concesionario` | `action_generar_clave_api` | Asistente para generar una clave de la API de posventa para un usuario del concesionario. | botón en vista `pv.concesionario.view.form` |
 | `pv.concesionario` | `action_gestionar_acceso_portal` | Asistente estándar de acceso al portal para los contactos de la empresa. | botón en vista `pv.concesionario.view.form` |
+| `pv.concesionario` | `action_sumar_usuario_interno` | Asistente para sumar al concesionario a alguien que ya tiene un usuario interno. | botón en vista `pv.concesionario.view.form` |
 | `pv.concesionario` | `action_view_maquinas` |  | botón en vista `pv.concesionario.view.form` |
 | `pv.concesionario` | `action_view_tickets` |  | botón en vista `pv.concesionario.view.form` |
+| `pv.concesionario.usuario.wizard` | `action_agregar` |  | botón en vista `pv.concesionario.usuario.wizard.view.form` |
 | `pv.dashboard` | `action_open_dashboard` |  | acción de servidor «Tablero de Control» |
 | `pv.dashboard` | `action_view_metrics` |  | botón en vista `pv.dashboard.view.form` |
 | `pv.dashboard` | `action_view_tickets` | Listado de tickets del estado indicado en el contexto del botón. | botón en vista `pv.dashboard.view.form` |
@@ -377,6 +379,7 @@ L = leer (`perm_read`), E = escribir (`perm_write`), C = crear (`perm_create`), 
 | `pv.concesionario` | Administrador Posventa | `LECB` |
 | `pv.concesionario` | Concesionario | `L---` |
 | `pv.concesionario` | Staff Call Center | `L---` |
+| `pv.concesionario.usuario.wizard` | Administrador Posventa | `LECB` |
 | `pv.dashboard` | Staff Call Center | `LECB` |
 | `pv.import.maquinas` | Administrador Posventa | `LECB` |
 | `pv.liberar.maquina.wizard` | Administrador Posventa | `LECB` |
@@ -420,6 +423,7 @@ Filtran qué registros ve cada grupo. Las reglas de distintos grupos de un mismo
 
 | Modelo | Grupos | Regla | Dominio |
 |---|---|---|---|
+| `mail.message` | Todos | Posventa: un concesionario no lee las notas internas de posventa | `[(1, '=', 1)] if not user.has_group('posventa.group_pv_concesionario') or user.has_group('posventa.group_pv_staff') else [ '\|', ('model', 'not in', ['pv.ticket', 'pv.maquina', 'pv.certificado', 'pv.concesionario']), '&', '&', ('is_internal', '=', False), ('subtype_id', '!=', False), ('subtype_id.internal', '=', False)]` |
 | `pv.certificado` | Concesionario | Certificados: emitidos por el concesionario o de sus máquinas actuales | `['\|', ('concesionario_id.partner_id', 'in', [user.partner_id.id, user.partner_id.commercial_partner_id.id]), ('maquina_id.concesionario_id.partner_id', 'in', [user.partner_id.id, user.partner_id.commercial_partner_id.id])]` |
 | `pv.certificado` | Staff Call Center | Certificados: todos (Staff) | `[(1, '=', 1)]` |
 | `pv.maquina` | Concesionario | Máquinas: propias o con traslado pendiente hacia el concesionario | `['\|', ('concesionario_id.partner_id', 'in', [user.partner_id.id, user.partner_id.commercial_partner_id.id]), '&', ('estado', '=', 'pendiente'), ('concesionario_destino_id.partner_id', 'in', [user.partner_id.id, user.partner_id.commercial_partner_id.id])]` |
