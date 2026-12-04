@@ -123,7 +123,7 @@ El servicio es el binding OData V4 `ZAPI_POSVENTA_O4` (definición `ZSD_POSVENTA
 
 ### En Odoo
 
-1. *Posventa → Configuración → Ajustes → Conexión con SAP*: dirección `https://` del servidor (sin la ruta del
+1. *Ajustes → Ajustes generales → Conexión con SAP* (módulo `sap_conexion`, compartido con otros módulos): dirección `https://` del servidor (sin la ruta del
    servicio), mandante, usuario y contraseña. **Probar conexión** avisa si falta algo. El certificado del
    servidor se verifica siempre: si es de una autoridad interna, tiene que estar instalada en el servidor de Odoo.
 2. *Posventa → Configuración → Concesionarios*: cargar el **Código de Cliente SAP** de cada concesionario. Sin

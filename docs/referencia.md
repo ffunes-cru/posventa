@@ -18,7 +18,6 @@ erDiagram
     pv_maquina }o--o| res_country_state : provincia_destino_id
     pv_maquina }o--o| res_country_state : provincia_id
     pv_problema }o--|| pv_subsistema : subsistema_id
-    pv_sap_consulta }o--o| pv_concesionario : concesionario_id
     pv_subsistema }o--|| pv_sistema : sistema_id
     pv_subsistema_campo }o--|| pv_subsistema : subsistema_id
     pv_ticket }o--o| pv_certificado : certificado_id
@@ -133,13 +132,9 @@ erDiagram
 | `sistema_id` | many2one | Sistema | → `pv.sistema`; related `s.u.b.s.i.s.t.e.m.a._.i.d...s.i.s.t.e.m.a._.i.d` |
 | `subsistema_id` | many2one | Subsistema | → `pv.subsistema`; obligatorio |
 
-### `pv.sap.consulta` — Consulta a SAP
+### `pv.sap` — Consultas de Posventa a SAP
 | Campo | Tipo | Etiqueta | Detalle |
 |---|---|---|---|
-| `cantidad` | integer | Filas |  |
-| `concesionario_id` | many2one | Concesionario | → `pv.concesionario`; Vacío si la consulta la hizo el Staff sin filtrar por concesionario. |
-| `criterio` | char | Criterio |  |
-| `entidad` | char | Consulta |  |
 
 ### `pv.sistema` — Sistema Involucrado
 | Campo | Tipo | Etiqueta | Detalle |
@@ -395,7 +390,6 @@ L = leer (`perm_read`), E = escribir (`perm_write`), C = crear (`perm_create`), 
 | `pv.problema` | Staff Call Center | `L---` |
 | `pv.sap.aviso.wizard` | Staff Call Center | `LECB` |
 | `pv.sap.aviso.wizard.linea` | Staff Call Center | `LECB` |
-| `pv.sap.consulta` | Administrador Posventa | `L---` |
 | `pv.sistema` | Administrador Posventa | `LECB` |
 | `pv.sistema` | Concesionario | `L---` |
 | `pv.sistema` | Staff Call Center | `L---` |
@@ -422,6 +416,7 @@ L = leer (`perm_read`), E = escribir (`perm_write`), C = crear (`perm_create`), 
 | `pv.tipo.rechazo` | Concesionario | `L---` |
 | `pv.tipo.rechazo` | Staff Call Center | `L---` |
 | `pv.transferir.maquina.wizard` | Administrador Posventa | `LECB` |
+| `sap.consulta` | Administrador Posventa | `L---` |
 
 ## Reglas de registro
 
@@ -443,3 +438,4 @@ Filtran qué registros ve cada grupo. Las reglas de distintos grupos de un mismo
 | `pv.ticket.medida` | Staff Call Center | Medidas: todos (Staff) | `[(1, '=', 1)]` |
 | `pv.ticket.multimedia` | Concesionario | Multimedia: solo de tickets propios (Concesionario) | `[('ticket_id.concesionario_id.partner_id', 'in', [user.partner_id.id, user.partner_id.commercial_partner_id.id])]` |
 | `pv.ticket.multimedia` | Staff Call Center | Multimedia: todos (Staff) | `[(1, '=', 1)]` |
+| `sap.consulta` | Administrador Posventa | Consultas a SAP: las de posventa (Admin de Posventa) | `[('origen', '=', 'posventa')]` |

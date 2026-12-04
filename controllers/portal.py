@@ -274,7 +274,7 @@ class PosventaPortal(CustomerPortal):
                                _('Ticket enviado a revisión técnica.'))
 
     # --- Pedidos y remitos (se leen de SAP en el momento) ---
-    # El controller no arma filtros: pv.sap.consulta pone el del concesionario del usuario y verifica cada fila.
+    # El controller no arma filtros: pv.sap pone el del concesionario del usuario y verifica cada fila.
     def _pv_fecha(self, texto):
         try:
             return fields.Date.to_date(texto) if texto else None
@@ -285,7 +285,7 @@ class PosventaPortal(CustomerPortal):
     def portal_posventa_pedidos(self, numero='', desde='', hasta='', **kw):
         if not self._pv_concesionario():
             return self._pv_render('posventa.portal_sin_concesionario', {})
-        Consulta = request.env['pv.sap.consulta']
+        Consulta = request.env['pv.sap']
         numero = (numero or '').strip()
         pedidos, error = [], None
         try:
@@ -306,7 +306,7 @@ class PosventaPortal(CustomerPortal):
         """Página de un documento de SAP; uno ajeno responde igual que uno inexistente."""
         if not self._pv_concesionario():
             return self._pv_render('posventa.portal_sin_concesionario', {})
-        Consulta = request.env['pv.sap.consulta']
+        Consulta = request.env['pv.sap']
         try:
             fila = leer(Consulta, numero)
         except ERRORES_DE_NEGOCIO as e:

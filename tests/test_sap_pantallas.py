@@ -1,14 +1,14 @@
 # Part of Crucianelli Posventa Module
 from datetime import date
-from unittest.mock import patch
 
 from odoo import fields
 from odoo.exceptions import UserError
 from odoo.tests import HttpCase, tagged
 
-from ..tools import sap
+from odoo.addons.sap_conexion.tests.common import configurar, simular
+
 from .common import DUMMY_PDF_BASE64, TestPosventaCommon
-from .test_sap import CODIGO_A, CODIGO_B, _Respuesta
+from .test_sap import CODIGO_A, CODIGO_B
 
 PEDIDO_A = {
     'Pedido': '0000000005', 'Concesionario': CODIGO_A, 'Cliente': '0030000999', 'FechaCreacion': '2026-03-02',
@@ -31,10 +31,7 @@ class TestSapPantallas(TestPosventaCommon, HttpCase):
         super().setUpClass()
         cls.concesionario_a.codigo_sap = CODIGO_A
         cls.concesionario_b.codigo_sap = CODIGO_B
-        parametros = cls.env['ir.config_parameter'].sudo()
-        for clave, valor in ((sap.PARAM_URL, 'https://sap.example.com'), (sap.PARAM_USUARIO, 'tecnico'),
-                             (sap.PARAM_CLAVE, 'secreto')):
-            parametros.set_param(clave, valor)
+        configurar(cls.env, mandante='')
         cls.maquina_a = cls.env['pv.maquina'].create({
             'tipo': 'plantor', 'of': 'OF-SAP-A', 'concesionario_id': cls.concesionario_a.id,
             'cliente_id': cls.cliente_final.id,
@@ -51,7 +48,7 @@ class TestSapPantallas(TestPosventaCommon, HttpCase):
         cls.ticket.with_user(cls.user_staff).action_tomar_ticket()
 
     def _sap(self, filas=(), status_code=200):
-        return patch.object(sap.requests, 'get', return_value=_Respuesta(list(filas), status_code))
+        return simular(filas, status_code)
 
     def _asistente(self, usuario, **vals):
         accion = self.ticket.with_user(usuario).action_buscar_aviso_sap()
@@ -59,7 +56,7 @@ class TestSapPantallas(TestPosventaCommon, HttpCase):
 
     # --- Presentación ---
     def test_01_presentar(self):
-        pedido = self.env['pv.sap.consulta']._presentar(dict(PEDIDO_A, FechaCreacion='2026-03-02', Aviso=None))
+        pedido = self.env['pv.sap']._presentar(dict(PEDIDO_A, FechaCreacion='2026-03-02', Aviso=None))
         self.assertEqual((pedido['Pedido'], pedido['Concesionario']), ('5', CODIGO_A.lstrip('0')))
         self.assertEqual(pedido['FechaCreacion'], date(2026, 3, 2))
         self.assertEqual((pedido['EstadoEntrega'], pedido['EstadoEntregaTexto']), ('B', 'Entrega parcial'))
@@ -68,7 +65,7 @@ class TestSapPantallas(TestPosventaCommon, HttpCase):
                          ('10', '123456', ''))
         self.assertIsNone(pedido['Aviso'])
         self.assertEqual(PEDIDO_A['Pedido'], '0000000005', 'la fila original no se modifica')
-        self.assertIs(self.env['pv.sap.consulta']._presentar({'FechaCreacion': 'x'})['FechaCreacion'], False)
+        self.assertIs(self.env['pv.sap']._presentar({'FechaCreacion': 'x'})['FechaCreacion'], False)
 
     # --- Ayuda de búsqueda del Staff (issue 16) ---
     def test_02_el_staff_busca_avisos_del_concesionario_del_ticket(self):
