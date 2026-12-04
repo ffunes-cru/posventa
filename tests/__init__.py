@@ -15,4 +15,5 @@ from . import test_propiedades
 from . import test_api
 from . import test_api_lectura
 from . import test_api_certificados
+from . import test_api_reclamos
 from . import test_sap

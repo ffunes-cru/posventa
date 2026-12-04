@@ -144,14 +144,18 @@ def reclamo_detalle(rec):
         solucion_aplicada=texto(rec.solucion_aplicada),
         cerrado_por_liberacion=rec.cerrado_por_liberacion,
         enlace_multimedia=texto(rec.multimedia_url),
-        archivos=[{'id': a.id, 'nombre': a.name, 'tipo': a.mimetype, 'bytes': a.file_size,
-                   'url': f'{RAIZ}/reclamos/{rec.name}/archivos/{a.id}'} for a in adjuntos],
+        archivos=[archivo_reclamo(rec, a) for a in adjuntos],
         archivos_pesados=[{'id': m.id, 'nombre': m.name, 'bytes': m.file_size, 'estado': m.estado_sync,
                            'url': texto(m.drive_url)} for m in rec.multimedia_ids],
         medidas=[medida(m) for m in rec.medida_ids],
         mensajes=[{'fecha': fecha_hora(m.date), 'autor': texto(m.sudo().author_id.name),
                    'texto': html2plaintext(m.body or '').strip()} for m in mensajes],
     )
+
+
+def archivo_reclamo(reclamo_rec, adjunto):
+    return {'id': adjunto.id, 'nombre': adjunto.name, 'tipo': adjunto.mimetype, 'bytes': adjunto.file_size,
+            'url': f'{RAIZ}/reclamos/{reclamo_rec.name}/archivos/{adjunto.id}'}
 
 
 def medida(rec):

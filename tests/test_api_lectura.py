@@ -51,6 +51,10 @@ class ApiCase(TestPosventaCommon, HttpCase):
         return self.url_open(f'{RAIZ}{ruta}', data=json.dumps(datos or {}), headers=dict(
             {'Authorization': f'Bearer {clave or self.clave_a}', 'Content-Type': 'application/json'}, **(cabeceras or {})))
 
+    def _patch(self, ruta, datos, clave=None):
+        return self.opener.patch(self.base_url() + f'{RAIZ}{ruta}', data=json.dumps(datos), headers={
+            'Authorization': f'Bearer {clave or self.clave_a}', 'Content-Type': 'application/json'})
+
     def _datos(self, ruta, clave=None, **parametros):
         respuesta = self._get(ruta, clave, **parametros)
         self.assertEqual(respuesta.status_code, 200, respuesta.text)

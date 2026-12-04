@@ -54,15 +54,52 @@ prioridad, notas internas, comentarios de las medidas) ni, del cliente final, m�
 
 ## Escritura
 
-Los pedidos de escritura son `POST` con cuerpo JSON (`Content-Type: application/json`) y responden **201** con el
-registro creado. Las reglas de negocio son las del portal y las aplica el mismo código: si una no se cumple, la
+Los pedidos de escritura llevan cuerpo JSON (`Content-Type: application/json`). Crear responde **201** con el
+registro creado; modificar y enviar, **200**. Un campo que la ruta no admite (o mal escrito) se rechaza con 422. Las reglas de negocio son las del portal y las aplica el mismo código: si una no se cumple, la
 respuesta es 422 con el mismo mensaje que vería la persona en pantalla, y no queda nada cargado.
 
-Los archivos van dentro del JSON, en base64: `{"nombre": "fru.pdf", "contenido": "<base64>"}`, hasta 20 MB.
+Los archivos van dentro del JSON, en base64: `{"nombre": "fru.pdf", "contenido": "<base64>"}`, hasta 20 MB cada uno
+y 30 MB por pedido. El tipo de archivo sale del nombre.
 
 | Ruta (`POST`) | Qué hace | Cuerpo |
 |---|---|---|
 | `/maquinas/<OF>/certificados` | Carga un certificado de la máquina. Orden FRU → FEU → CPM, uno de cada tipo; el FRU pasa la máquina a STOCK y el CPM a VENDIDA. | `tipo` (`fru`, `feu`, `cpm`…), `archivo` (PDF, JPG o PNG), `fecha` (opcional, hoy por defecto), `observaciones` (opcional) |
+
+| `/maquinas/<OF>/reclamos` | Crea un reclamo, en borrador o ya enviado. El tipo (Pre o Post-PM) sale de la máquina. | Ver abajo |
+| `PATCH /reclamos/<número>` | Modifica un reclamo en borrador: cambian solo los campos que vienen. No cambia el sistema ni el subsistema. | Los de crear, salvo `sistema_id`, `subsistema_id`, `archivos` y `enviar` |
+| `/reclamos/<número>/archivos` | Agrega un archivo liviano, también después de enviado (no si está rechazado o cerrado). | `nombre`, `contenido` |
+| `/reclamos/<número>/enviar` | Envía el borrador al Staff. Necesita al menos un archivo o el enlace de multimedia. | — |
+| `/reclamos/<número>/mensajes` | Deja un mensaje para el Staff. | `texto` (texto plano) |
+
+### Crear un reclamo
+
+| Campo | Para | Notas |
+|---|---|---|
+| `descripcion`, `acciones_realizadas` | Todos | Texto. |
+| `enlace_multimedia` | Todos | Dirección web (`https://...`) con fotos o videos. |
+| `tipo_desvio_id` | Pre-PM | Id de `tipos_desvio` en `/catalogos`. |
+| `sistema_id`, `subsistema_id` | Post-PM, obligatorios | Ids de `/catalogos`. |
+| `problema_id` o `problema_no_listado: true` | Post-PM, uno de los dos | |
+| `hectareas` | Post-PM, mayor que 0 | |
+| `ubicacion_actual` | Post-PM | Texto. |
+| `campos_adicionales` | Los que pida el subsistema | Lista de `{"id", "valor"}`; los obligatorios y las opciones están en `/catalogos`. |
+| `archivos` | Opcional | Lista de `{"nombre", "contenido"}`. |
+| `enviar` | Opcional | `true` para crearlo y enviarlo en el mismo pedido. |
+
+El pedido es **una sola operación**: si algo falla (por ejemplo, `enviar` sin archivos), no queda ni el borrador.
+
+**Reintentos sin duplicados:** mandar el encabezado `Idempotency-Key` con un valor propio de cada reclamo (por
+ejemplo, el número del reclamo en el sistema del concesionario). Si el pedido se repite con la misma clave, la API
+no crea otro: responde **200** con el reclamo que ya existe.
+
+```bash
+curl -X POST https://<servidor>/posventa/api/v1/maquinas/OF-1234/reclamos \
+  -H "Authorization: Bearer <clave>" -H "Content-Type: application/json" -H "Idempotency-Key: reclamo-8841" \
+  -d '{"descripcion": "Faltan los bulones de la tolva", "tipo_desvio_id": 2, "enviar": true,
+       "archivos": [{"nombre": "tolva.jpg", "contenido": "/9j/4AAQ..."}]}'
+```
+
+### Cargar un certificado
 
 ```bash
 curl -X POST https://<servidor>/posventa/api/v1/maquinas/OF-1234/certificados \
@@ -79,5 +116,7 @@ curl -X POST https://<servidor>/posventa/api/v1/maquinas/OF-1234/certificados \
   vino del pedido.
 - Cada ruta nueva lleva su test de aislamiento entre dos concesionarios (`tests/test_api_*.py`) y su test de que
   pide clave.
+- Un campo nuevo de un reclamo se suma a `CAMPOS_TEXTO_RECLAMO` o `CAMPOS_CATALOGO_RECLAMO` (`controllers/api.py`)
+  y a `api_formato.py`. Los campos del Staff no se aceptan nunca.
 - En las rutas de escritura el controlador valida solo la forma del pedido (tipos, fechas, base64); las reglas de
   negocio quedan en el modelo. Un pedido rechazado no deja nada cargado (`_error` hace rollback).

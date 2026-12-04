@@ -176,6 +176,7 @@ erDiagram
 | Campo | Tipo | Etiqueta | Detalle |
 |---|---|---|---|
 | `acciones_realizadas` | text | Acciones realizadas |  |
+| `api_idempotencia` | char | Clave de Idempotencia (API) | La manda el sistema del concesionario al crear el reclamo por la API: si reintenta el mismo pedido, recibe este reclamo en lugar de crear otro. Lleva adelante el id del concesionario. |
 | `campo_extra_ids` | one2many | Información adicional | → `pv.ticket.campo.valor` |
 | `cargado_con_plazo_vencido` | boolean | Cargado con plazo vencido | El reclamo se envió cuando la vigencia del certificado para reclamos ya había vencido. |
 | `cerrado_por_liberacion` | boolean | Cerrado por Liberación | El reclamo estaba en curso cuando se liberó la máquina y se cerró solo, sin resolución del Staff. No cuenta para el T3 promedio y no se puede reabrir. |
@@ -345,12 +346,12 @@ Métodos públicos (invocables por RPC) de modelos y asistentes, y quién los ll
 | `pv.ticket` | `action_back_to_borrador` |  | botón en vista `pv.ticket.view.form` |
 | `pv.ticket` | `action_back_to_en_proceso` |  | botón en vista `pv.ticket.view.form` |
 | `pv.ticket` | `action_cerrar_ticket` | Abre el asistente de cierre (ACEPTADO -> CERRADO): solución aplicada, cobertura de garantía y datos SAP. | botón en vista `pv.ticket.view.form` |
-| `pv.ticket` | `action_enviar_ticket` | El concesionario envía el ticket al Staff (BORRADOR -> ABIERTO). | JS `static/src/frontend/wizards/ticket_wizard.js`; botón en vista `pv.ticket.view.form` |
+| `pv.ticket` | `action_enviar_ticket` | El concesionario envía el ticket al Staff (BORRADOR -> ABIERTO). | JS `static/src/frontend/wizards/ticket_wizard.js`; `controllers/api.py`; botón en vista `pv.ticket.view.form` |
 | `pv.ticket` | `action_rechazar_ticket` | Rechaza el reclamo por error de carga (EN PROCESO -> RECHAZADO) y abre el correo al concesionario. | botón en vista `pv.ticket.view.form` |
 | `pv.ticket` | `action_tomar_ticket` | El Staff toma el ticket (ABIERTO -> EN PROCESO) y queda como responsable. | botón en vista `pv.ticket.view.form` |
 | `pv.ticket` | `action_view_medidas` |  | botón en vista `pv.ticket.view.form` |
 | `pv.ticket` | `get_wizard_catalog_data` | Catálogo para el asistente de reclamo: desplegables en cascada, campos adicionales y límites de subida. | JS `static/src/frontend/wizards/ticket_wizard.js` |
-| `pv.ticket` | `portal_adjuntar_archivo` | Adjunta una foto/archivo chico al ticket (los usuarios portal no crean ir.attachment directamente). | JS `static/src/shared/chunk_upload.js` |
+| `pv.ticket` | `portal_adjuntar_archivo` | Adjunta una foto/archivo chico al ticket (los usuarios portal no crean ir.attachment directamente). | JS `static/src/shared/chunk_upload.js`; `controllers/api.py` |
 | `pv.ticket.medida` | `_cron_check_vencimientos` | Cron job: mark overdue measures and notify. | cron «Posventa: Verificar vencimientos de medidas» |
 | `pv.ticket.medida` | `action_completar` |  | botón en vista `pv.ticket.medida.view.form`; botón en vista `pv.ticket.medida.view.tree` |
 | `pv.ticket.medida` | `action_en_curso` |  | botón en vista `pv.ticket.medida.view.form` |
