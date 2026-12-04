@@ -18,5 +18,6 @@
     <menuitem id="menu_pv_tipo_rechazo" name="Motivos de Rechazo" parent="menu_pv_config" action="action_pv_tipo_rechazo" sequence="28"/>
     <menuitem id="menu_pv_sistema" name="Sistemas" parent="menu_pv_config" action="action_pv_sistema" sequence="30"/>
     <menuitem id="menu_pv_subsistema" name="Subsistemas" parent="menu_pv_config" action="action_pv_subsistema" sequence="40"/>
+    <menuitem id="menu_pv_sap_consulta" name="Consultas a SAP" parent="menu_pv_config" action="action_pv_sap_consulta" sequence="60"/>
     <menuitem id="menu_pv_problema" name="Problemas Catalogados" parent="menu_pv_config" action="action_pv_problema" sequence="50"/>
 </odoo>

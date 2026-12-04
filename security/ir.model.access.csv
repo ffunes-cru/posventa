@@ -41,3 +41,4 @@ access_pv_ticket_multimedia_wizard_staff,pv.ticket.multimedia.wizard staff,model
 access_pv_import_maquinas_admin,pv.import.maquinas admin,model_pv_import_maquinas,group_pv_admin,1,1,1,1
 access_pv_transferir_maquina_wizard_admin,pv.transferir.maquina.wizard admin,model_pv_transferir_maquina_wizard,group_pv_admin,1,1,1,1
 access_pv_liberar_maquina_wizard_admin,pv.liberar.maquina.wizard admin,model_pv_liberar_maquina_wizard,group_pv_admin,1,1,1,1
+access_pv_sap_consulta_admin,pv.sap.consulta admin,model_pv_sap_consulta,group_pv_admin,1,0,0,0
