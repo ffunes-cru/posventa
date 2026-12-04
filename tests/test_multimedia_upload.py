@@ -342,3 +342,22 @@ class TestMultimediaUpload(TestPosventaCommon):
         self.assertEqual(multimedia.estado_sync, 'procesando')
         self.assertTrue(multimedia._staging_existe())
         shutil.rmtree(os.path.dirname(multimedia.staging_path), ignore_errors=True)
+
+    def test_10_modo_odoo_la_nota_lleva_el_archivo(self):
+        """Con almacenamiento Odoo, el concesionario (portal) sube un archivo y la nota del chatter lo trae."""
+        self.env['ir.config_parameter'].set_param('posventa.storage_mode', 'odoo')
+        mock_request = self._request_falso()
+        mock_request.httprequest.files.get.return_value = FileStorage(stream=io.BytesIO(b"FOTO"), filename='p0')
+        # El _() de la nota lee el idioma del entorno del controlador: sale de odoo.http.request
+        with patch('odoo.addons.posventa.controllers.multimedia.request', mock_request), \
+             patch('odoo.http.request', mock_request):
+            resp = PosventaMultimediaController().upload_chunk(
+                ticket_id=self.ticket.id, file_uuid='uuid_modo_odoo', filename='foto_modo_odoo.jpg',
+                chunk_index=0, total_chunks=1, file_size=4,
+            )
+        self.assertEqual(resp.json_data['status'], 'completed')
+        adjunto = self.env['ir.attachment'].browse(resp.json_data['attachment_id'])
+        self.assertEqual((adjunto.res_model, adjunto.res_id), ('pv.ticket', self.ticket.id))
+        nota = self.env['mail.message'].search([
+            ('model', '=', 'pv.ticket'), ('res_id', '=', self.ticket.id), ('body', 'ilike', 'foto_modo_odoo.jpg')])
+        self.assertEqual(nota.attachment_ids, adjunto)
