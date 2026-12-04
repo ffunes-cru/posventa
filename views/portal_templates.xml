@@ -495,7 +495,11 @@
                     <div t-if="ticket.estado == 'aceptado'" class="alert alert-success" role="status">
                         El reclamo fue <strong>aceptado</strong> y la garantía está en evaluación.
                     </div>
-                    <div t-if="ticket.estado == 'cerrado'" t-attf-class="alert #{'alert-success' if ticket.garantia_aceptada else 'alert-warning'}" role="status">
+                    <div t-if="ticket.estado == 'cerrado' and ticket.cerrado_por_liberacion" class="alert alert-secondary" role="status">
+                        <strong>Cerrado por liberación de la máquina.</strong>
+                        <div t-if="ticket.solucion_aplicada" class="mt-1"><span t-field="ticket.solucion_aplicada"/></div>
+                    </div>
+                    <div t-if="ticket.estado == 'cerrado' and not ticket.cerrado_por_liberacion" t-attf-class="alert #{'alert-success' if ticket.garantia_aceptada else 'alert-warning'}" role="status">
                         <div t-if="ticket.garantia_aceptada"><strong>Cerrado con garantía.</strong></div>
                         <div t-else="">
                             <strong>Cerrado sin garantía:</strong> la pieza la abona el concesionario/cliente.

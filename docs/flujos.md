@@ -53,12 +53,14 @@ stateDiagram-v2
 ```
 
 - **No se crean ni envían reclamos** con la máquina LIBERADA o PENDIENTE. Los reclamos ya en curso siguen
-  aunque la máquina se traslade o libere.
+  aunque la máquina se traslade (pasan al concesionario nuevo); si se libera, se cierran.
 - **Traslado:** solo desde STOCK. Al aceptarlo, los certificados anteriores pasan a *Archivado por traslado* y
   el nuevo dueño empieza de nuevo con el FRU. Al rechazar o cancelar, la máquina vuelve al estado que le dan
   sus certificados.
 - **Liberación (canje / reset):** el concesionario la pide con un motivo desde el portal y el admin la aprueba
-  o rechaza; el admin también puede liberar directamente. Los certificados pasan a *Archivado manualmente*.
+  o rechaza; el admin también puede liberar directamente. Los certificados pasan a *Archivado manualmente*,
+  los borradores se borran y los reclamos en curso (ABIERTO, EN PROCESO, ACEPTADO) pasan a CERRADO con la marca
+  *Cerrado por liberación*: no cuentan para el T3 promedio y no se pueden reabrir.
 - Los datos de fábrica (OF, tipo, concesionario, cliente, ubicación) solo los cambia el admin.
 
 ## Certificado (`pv.certificado`)
