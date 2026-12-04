@@ -567,12 +567,6 @@ class Escritor:
         lineas.append('}')
         return '\n'.join(['```{graphviz}', f':alt: Grafo de llamadas de {funcion.etiqueta}', '', *lineas, '```', ''])
 
-    def _enlaces(self, identificadores):
-        analisis = self.analisis
-        return ', '.join(
-            f'{{py:obj}}`{analisis.funciones[i].etiqueta} <{i}>`{"" if seguro else " (por nombre)"}'
-            for i, seguro in sorted(identificadores.items(), key=lambda par: analisis.funciones[par[0]].etiqueta))
-
     def funcion(self, funcion, cerca):
         nodo = funcion.nodo
         directiva = 'py:method' if funcion.clase else 'py:function'
@@ -586,21 +580,13 @@ class Escritor:
             partes += [' · '.join(f'`@{d}`' for d in visibles), '']
         if funcion.doc:
             partes += [_escapar(funcion.doc), '']
-        if funcion.entradas:
-            partes += ['**Desde fuera de Python:**', '', *[f'- {_escapar(e)}' for e in funcion.entradas], '']
-        llamadores = self.analisis.llamada_por.get(funcion.id, {})
-        if llamadores:
-            partes += [f'**La llaman:** {self._enlaces(llamadores)}', '']
-        if funcion.llama:
-            partes += [f'**Llama a:** {self._enlaces(funcion.llama)}', '']
         partes.append(self.grafo(funcion))
         desde = min([nodo.lineno, *[d.lineno for d in nodo.decorator_list]])
-        github = f' · [GitHub]({self.repo}/blob/{self.rama}/{funcion.modulo.ruta}#L{nodo.lineno})' if self.repo else ''
         partes += [
             f'<details><summary>Código (líneas {desde} a {nodo.end_lineno})</summary>', '',
             f'```{{literalinclude}} /../{funcion.modulo.ruta}', ':language: python', ':linenos:',
             f':lineno-start: {desde}', f':lines: {desde}-{nodo.end_lineno}', '```', '',
-            f'</details>{github}'.replace('</details> · ', '</details>\n\n'), '',
+            f'</details>', '',
             cerca, '',
         ]
         return partes
@@ -661,7 +647,7 @@ def _escribir(destino, texto):
 def generar(app, config):
     fuente = Path(app.srcdir)
     raiz = (fuente / config.codigo_raiz).resolve()
-    analisis = Analisis(raiz, config.codigo_carpetas)
+    analisis = app.odoo_codigo = Analisis(raiz, config.codigo_carpetas)
     escritor = Escritor(analisis, config)
     salida = fuente / 'codigo'
     escritas = {salida / 'index.md'}
@@ -675,11 +661,33 @@ def generar(app, config):
             vieja.unlink()
 
 
+def _destino_en_el_sitio(analisis, relativa, ancla):
+    """Página (o función) del sitio que corresponde a un archivo del módulo y, si viene, a una línea `#L10`."""
+    modulo = next((m for m in analisis.modulos if m.ruta == relativa), None)
+    if not modulo:
+        return None
+    linea = re.fullmatch(r'#L(\d+)(?:-L?\d+)?', ancla or '')
+    if linea:
+        numero = int(linea.group(1))
+        for funcion in Analisis._todas(modulo):
+            desde = min([funcion.nodo.lineno, *[d.lineno for d in funcion.nodo.decorator_list]])
+            if desde <= numero <= funcion.nodo.end_lineno:
+                return f'#{funcion.id}'
+        for clase in modulo.clases:
+            if clase.nodo.lineno <= numero <= clase.nodo.end_lineno:
+                return f'#{clase.id}'
+    return f'/{_pagina(modulo)}.md'
+
+
 def enlaces_al_codigo(app, docname, fuente):
-    """Los enlaces de un documento a un archivo del módulo (`../models/x.py#L10`) pasan a GitHub."""
-    repo = (app.config.codigo_repo_url or '').rstrip('/')
-    if not repo or docname.startswith('codigo/'):
+    """Enlaces de un documento a un archivo del módulo (`../models/x.py#L10`).
+
+    En GitHub abren el archivo. En el sitio van a la página de código de esa función, con su grafo; si el archivo
+    no tiene página (JS, XML), van a GitHub.
+    """
+    if docname.startswith('codigo/'):
         return
+    repo = (app.config.codigo_repo_url or '').rstrip('/')
     raiz = (Path(app.srcdir) / app.config.codigo_raiz).resolve()
     carpeta = (Path(app.srcdir) / docname).parent
 
@@ -688,6 +696,11 @@ def enlaces_al_codigo(app, docname, fuente):
         if Path(app.srcdir).resolve() in destino.parents or raiz not in destino.parents or not destino.exists():
             return coincidencia.group(0)
         relativa = destino.relative_to(raiz).as_posix()
+        en_el_sitio = _destino_en_el_sitio(app.odoo_codigo, relativa, coincidencia.group(2))
+        if en_el_sitio:
+            return f']({en_el_sitio})'
+        if not repo:
+            return coincidencia.group(0)
         return f']({repo}/blob/{app.config.codigo_rama}/{relativa}{coincidencia.group(2) or ""})'
 
     fuente[0] = ENLACE_AL_CODIGO.sub(cambiar, fuente[0])

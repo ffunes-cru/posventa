@@ -40,17 +40,17 @@ El primer despliegue instala el módulo y crea la base. Después:
 3. Ajustes → Técnico → Servidores de correo saliente, para que lleguen las invitaciones del portal.
 4. Posventa → Configuración → Ajustes:
    - Plazos de FRU y FEU (por defecto 10/3 y 20/90 días).
-   - Google Drive: seguir [Operación → Google Drive](operacion.md#google-drive) y terminar con *Probar
+   - Google Drive: seguir [Conectar Google Drive](administracion/google_drive.md) y terminar con *Probar
      conexión*. Mientras no esté configurado, los videos se aceptan igual y esperan en el servidor.
 5. Cargar catálogos (sistemas, subsistemas, problemas, tipos de desvío) e importar máquinas desde Excel (ver
-   [Operación → Importar máquinas](operacion.md#importar-máquinas-excel)).
+   [Importar máquinas desde Excel](administracion/maquinas.md)).
 6. Crear los concesionarios y darles acceso al portal (ver [Seguridad](seguridad.md)).
 
 ## Probar
 
 - [ ] Un concesionario recibe la invitación, entra a `/my/posventa` en el dominio de staging y ve solo sus
       máquinas.
-- [ ] Desde el celular, instala el portal como app (ver [Operación → App en el celular](operacion.md#app-en-el-celular))
+- [ ] Desde el celular, instala el portal como app (ver [Instalar el portal como app](uso/concesionario/app-celular.md))
       y la abre desde el ícono.
 - [ ] Crea un reclamo con una foto y un video de más de 20 MB.
 - [ ] En el backend, el video pasa de *Sincronizando* a *Disponible* en menos de 5 minutos y el enlace abre el
