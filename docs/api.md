@@ -48,6 +48,8 @@ Error:
 | `/reclamos/<número>` | El reclamo con su clasificación, medidas de seguimiento, archivos y mensajes con el Staff. | — |
 | `/reclamos/<número>/archivos/<id>` | Un archivo del reclamo (descarga). Los archivos pesados traen su enlace de Drive en `archivos_pesados`. | — |
 | `/catalogos` | Sistemas → subsistemas → problemas y campos adicionales, tipos de desvío, y los valores posibles de estados y tipos. | — |
+| `/concesionarios` | Concesionarios de la red (para elegir el destino de un traslado); `propio` marca el de la clave. | — |
+| `/provincias` | Provincias de Argentina. | — |
 | `/limites` | Tamaño máximo de un archivo común, de un fragmento y de un archivo pesado, y dónde se guardan. | — |
 
 Se publica lo mismo que el concesionario ve en el portal. No salen los datos internos del Staff (números de SAP,
@@ -72,6 +74,20 @@ y 30 MB por pedido. El tipo de archivo sale del nombre.
 | `/reclamos/<número>/archivos_pesados` | Recibe un fragmento de un archivo pesado. Ver abajo. | Bytes del fragmento |
 | `/reclamos/<número>/enviar` | Envía el borrador al Staff. Necesita al menos un archivo o el enlace de multimedia. | — |
 | `/reclamos/<número>/mensajes` | Deja un mensaje para el Staff. | `texto` (texto plano) |
+
+### Traslados y liberación
+
+| Ruta (`POST`) | Quién | Qué hace | Cuerpo |
+|---|---|---|---|
+| `/maquinas/<OF>/traslado` | El dueño | Propone trasladar una máquina en STOCK. Queda PENDIENTE hasta que el destino resuelva. | `concesionario_id` (de `/concesionarios`), `provincia_id` (de `/provincias`), `ciudad` |
+| `/maquinas/<OF>/traslado/aceptar` | El destino | La máquina pasa a ser suya, LIBERADA: empieza de nuevo con el FRU. | — |
+| `/maquinas/<OF>/traslado/rechazar` | El destino | La máquina vuelve a su dueño. | — |
+| `/maquinas/<OF>/traslado/cancelar` | El dueño | Retira la propuesta. | — |
+| `/maquinas/<OF>/liberacion` | El dueño | Pide liberar la máquina (canje o reinicio). La aprueba el Administrador de Posventa. | `motivo` |
+
+Responden 200 con la máquina (salvo `rechazar`, porque el destino deja de verla). El concesionario destino ve la
+máquina en `/maquinas` mientras el traslado está pendiente, con `traslado_pendiente.soy_destino` en `true`. Si la
+acción le corresponde al otro concesionario, 403.
 
 ### Crear un reclamo
 
