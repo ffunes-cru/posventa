@@ -1,8 +1,9 @@
 # Part of Crucianelli Posventa Module
 from .common import TestPosventaCommon, DUMMY_PDF_BASE64
-from odoo.exceptions import AccessError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo import fields
 from datetime import timedelta
+from dateutil.relativedelta import relativedelta
 
 
 class TestMaquinaCertificados(TestPosventaCommon):
@@ -234,14 +235,27 @@ class TestMaquinaCertificados(TestPosventaCommon):
         # Mark FRU as expired
         fru.sudo().write({'estado_certificado': 'vencido'})
 
-        # Creating ticket with expired certificate raises ValidationError
+        # Un certificado vencido no bloquea el reclamo (queda la trazabilidad al enviarlo)
+        ticket = self.env['pv.ticket'].create({
+            'maquina_id': maquina.id,
+            'certificado_id': fru.id,
+            'desvio_tipo_id': self.desvio_rotura.id,
+            'descripcion': 'Test con certificado vencido',
+        })
+        self.assertEqual(ticket.estado, 'borrador')
+        self.assertTrue(maquina._get_proximo_certificado_info() is not None)
+        self.assertTrue(maquina.get_portal_detail_data()['puede_crear_ticket'])
+
+        # Con el certificado archivado sí se rechaza
+        fru.sudo().write({'estado_certificado': 'archivado_manual'})
         with self.assertRaises(ValidationError):
             self.env['pv.ticket'].create({
                 'maquina_id': maquina.id,
                 'certificado_id': fru.id,
                 'desvio_tipo_id': self.desvio_rotura.id,
-                'descripcion': 'Test error con certificado vencido',
+                'descripcion': 'Test con certificado archivado',
             })
+        fru.sudo().write({'estado_certificado': 'vencido'})
 
         # FRU cannot be re-uploaded/renewed on this machine
         with self.assertRaises(ValidationError):
@@ -294,14 +308,13 @@ class TestMaquinaCertificados(TestPosventaCommon):
         # Expire FEU 1 (past 90 days)
         feu_1.sudo().write({'estado_certificado': 'vencido'})
 
-        # Cannot create new tickets on expired FEU 1
-        with self.assertRaises(ValidationError):
-            self.env['pv.ticket'].create({
-                'maquina_id': maquina.id,
-                'certificado_id': feu_1.id,
-                'desvio_tipo_id': self.desvio_rotura.id,
-                'descripcion': 'Reclamo sobre FEU vencido',
-            })
+        # Se puede crear un reclamo sobre el FEU 1 vencido (no bloquea)
+        self.env['pv.ticket'].create({
+            'maquina_id': maquina.id,
+            'certificado_id': feu_1.id,
+            'desvio_tipo_id': self.desvio_rotura.id,
+            'descripcion': 'Reclamo sobre FEU vencido',
+        })
 
         # FEU SÍ se puede renovar: concessionaire uploads FEU 2
         feu_2 = self.env['pv.certificado'].create({
@@ -559,3 +572,104 @@ class TestMaquinaCertificados(TestPosventaCommon):
         self.assertEqual(cpm.estado_certificado, 'vigente')
         self.assertEqual(maquina.estado, 'vendida')
 
+    def _cargar(self, maquina, tipo, user=None):
+        Certificado = self.env['pv.certificado']
+        if user:
+            Certificado = Certificado.with_user(user)
+        return Certificado.create({
+            'maquina_id': maquina.id,
+            'tipo': tipo,
+            'fecha': fields.Date.today(),
+            'archivo': DUMMY_PDF_BASE64,
+            'archivo_nombre': '%s.pdf' % tipo,
+        })
+
+    def test_04_informe_servicio_solo_despues_del_cpm(self):
+        """El informe de servicio se desbloquea al cargar el CPM, y puede haber varios."""
+        maquina = self.env['pv.maquina'].create({
+            'tipo': 'plantor', 'of': 'OF-TEST-004', 'concesionario_id': self.concesionario_a.id,
+        })
+        self._cargar(maquina, 'fru')
+        self._cargar(maquina, 'feu')
+        with self.assertRaises(ValidationError):
+            self._cargar(maquina, 'informe_servicio')
+        self._cargar(maquina, 'cpm')
+        informe_1 = self._cargar(maquina, 'informe_servicio', self.user_concesionario_a)
+        informe_2 = self._cargar(maquina, 'informe_servicio', self.user_concesionario_a)
+        self.assertEqual((informe_1 | informe_2).mapped('estado_certificado'), ['vigente', 'vigente'])
+        self.assertTrue(maquina.get_portal_detail_data()['puede_crear_certificado'])
+
+    def test_05_maquina_completa_sigue_rechazando_otros_certificados(self):
+        """Con CPM vigente solo se agrega el informe de servicio, no un recall ni otro FEU."""
+        maquina = self.env['pv.maquina'].create({
+            'tipo': 'plantor', 'of': 'OF-TEST-005', 'concesionario_id': self.concesionario_a.id,
+        })
+        for tipo in ('fru', 'feu', 'cpm'):
+            self._cargar(maquina, tipo)
+        for tipo in ('recall', 'feu'):
+            with self.assertRaises(ValidationError):
+                self._cargar(maquina, tipo)
+
+    def test_11_reclamo_enviado_con_plazo_vencido_deja_trazabilidad(self):
+        """Enviar con el certificado vencido no se bloquea: se marca el reclamo y se cuentan los días de atraso."""
+        maquina = self.env['pv.maquina'].create({
+            'tipo': 'plantor', 'of': 'OF-TEST-ATRASO', 'concesionario_id': self.concesionario_a.id,
+        })
+        fru = self.env['pv.certificado'].create({
+            'maquina_id': maquina.id, 'tipo': 'fru', 'fecha': fields.Date.today(),
+            'archivo': DUMMY_PDF_BASE64, 'archivo_nombre': 'fru.pdf',
+        })
+        en_plazo = self.env['pv.ticket'].with_user(self.user_concesionario_a).create({
+            'maquina_id': maquina.id, 'desvio_tipo_id': self.desvio_rotura.id, 'descripcion': 'En plazo',
+        })
+        tarde = self.env['pv.ticket'].with_user(self.user_concesionario_a).create({
+            'maquina_id': maquina.id, 'desvio_tipo_id': self.desvio_rotura.id, 'descripcion': 'Tarde',
+        })
+        for t in (en_plazo, tarde):
+            t.with_user(self.user_concesionario_a).portal_adjuntar_archivo('foto.png', DUMMY_PDF_BASE64, 'image/png')
+
+        en_plazo.with_user(self.user_concesionario_a).action_enviar_ticket()
+        self.assertFalse(en_plazo.cargado_con_plazo_vencido)
+        self.assertEqual(en_plazo.dias_atraso_carga, 0)
+
+        # Vence la vigencia hace 5 días (el cron lo pasa a Vencido)
+        fru.sudo().write({'fecha': fields.Date.today() - timedelta(days=8)})
+        self.assertEqual(fru.fecha_vencimiento, fields.Date.today() - timedelta(days=5))
+        fru.sudo().write({'estado_certificado': 'vencido'})
+
+        tarde.with_user(self.user_concesionario_a).action_enviar_ticket()
+        self.assertEqual(tarde.estado, 'abierto')
+        self.assertTrue(tarde.cargado_con_plazo_vencido)
+        self.assertEqual(tarde.dias_atraso_carga, 5)
+        mensajes = self.env['mail.message'].search([('model', '=', 'pv.ticket'), ('res_id', '=', tarde.id)])
+        self.assertTrue(any('5 días' in str(m.body) for m in mensajes), mensajes.mapped('body'))
+
+    def test_12_garantia_corre_desde_la_salida_de_fabrica(self):
+        """La garantía dura un año desde la salida de fábrica y no se renueva al liberar. Solo informa."""
+        hoy = fields.Date.today()
+        salida = hoy - timedelta(days=400)
+        maquina = self.env['pv.maquina'].create({
+            'tipo': 'plantor', 'of': 'OF-GARANTIA', 'concesionario_id': self.concesionario_a.id,
+            'fecha_salida_fabrica': salida,
+        })
+        self.assertEqual(maquina.garantia_vence, salida + relativedelta(months=12))
+
+        self.env['pv.certificado'].create({
+            'maquina_id': maquina.id, 'tipo': 'fru', 'fecha': hoy,
+            'archivo': DUMMY_PDF_BASE64, 'archivo_nombre': 'fru.pdf',
+        })
+        ticket = self.env['pv.ticket'].create({
+            'maquina_id': maquina.id, 'desvio_tipo_id': self.desvio_rotura.id, 'descripcion': 'Fuera de garantía',
+        })
+        self.assertFalse(ticket.garantia_vigente)
+        self.assertEqual(ticket.estado, 'borrador', "no bloquea")
+
+        nueva = self.env['pv.maquina'].create({
+            'tipo': 'plantor', 'of': 'OF-GARANTIA-2', 'concesionario_id': self.concesionario_a.id,
+        })
+        self.assertEqual(nueva.fecha_salida_fabrica, hoy)
+        maquina._liberar('Prueba')
+        self.assertEqual(maquina.garantia_vence, salida + relativedelta(months=12), "liberar no renueva")
+
+        with self.assertRaises(UserError):
+            maquina.with_user(self.user_concesionario_a).write({'fecha_salida_fabrica': hoy})

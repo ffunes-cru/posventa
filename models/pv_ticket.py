@@ -89,6 +89,15 @@ class PvTicket(models.Model):
     tipo_maquina = fields.Selection(related='maquina_id.tipo', store=True, string='Tipo de Máquina')
     cliente_id = fields.Many2one(related='maquina_id.cliente_id', store=True, string='Cliente')
     concesionario_id = fields.Many2one(related='maquina_id.concesionario_id', store=True, string='Concesionario')
+    garantia_vigente = fields.Boolean(
+        string='En garantía al reclamar', compute='_compute_garantia_vigente', store=True,
+        help='La máquina estaba dentro del año de garantía cuando se creó el reclamo. Es informativo: no bloquea.')
+    cargado_con_plazo_vencido = fields.Boolean(
+        string='Cargado con plazo vencido', readonly=True, copy=False,
+        help='El reclamo se envió cuando la vigencia del certificado para reclamos ya había vencido.')
+    dias_atraso_carga = fields.Integer(
+        string='Días de atraso', readonly=True, copy=False,
+        help='Días entre el vencimiento del certificado y el envío del reclamo.')
     certificado_id = fields.Many2one(
         'pv.certificado',
         string='Certificado Asociado',
@@ -243,6 +252,13 @@ class PvTicket(models.Model):
             'avg_t3': promedio('t3_horas', 'fecha_cierre'),
         }
 
+    @api.depends('maquina_id.garantia_vence')
+    def _compute_garantia_vigente(self):
+        for rec in self:
+            fecha = fields.Date.to_date(rec.create_date) or fields.Date.today()
+            vence = rec.maquina_id.garantia_vence
+            rec.garantia_vigente = bool(vence) and fecha <= vence
+
     @api.depends('maquina_id')
     def _compute_tipo_ticket(self):
         for rec in self:
@@ -255,8 +271,8 @@ class PvTicket(models.Model):
         for rec in self:
             if rec.certificado_id:
                 continue
-            vigentes = rec.maquina_id._get_certificados_vigentes()
-            candidatos = [c for tipo in TIPOS_CERTIFICADO_POR_TICKET[rec.tipo_ticket] for c in vigentes if c.tipo == tipo]
+            respaldan = rec.maquina_id._get_certificados_para_reclamo()
+            candidatos = [c for tipo in TIPOS_CERTIFICADO_POR_TICKET[rec.tipo_ticket] for c in respaldan if c.tipo == tipo]
             rec.certificado_id = candidatos[0] if candidatos else False
 
     # --- Restricciones ---
@@ -319,10 +335,22 @@ class PvTicket(models.Model):
                 raise ValidationError(_("Un ticket no puede tener un responsable asignado en estado Borrador o Abierto."))
 
     def _check_certificado_vigente(self):
-        """Se exige al crear y al enviar, no como constraint: el certificado puede vencer durante el trámite."""
+        """Se exige al crear y al enviar, no como constraint: el certificado puede vencer durante el trámite.
+
+        Un certificado vencido no bloquea: el reclamo se carga igual y queda marcado (ver `_atraso_de_carga`).
+        Solo se rechaza el archivado (por liberación o traslado).
+        """
         for rec in self:
-            if not rec.certificado_id._es_vigente_para_reclamos():
-                raise ValidationError(_('El certificado %s ya no está vigente para reclamos.', rec.certificado_id.name))
+            if not rec.certificado_id or not rec.certificado_id._respalda_reclamos():
+                raise ValidationError(_('El certificado %s ya no respalda reclamos (está archivado).',
+                                        rec.certificado_id.name or ''))
+
+    def _atraso_de_carga(self):
+        """Valores de trazabilidad al enviar: días pasados desde que venció la vigencia del certificado."""
+        self.ensure_one()
+        vencimiento = self.certificado_id.fecha_vencimiento
+        dias = max((fields.Date.context_today(self) - vencimiento).days, 0) if vencimiento else 0
+        return {'cargado_con_plazo_vencido': dias > 0, 'dias_atraso_carga': dias}
 
     # --- CRUD: permisos por grupo y estado ---
     @api.model_create_multi
@@ -422,8 +450,13 @@ class PvTicket(models.Model):
                                   'antes de enviar el ticket a revisión.'))
             rec._check_maquina_admite_tickets()
             rec._check_certificado_vigente()
-            rec._write_estado({'estado': 'abierto'})
+            atraso = rec._atraso_de_carga()
+            rec._write_estado({'estado': 'abierto', **atraso})
             rec._message_log(body=_('Ticket enviado a revisión técnica por el concesionario.'))
+            if atraso['cargado_con_plazo_vencido']:
+                rec._message_log(body=_(
+                    'Reclamo cargado con la vigencia del certificado vencida: %s días de atraso.',
+                    atraso['dias_atraso_carga']))
             rec._send_notification_to_staff()
 
     def action_tomar_ticket(self):

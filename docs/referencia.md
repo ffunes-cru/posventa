@@ -89,7 +89,9 @@ erDiagram
 | `es_concesionario_destino` | boolean | Es Concesionario Destino | calculado |
 | `estado` | selection | Estado | valores: `pendiente`, `liberada`, `stock`, `vendida`; obligatorio |
 | `fecha_liberacion` | date | Fecha de Liberación / Inicio Plazo | Fecha en la que la máquina fue liberada o transferida, base para cálculo de vencimientos de certificados. |
+| `fecha_salida_fabrica` | date | Salida de Fábrica | Desde acá corre la garantía. Se puede corregir si la máquina se cargó en el sistema antes o después de salir de fábrica. |
 | `fecha_venta` | datetime | Fecha de Venta | Fecha en la que la máquina pasó a estado VENDIDA |
+| `garantia_vence` | date | Vence la Garantía | calculado (guardado); Un año desde la salida de fábrica. Es informativa: no bloquea ningún reclamo. |
 | `is_pv_admin` | boolean | Is Pv Admin | calculado |
 | `liberacion_fecha_solicitud` | datetime | Fecha de Solicitud de Liberación |  |
 | `liberacion_motivo` | text | Motivo de Liberación |  |
@@ -152,12 +154,14 @@ erDiagram
 |---|---|---|---|
 | `acciones_realizadas` | text | Acciones realizadas |  |
 | `campo_extra_ids` | one2many | Información adicional | → `pv.ticket.campo.valor` |
+| `cargado_con_plazo_vencido` | boolean | Cargado con plazo vencido | El reclamo se envió cuando la vigencia del certificado para reclamos ya había vencido. |
 | `certificado_id` | many2one | Certificado Asociado | → `pv.certificado`; calculado (guardado); Certificado vigente asociado al momento de la creación del ticket. |
 | `cliente_id` | many2one | Cliente | → `res.partner`; related `m.a.q.u.i.n.a._.i.d...c.l.i.e.n.t.e._.i.d` |
 | `color` | integer | Color |  |
 | `concesionario_id` | many2one | Concesionario | → `pv.concesionario`; related `m.a.q.u.i.n.a._.i.d...c.o.n.c.e.s.i.o.n.a.r.i.o._.i.d` |
 | `descripcion` | text | Descripción del reclamo |  |
 | `desvio_tipo_id` | many2one | Tipo de Desvío | → `pv.tipo.desvio` |
+| `dias_atraso_carga` | integer | Días de atraso | Días entre el vencimiento del certificado y el envío del reclamo. |
 | `drive_folder_url` | char | Carpeta en Google Drive |  |
 | `estado` | selection | Estado | valores: `borrador`, `abierto`, `en_proceso`, `aceptado`, `rechazado`, `cerrado`; obligatorio |
 | `fecha_cierre` | datetime | Fecha de cierre |  |
@@ -169,6 +173,7 @@ erDiagram
 | `garantia_adjunto_name` | char | Nombre del adjunto de garantía |  |
 | `garantia_observaciones` | text | Observaciones de Garantía |  |
 | `garantia_rechazo_tag_ids` | many2many | Motivos sin Cobertura | → `pv.tipo.rechazo`; Motivos por los que la garantía no cubre la pieza (la abona el concesionario/cliente). |
+| `garantia_vigente` | boolean | En garantía al reclamar | calculado (guardado); La máquina estaba dentro del año de garantía cuando se creó el reclamo. Es informativo: no bloquea. |
 | `hectareas` | float | Hectáreas | Hectáreas trabajadas por la máquina al momento de la falla (obligatorio en reclamos Post-PM). |
 | `maquina_id` | many2one | Máquina | → `pv.maquina`; obligatorio |
 | `medida_count` | integer | Medida Count | calculado (guardado) |
