@@ -14,6 +14,7 @@ import binascii
 import functools
 import json
 import logging
+import mimetypes
 
 from odoo import _, fields, http
 from odoo.exceptions import AccessError, MissingError, UserError, ValidationError
@@ -30,6 +31,24 @@ _logger = logging.getLogger(__name__)
 
 LIMITE_POR_DEFECTO = 50
 LIMITE_MAXIMO = 200
+
+# Campos de un reclamo que acepta la API: nombre en el JSON → campo del modelo (y su catálogo)
+CAMPOS_TEXTO_RECLAMO = {
+    'descripcion': 'descripcion',
+    'acciones_realizadas': 'acciones_realizadas',
+    'ubicacion_actual': 'ubicacion_actual',
+    'enlace_multimedia': 'multimedia_url',
+}
+CAMPOS_CATALOGO_RECLAMO = {
+    'tipo_desvio_id': ('desvio_tipo_id', 'pv.tipo.desvio'),
+    'sistema_id': ('sistema_id', 'pv.sistema'),
+    'subsistema_id': ('subsistema_id', 'pv.subsistema'),
+    'problema_id': ('problema_id', 'pv.problema'),
+}
+CAMPOS_CREAR_RECLAMO = {*CAMPOS_TEXTO_RECLAMO, *CAMPOS_CATALOGO_RECLAMO, 'problema_no_listado', 'hectareas',
+                        'campos_adicionales', 'archivos', 'enviar'}
+# El sistema y el subsistema definen los campos adicionales: para cambiarlos se crea otro reclamo
+CAMPOS_MODIFICAR_RECLAMO = CAMPOS_CREAR_RECLAMO - {'sistema_id', 'subsistema_id', 'archivos', 'enviar'}
 
 # Opciones comunes de las rutas: sin sesión ni token CSRF (no hay navegador, la clave va en cada pedido)
 RUTA = {'type': 'http', 'auth': 'posventa_api', 'csrf': False, 'save_session': False}
@@ -103,6 +122,40 @@ def campo_archivo(datos, nombre='archivo'):
     if len(decodificado) > MAX_ADJUNTO_MB * 1024 * 1024:
         raise ValidationError(_('El archivo supera %s MB.', MAX_ADJUNTO_MB))
     return nombre_archivo, contenido
+
+
+def solo_campos(datos, permitidos):
+    """Rechaza los campos que la ruta no acepta: un nombre mal escrito no pasa en silencio."""
+    sobran = sorted(set(datos) - set(permitidos))
+    if sobran:
+        raise ValidationError(_('Campos no admitidos: %(sobran)s. Admitidos: %(permitidos)s.',
+                                sobran=', '.join(sobran), permitidos=', '.join(sorted(permitidos))))
+
+
+def campo_entero(datos, nombre):
+    """Entero (por ejemplo un id de /catalogos), o False si no vino o vino null."""
+    valor = datos.get(nombre)
+    if valor is None:
+        return False
+    if isinstance(valor, bool) or not isinstance(valor, int):
+        raise ValidationError(_('"%s" debe ser un número entero.', nombre))
+    return valor
+
+
+def campo_numero(datos, nombre):
+    valor = datos.get(nombre)
+    if valor is None:
+        return 0.0
+    if isinstance(valor, bool) or not isinstance(valor, (int, float)):
+        raise ValidationError(_('"%s" debe ser un número.', nombre))
+    return float(valor)
+
+
+def campo_si_no(datos, nombre):
+    valor = datos.get(nombre, False)
+    if not isinstance(valor, bool):
+        raise ValidationError(_('"%s" debe ser true o false.', nombre))
+    return valor
 
 
 def respuesta(datos, status=200, **extra):
@@ -245,6 +298,149 @@ class PosventaApi(http.Controller):
         certificado = self._buscar('pv.certificado', [('id', '=', certificado_id)])
         return request.env['ir.binary']._get_stream_from(
             certificado, 'archivo', filename=certificado.archivo_nombre).get_response(as_attachment=True)
+
+    # --- Reclamos: crear, completar y enviar (etapa 4) ---
+    def _catalogo(self, modelo, datos, nombre):
+        """Id de un elemento de catálogo que vino en el pedido, verificado (o False)."""
+        valor = campo_entero(datos, nombre)
+        if valor and not request.env[modelo].search_count([('id', '=', valor)]):
+            raise ValidationError(_('"%s" no es un id de /catalogos.', nombre))
+        return valor
+
+    def _valores_reclamo(self, datos):
+        """Valores del modelo para los campos del pedido que vinieron (los que no vinieron no se tocan)."""
+        vals = {}
+        for nombre, campo in CAMPOS_TEXTO_RECLAMO.items():
+            if nombre in datos:
+                vals[campo] = campo_texto(datos, nombre)
+        for nombre, (campo, modelo) in CAMPOS_CATALOGO_RECLAMO.items():
+            if nombre in datos:
+                vals[campo] = self._catalogo(modelo, datos, nombre)
+        if 'problema_no_listado' in datos:
+            vals['problema_no_listado'] = campo_si_no(datos, 'problema_no_listado')
+        if 'hectareas' in datos:
+            vals['hectareas'] = campo_numero(datos, 'hectareas')
+        return vals
+
+    def _campos_adicionales(self, datos, subsistema, reclamo=None):
+        """Comandos para `campo_extra_ids`: una línea por cada campo adicional del subsistema, como arma el asistente
+        del portal. Si falta un obligatorio o el valor no es una opción, lo rechaza el modelo."""
+        dados = datos.get('campos_adicionales') or []
+        if not isinstance(dados, list) or not all(isinstance(d, dict) for d in dados):
+            raise ValidationError(_('"campos_adicionales" debe ser una lista de objetos {"id", "valor"}.'))
+        valores = {}
+        for dado in dados:
+            solo_campos(dado, ('id', 'valor'))
+            valor = dado.get('valor')
+            if isinstance(valor, bool):
+                valor = 'true' if valor else ''
+            elif valor is not None and not isinstance(valor, (str, int, float)):
+                raise ValidationError(_('El "valor" de un campo adicional debe ser texto, número, true o false.'))
+            valores[campo_entero(dado, 'id')] = '' if valor is None else str(valor).strip()
+        campos = subsistema.campo_extra_ids
+        ajenos = set(valores) - set(campos.ids)
+        if ajenos:
+            raise ValidationError(_('Campos adicionales que no son del subsistema del reclamo: %s.',
+                                    ', '.join(str(a) for a in sorted(ajenos, key=str))))
+        existentes = {linea.campo_id.id: linea for linea in reclamo.campo_extra_ids} if reclamo else {}
+        comandos = []
+        for campo in campos:
+            if campo.id not in existentes:
+                comandos.append((0, 0, {'campo_id': campo.id, 'valor': valores.get(campo.id, '')}))
+            elif campo.id in valores:
+                comandos.append((1, existentes[campo.id].id, {'valor': valores[campo.id]}))
+        return comandos
+
+    def _adjuntar(self, reclamo, datos):
+        """Adjunta un archivo liviano al reclamo. El tipo sale del nombre, no de lo que diga el pedido."""
+        solo_campos(datos, ('nombre', 'contenido'))
+        nombre, contenido = campo_archivo({'archivo': datos})
+        adjunto_id = reclamo.portal_adjuntar_archivo(
+            nombre, contenido, mimetypes.guess_type(nombre)[0] or 'application/octet-stream')
+        return request.env['ir.attachment'].sudo().browse(adjunto_id)
+
+    def _idempotencia(self):
+        """Clave del encabezado `Idempotency-Key`, con el concesionario adelante (las claves no chocan entre
+        concesionarios), o False si no vino."""
+        clave = (request.httprequest.headers.get('Idempotency-Key') or '').strip()
+        if not clave:
+            return False
+        if len(clave) > 100 or not clave.isprintable():
+            raise ValidationError(_('El encabezado Idempotency-Key admite hasta 100 caracteres imprimibles.'))
+        return f'{self._concesionario().id}:{clave}'
+
+    @http.route(f'{RAIZ}/maquinas/<string:of>/reclamos', methods=['POST'], **RUTA)
+    @endpoint
+    def reclamo_crear(self, of, **kw):
+        """Crea un reclamo de la máquina, en borrador o ya enviado (`"enviar": true`). El tipo (Pre o Post-PM) sale
+        de la máquina. Todo el pedido es una sola operación: si algo falla, no queda nada creado."""
+        maquina = self._maquina(of)
+        datos = cuerpo()
+        solo_campos(datos, CAMPOS_CREAR_RECLAMO)
+        Reclamo = request.env['pv.ticket']
+        idempotencia = self._idempotencia()
+        if idempotencia:
+            existente = Reclamo.search([('api_idempotencia', '=', idempotencia)], limit=1)
+            if existente:
+                return respuesta(formato.reclamo_detalle(existente))
+            if Reclamo.sudo().search_count([('api_idempotencia', '=', idempotencia)]):
+                raise ValidationError(_('Esa clave de idempotencia ya se usó en un reclamo que ya no es de su concesionario.'))
+        archivos = datos.get('archivos') or []
+        if not isinstance(archivos, list) or not all(isinstance(a, dict) for a in archivos):
+            raise ValidationError(_('"archivos" debe ser una lista de objetos {"nombre", "contenido"}.'))
+
+        vals = dict(self._valores_reclamo(datos), maquina_id=maquina.id, api_idempotencia=idempotencia)
+        subsistema = request.env['pv.subsistema'].browse(vals.get('subsistema_id'))
+        if subsistema:
+            vals['campo_extra_ids'] = self._campos_adicionales(datos, subsistema)
+        elif datos.get('campos_adicionales'):
+            raise ValidationError(_('"campos_adicionales" necesita un "subsistema_id".'))
+        reclamo = Reclamo.create(vals)
+        for archivo in archivos:
+            self._adjuntar(reclamo, archivo)
+        if campo_si_no(datos, 'enviar'):
+            reclamo.action_enviar_ticket()
+        return respuesta(formato.reclamo_detalle(reclamo), status=201)
+
+    @http.route(f'{RAIZ}/reclamos/<string:numero>', methods=['PATCH'], **RUTA)
+    @endpoint
+    def reclamo_modificar(self, numero, **kw):
+        """Modifica un reclamo en borrador. Solo cambian los campos que vienen en el pedido."""
+        reclamo = self._reclamo(numero)
+        datos = cuerpo()
+        solo_campos(datos, CAMPOS_MODIFICAR_RECLAMO)
+        vals = self._valores_reclamo(datos)
+        if 'campos_adicionales' in datos:
+            vals['campo_extra_ids'] = self._campos_adicionales(datos, reclamo.subsistema_id, reclamo)
+        if vals:
+            reclamo.write(vals)
+        return respuesta(formato.reclamo_detalle(reclamo))
+
+    @http.route(f'{RAIZ}/reclamos/<string:numero>/archivos', methods=['POST'], **RUTA)
+    @endpoint
+    def reclamo_adjuntar(self, numero, **kw):
+        """Agrega un archivo liviano (foto, PDF) al reclamo, también después de enviado."""
+        reclamo = self._reclamo(numero)
+        return respuesta(formato.archivo_reclamo(reclamo, self._adjuntar(reclamo, cuerpo())), status=201)
+
+    @http.route(f'{RAIZ}/reclamos/<string:numero>/enviar', methods=['POST'], **RUTA)
+    @endpoint
+    def reclamo_enviar(self, numero, **kw):
+        """Envía el reclamo al Staff (BORRADOR → ABIERTO). Necesita al menos un archivo o el enlace de multimedia."""
+        reclamo = self._reclamo(numero)
+        reclamo.action_enviar_ticket()
+        return respuesta(formato.reclamo_detalle(reclamo))
+
+    @http.route(f'{RAIZ}/reclamos/<string:numero>/mensajes', methods=['POST'], **RUTA)
+    @endpoint
+    def reclamo_mensaje(self, numero, **kw):
+        """Deja un mensaje para el Staff en el reclamo."""
+        reclamo = self._reclamo(numero)
+        datos = cuerpo()
+        solo_campos(datos, ('texto',))
+        reclamo.message_post(body=campo_texto(datos, 'texto', obligatorio=True), message_type='comment',
+                             subtype_xmlid='mail.mt_comment')
+        return respuesta(formato.reclamo_detalle(reclamo)['mensajes'][-1], status=201)
 
     @http.route(f'{RAIZ}/reclamos', methods=['GET'], **RUTA)
     @endpoint
