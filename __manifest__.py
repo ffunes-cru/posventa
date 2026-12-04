@@ -46,6 +46,7 @@ Módulo para la gestión integral de reclamos de posventa:
         'wizard/pv_adjuntar_multimedia_wizard_views.xml',
         'wizard/portal_wizard_views.xml',
         'wizard/pv_api_clave_wizard_views.xml',
+        'wizard/pv_concesionario_usuario_wizard_views.xml',
         'wizard/pv_sap_aviso_wizard_views.xml',
         # Views
         'views/res_config_settings_views.xml',
@@ -60,6 +61,7 @@ Módulo para la gestión integral de reclamos de posventa:
         'views/pv_dashboard_views.xml',
         'views/pv_menu.xml',
         'views/portal_templates.xml',
+        'views/api_doc_templates.xml',
         # Report
         'report/pv_ticket_report.xml',
     ],

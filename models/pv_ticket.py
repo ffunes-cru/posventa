@@ -40,7 +40,7 @@ TIPOS_CERTIFICADO_POR_TICKET = {'post_pm': ['cpm'], 'pre_pm': ['feu', 'fru']}
 CAMPOS_CARGA_CONCESIONARIO = {
     'maquina_id', 'certificado_id', 'operador_id', 'desvio_tipo_id',
     'sistema_id', 'subsistema_id', 'problema_id', 'problema_no_listado', 'campo_extra_ids',
-    'descripcion', 'acciones_realizadas', 'ubicacion_actual', 'hectareas',
+    'descripcion', 'acciones_realizadas', 'ubicacion_actual', 'hectareas', 'api_idempotencia',
 }
 
 # Lo único que el concesionario puede modificar una vez enviado: adjuntos y chatter
@@ -87,6 +87,13 @@ class PvTicket(models.Model):
                                    store=True, tracking=True)
     desvio_tipo_id = fields.Many2one('pv.tipo.desvio', string='Tipo de Desvío', tracking=True)
     color = fields.Integer(string='Color')
+    api_idempotencia = fields.Char(
+        string='Clave de Idempotencia (API)', readonly=True, copy=False, index='btree_not_null',
+        help='La manda el sistema del concesionario al crear el reclamo por la API: si reintenta el mismo pedido, '
+             'recibe este reclamo en lugar de crear otro. Lleva adelante el id del concesionario.')
+
+    _api_idempotencia_unique = models.Constraint(
+        'UNIQUE(api_idempotencia)', 'Ya existe un reclamo creado con esa clave de idempotencia.')
 
     # --- Máquina y certificado ---
     maquina_id = fields.Many2one('pv.maquina', string='Máquina', required=True, tracking=True,
@@ -324,6 +331,13 @@ class PvTicket(models.Model):
                 raise ValidationError(_('Seleccione el problema catalogado o indique que no está en la lista.'))
             if rec.hectareas <= 0:
                 raise ValidationError(_('En reclamos Post-PM debe indicar las hectáreas trabajadas.'))
+
+    @api.constrains('multimedia_url')
+    def _check_multimedia_url(self):
+        """El enlace se muestra como un link al Staff y al concesionario: solo direcciones web."""
+        for rec in self:
+            if rec.multimedia_url and not rec.multimedia_url.strip().lower().startswith(('https://', 'http://')):
+                raise ValidationError(_('El enlace de multimedia debe ser una dirección web (https://...).'))
 
     @api.constrains('campo_extra_ids')
     def _check_campos_extra_obligatorios(self):

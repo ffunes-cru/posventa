@@ -23,7 +23,7 @@ Ver [grupos](odoo.md#grupos) y [usuarios portal](odoo.md#usuarios-internos-y-usu
 
 | Grupo (`posventa.`) | Tipo de usuario | Hereda |
 |---|---|---|
-| `group_pv_concesionario` — Concesionario | Portal | — |
+| `group_pv_concesionario` — Concesionario | Portal o interno | — |
 | `group_pv_staff` — Staff Call Center | Interno | — |
 | `group_pv_admin` — Administrador Posventa | Interno | Staff y "Administrar contactos" |
 
@@ -45,6 +45,12 @@ Si se cambia uno, hay que cambiar el otro.
 al portal* → marcar el contacto → *Otorgar acceso*. El contacto recibe el correo de invitación y queda en los
 grupos Portal y Concesionario (`wizard/portal_wizard.py`). Si la persona no figura, primero crearla como
 contacto de la empresa del concesionario.
+
+**Sumar a alguien que ya tiene un usuario interno** (por ejemplo, el que el concesionario usa para cotizar): abrir
+el concesionario → *Sumar Usuario Interno* → elegir el usuario. Su contacto pasa a depender de la empresa del
+concesionario y recibe el rol Concesionario (`pv.concesionario._agregar_usuario_interno()`). No se suma a quien es
+Staff de Posventa, a quien ya es de otro concesionario ni a quien tiene el contacto en otra empresa. Ver
+[Concesionario con usuario interno](#concesionario-con-usuario-interno).
 
 **Correo ya usado (ícono rojo en la línea del contacto):** en Odoo cada usuario entra con su correo como login, y no puede
 haber dos usuarios con el mismo, aunque uno esté archivado. Si el correo del contacto ya es el login de otro
@@ -122,6 +128,29 @@ Existen `cliente_nombre` (máquina), `operador_nombre` y `responsable_nombre` (r
 **Si se agrega al portal un dato de otro modelo, usar el mismo recurso** y probarlo en `tests/test_portal.py` con
 datos que pertenezcan a otra empresa (los tests con datos de la propia empresa no detectan el problema).
 
+## Concesionario con usuario interno
+
+El rol Concesionario se le puede dar a un usuario portal o a uno interno: así la gente del concesionario usa en
+posventa el mismo usuario que en otras apps. Ni los modelos ni las reglas miran el tipo de usuario; la pertenencia
+sale siempre de la empresa del contacto. Lo que cambia, y cómo se cubre:
+
+- **Una sola pantalla.** El concesionario trabaja en el portal `/my/posventa`, con cualquiera de los dos tipos de
+  usuario. En el backend ve una entrada *Posventa* que lo lleva al portal; los menús del Staff no le aparecen.
+- **Notas internas.** Odoo le oculta las notas internas a un usuario portal, pero un usuario interno las lee en
+  todo documento que puede leer. La regla global `rule_mail_message_concesionario_interno` hace que quien tiene el
+  rol Concesionario (y no es Staff) lea, en los documentos de posventa, solo los mensajes públicos: lo mismo que
+  ve un usuario portal. Si se agrega un modelo con chatter al módulo, hay que sumarlo al dominio de esa regla.
+- **Contactos.** Un usuario interno de Odoo lee todos los contactos; uno portal, solo los de su empresa. Posventa
+  no cambia eso: lo restringe la app que le dio el usuario interno al concesionario (en el cotizador, las reglas de
+  *usuario externo*). No dar el rol a un usuario interno que no tenga esa restricción.
+
+Tests: `tests/test_usuario_interno.py` (alta, aislamiento, notas internas y los asistentes del portal).
+
+Con el cotizador instalado, sus usuarios externos necesitan la versión que incluye
+[cotizador#37](https://github.com/ffunes-cru/cotizador/pull/37): sin ese arreglo, a un usuario externo las páginas
+del sitio (y por lo tanto el portal de posventa) le dan error 500. La suite de posventa pasa también con el
+cotizador instalado; ahí los usuarios internos de prueba de un concesionario son usuarios externos.
+
 ## API para los sistemas de los concesionarios
 
 La API (`/posventa/api/v1/...`, `controllers/api.py`) deja que el sistema de un concesionario haga lo mismo que
@@ -148,7 +177,20 @@ una persona, para que la clave no dependa de que esa persona siga en el concesio
 no existe **o es de otro concesionario** (la API no revela qué existe), 422 si los datos no pasan una validación.
 Cada llamada queda en el log del servidor con usuario, concesionario, ruta y estado, sin el contenido.
 
-Los tests están en `tests/test_api.py` y prueban por HTTP, desde afuera. **Cada endpoint nuevo lleva su test de
+**Escritura.** El controlador valida la forma del pedido y llama a los métodos del modelo que usa el portal; las
+reglas de negocio no están duplicadas. Acepta solo una lista fija de campos por ruta: los datos del Staff (estado,
+prioridad, SAP, responsable) se rechazan. El tipo de un archivo sale de su nombre y las descargas son siempre como
+adjunto. La clave de idempotencia de un reclamo se guarda con el id del concesionario adelante, así dos
+concesionarios pueden usar el mismo valor sin verse.
+
+**Documentación pública.** `/posventa/api/v1/doc` y `/posventa/api/v1/openapi.json` no piden clave ni sesión: muestran
+solo la especificación, que ya es pública en el repositorio, y ningún dato. Están en un controlador aparte
+(`controllers/api_doc.py`) para que en el de la API no haya ninguna ruta sin clave.
+
+**En el servidor:** el límite de pedidos por IP para `/posventa/api/` (respuesta 429) no es del módulo: se configura
+en nginx, en el repo de infraestructura.
+
+Los tests están en `tests/test_api*.py` y prueban por HTTP, desde afuera. **Cada endpoint nuevo lleva su test de
 aislamiento** entre dos concesionarios.
 
 ## Diagnosticar un error de acceso

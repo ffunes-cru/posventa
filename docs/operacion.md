@@ -35,6 +35,9 @@ Para que el sistema de un concesionario use la API (`/posventa/api/v1/...`,
 4. Para probarla: `curl -H "Authorization: Bearer <clave>" https://<servidor>/posventa/api/v1/concesionario`
    devuelve el nombre del concesionario y cuándo vence la clave.
 
+Para que un concesionario pruebe su integración se le genera primero una clave en **staging**; la de producción,
+cuando ya funciona. La guía para quien integra es [API](api.md).
+
 La solapa lista las claves del concesionario con su vencimiento. *Revocar* la deja sin efecto en el momento.
 Antes de que venza una clave hay que generar otra y pasarla: no se renuevan.
 
@@ -212,6 +215,9 @@ Opciones explicadas en [Línea de comandos](odoo.md#línea-de-comandos).
 
 # Regenerar docs/referencia.md (el test test_documentacion falla si quedó desactualizado)
 ./odoo-bin shell -d <base_de_prueba> --no-http <<< "from odoo.addons.posventa.tools.documentacion import escribir; escribir(env)"
+
+# Regenerar docs/openapi.json, la especificación de la API (el test test_api_openapi falla si quedó desactualizada)
+./odoo-bin shell -d <base_de_prueba> --no-http <<< "from odoo.addons.posventa.tools.openapi import escribir; escribir()"
 ```
 
 Los tests de navegador (`start_tour`) necesitan Chrome o Chromium instalado.

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="pv_concesionario_usuario_wizard_view_form" model="ir.ui.view">
+        <field name="name">pv.concesionario.usuario.wizard.view.form</field>
+        <field name="model">pv.concesionario.usuario.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Sumar Usuario Interno">
+                <sheet>
+                    <div class="alert alert-info mb-3" role="alert">
+                        Para quien ya tiene un usuario interno de Odoo. Su contacto pasa a depender de la empresa del
+                        concesionario y recibe el rol Concesionario: usa el portal de posventa con ese mismo usuario
+                        y ve solo lo de este concesionario.
+                    </div>
+                    <group>
+                        <field name="concesionario_id"/>
+                        <field name="usuario_id" options="{'no_create': True, 'no_open': True}"/>
+                    </group>
+                </sheet>
+                <footer>
+                    <button name="action_agregar" string="Sumar al Concesionario" type="object" class="btn-primary"/>
+                    <button string="Cancelar" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

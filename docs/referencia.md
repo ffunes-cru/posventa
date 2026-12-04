@@ -176,6 +176,7 @@ erDiagram
 | Campo | Tipo | Etiqueta | Detalle |
 |---|---|---|---|
 | `acciones_realizadas` | text | Acciones realizadas |  |
+| `api_idempotencia` | char | Clave de Idempotencia (API) | La manda el sistema del concesionario al crear el reclamo por la API: si reintenta el mismo pedido, recibe este reclamo en lugar de crear otro. Lleva adelante el id del concesionario. |
 | `campo_extra_ids` | one2many | Información adicional | → `pv.ticket.campo.valor` |
 | `cargado_con_plazo_vencido` | boolean | Cargado con plazo vencido | El reclamo se envió cuando la vigencia del certificado para reclamos ya había vencido. |
 | `cerrado_por_liberacion` | boolean | Cerrado por Liberación | El reclamo estaba en curso cuando se liberó la máquina y se cerró solo, sin resolución del Staff. No cuenta para el T3 promedio y no se puede reabrir. |
@@ -315,8 +316,10 @@ Métodos públicos (invocables por RPC) de modelos y asistentes, y quién los ll
 | `pv.certificado` | `get_portal_list_data` | Certificados visibles por el usuario para el listado del portal. | `controllers/portal.py` |
 | `pv.concesionario` | `action_generar_clave_api` | Asistente para generar una clave de la API de posventa para un usuario del concesionario. | botón en vista `pv.concesionario.view.form` |
 | `pv.concesionario` | `action_gestionar_acceso_portal` | Asistente estándar de acceso al portal para los contactos de la empresa. | botón en vista `pv.concesionario.view.form` |
+| `pv.concesionario` | `action_sumar_usuario_interno` | Asistente para sumar al concesionario a alguien que ya tiene un usuario interno. | botón en vista `pv.concesionario.view.form` |
 | `pv.concesionario` | `action_view_maquinas` |  | botón en vista `pv.concesionario.view.form` |
 | `pv.concesionario` | `action_view_tickets` |  | botón en vista `pv.concesionario.view.form` |
+| `pv.concesionario.usuario.wizard` | `action_agregar` |  | botón en vista `pv.concesionario.usuario.wizard.view.form` |
 | `pv.dashboard` | `action_open_dashboard` |  | acción de servidor «Tablero de Control» |
 | `pv.dashboard` | `action_view_metrics` |  | botón en vista `pv.dashboard.view.form` |
 | `pv.dashboard` | `action_view_tickets` | Listado de tickets del estado indicado en el contexto del botón. | botón en vista `pv.dashboard.view.form` |
@@ -332,10 +335,10 @@ Métodos públicos (invocables por RPC) de modelos y asistentes, y quién los ll
 | `pv.maquina` | `action_liberar_maquina` | Liberación directa por el admin (canje / reset), con motivo obligatorio. | `wizard/pv_liberar_maquina_wizard.py` |
 | `pv.maquina` | `action_rechazar_liberacion` |  | botón en vista `pv.maquina.view.form` |
 | `pv.maquina` | `action_rechazar_transferencia` |  | botón en vista `pv.maquina.view.form` |
-| `pv.maquina` | `action_solicitar_liberacion` | El concesionario dueño solicita liberar la máquina; la liberación la aprueba el admin. | `controllers/portal.py` |
+| `pv.maquina` | `action_solicitar_liberacion` | El concesionario dueño solicita liberar la máquina; la liberación la aprueba el admin. | `controllers/api.py`; `controllers/portal.py` |
 | `pv.maquina` | `action_view_certificados` |  | botón en vista `pv.maquina.view.form` |
 | `pv.maquina` | `action_view_tickets` |  | botón en vista `pv.maquina.view.form` |
-| `pv.maquina` | `get_portal_detail_data` | Datos de la máquina para el portal web y sus asistentes OWL. | JS `static/src/frontend/portal_posventa.js`; `controllers/portal.py` |
+| `pv.maquina` | `get_portal_detail_data` | Datos de la máquina para el portal web y sus asistentes OWL. | JS `static/src/frontend/portal_posventa.js`; `controllers/api_formato.py`; `controllers/portal.py` |
 | `pv.maquina` | `get_transfer_catalog_data` | Concesionarios y provincias para el formulario de traslado. | `controllers/portal.py` |
 | `pv.sap.aviso.wizard` | `action_buscar` |  | botón en vista `pv.sap.aviso.wizard.view.form` |
 | `pv.sap.aviso.wizard.linea` | `action_usar` | Copia al ticket el aviso, la orden y el pedido de esta línea. | botón en vista `pv.sap.aviso.wizard.view.form` |
@@ -349,19 +352,19 @@ Métodos públicos (invocables por RPC) de modelos y asistentes, y quién los ll
 | `pv.ticket` | `action_buscar_aviso_sap` | Abre la búsqueda de avisos de SAP del concesionario para completar aviso, orden y pedido. | botón en vista `pv.ticket.view.form` |
 | `pv.ticket` | `action_cerrar_ticket` | Abre el asistente de cierre (ACEPTADO -> CERRADO): solución aplicada, cobertura de garantía y datos SAP. | botón en vista `pv.ticket.view.form` |
 | `pv.ticket` | `action_enviar_datos_sap` | Envía al concesionario el mail con los números de SAP del reclamo (aviso, orden y pedido). | botón en vista `pv.ticket.view.form` |
-| `pv.ticket` | `action_enviar_ticket` | El concesionario envía el ticket al Staff (BORRADOR -> ABIERTO). | JS `static/src/frontend/wizards/ticket_wizard.js`; botón en vista `pv.ticket.view.form` |
+| `pv.ticket` | `action_enviar_ticket` | El concesionario envía el ticket al Staff (BORRADOR -> ABIERTO). | JS `static/src/frontend/wizards/ticket_wizard.js`; `controllers/api.py`; botón en vista `pv.ticket.view.form` |
 | `pv.ticket` | `action_rechazar_ticket` | Rechaza el reclamo por error de carga (EN PROCESO -> RECHAZADO) y abre el correo al concesionario. | botón en vista `pv.ticket.view.form` |
 | `pv.ticket` | `action_tomar_ticket` | El Staff toma el ticket (ABIERTO -> EN PROCESO) y queda como responsable. | botón en vista `pv.ticket.view.form` |
 | `pv.ticket` | `action_view_medidas` |  | botón en vista `pv.ticket.view.form` |
 | `pv.ticket` | `get_wizard_catalog_data` | Catálogo para el asistente de reclamo: desplegables en cascada, campos adicionales y límites de subida. | JS `static/src/frontend/wizards/ticket_wizard.js` |
-| `pv.ticket` | `portal_adjuntar_archivo` | Adjunta una foto/archivo chico al ticket (los usuarios portal no crean ir.attachment directamente). | JS `static/src/shared/chunk_upload.js` |
+| `pv.ticket` | `portal_adjuntar_archivo` | Adjunta una foto/archivo chico al ticket (los usuarios portal no crean ir.attachment directamente). | JS `static/src/shared/chunk_upload.js`; `controllers/api.py` |
 | `pv.ticket.medida` | `_cron_check_vencimientos` | Cron job: mark overdue measures and notify. | cron «Posventa: Verificar vencimientos de medidas» |
 | `pv.ticket.medida` | `action_completar` |  | botón en vista `pv.ticket.medida.view.form`; botón en vista `pv.ticket.medida.view.tree` |
 | `pv.ticket.medida` | `action_en_curso` |  | botón en vista `pv.ticket.medida.view.form` |
 | `pv.ticket.multimedia` | `_cron_sync_pending` | Sincroniza a Drive los archivos encolados o con error recuperable (uno por commit). | cron «Posventa: Sincronizar multimedia pendiente a Google Drive» |
 | `pv.ticket.multimedia` | `action_abrir_drive` |  | botón en vista `pv.ticket.multimedia.view.form`; botón en vista `pv.ticket.view.form` |
 | `pv.ticket.multimedia` | `action_reintentar_sync` | Reencola la sincronización (reinicia el contador de reintentos automáticos). | botón en vista `pv.ticket.multimedia.view.form`; botón en vista `pv.ticket.view.form` |
-| `pv.ticket.multimedia` | `get_upload_config` | Límites y destino de subida que usan los asistentes JS (portal y backend). | JS `static/src/backend/multimedia_chunk_uploader.js`; JS `static/src/frontend/portal_posventa.js` |
+| `pv.ticket.multimedia` | `get_upload_config` | Límites y destino de subida que usan los asistentes JS (portal y backend). | JS `static/src/backend/multimedia_chunk_uploader.js`; JS `static/src/frontend/portal_posventa.js`; `controllers/api.py` |
 | `pv.ticket.multimedia.wizard` | `action_adjuntar` |  | botón en vista `pv.ticket.multimedia.wizard.form` |
 | `pv.transferir.maquina.wizard` | `action_transferir` |  | botón en vista `pv.transferir.maquina.wizard.form` |
 
@@ -380,6 +383,7 @@ L = leer (`perm_read`), E = escribir (`perm_write`), C = crear (`perm_create`), 
 | `pv.concesionario` | Administrador Posventa | `LECB` |
 | `pv.concesionario` | Concesionario | `L---` |
 | `pv.concesionario` | Staff Call Center | `L---` |
+| `pv.concesionario.usuario.wizard` | Administrador Posventa | `LECB` |
 | `pv.dashboard` | Staff Call Center | `LECB` |
 | `pv.import.maquinas` | Administrador Posventa | `LECB` |
 | `pv.liberar.maquina.wizard` | Administrador Posventa | `LECB` |
@@ -425,6 +429,7 @@ Filtran qué registros ve cada grupo. Las reglas de distintos grupos de un mismo
 
 | Modelo | Grupos | Regla | Dominio |
 |---|---|---|---|
+| `mail.message` | Todos | Posventa: un concesionario no lee las notas internas de posventa | `[(1, '=', 1)] if not user.has_group('posventa.group_pv_concesionario') or user.has_group('posventa.group_pv_staff') else [ '\|', ('model', 'not in', ['pv.ticket', 'pv.maquina', 'pv.certificado', 'pv.concesionario']), '&', '&', ('is_internal', '=', False), ('subtype_id', '!=', False), ('subtype_id.internal', '=', False)]` |
 | `pv.certificado` | Concesionario | Certificados: emitidos por el concesionario o de sus máquinas actuales | `['\|', ('concesionario_id.partner_id', 'in', [user.partner_id.id, user.partner_id.commercial_partner_id.id]), ('maquina_id.concesionario_id.partner_id', 'in', [user.partner_id.id, user.partner_id.commercial_partner_id.id])]` |
 | `pv.certificado` | Staff Call Center | Certificados: todos (Staff) | `[(1, '=', 1)]` |
 | `pv.maquina` | Concesionario | Máquinas: propias o con traslado pendiente hacia el concesionario | `['\|', ('concesionario_id.partner_id', 'in', [user.partner_id.id, user.partner_id.commercial_partner_id.id]), '&', ('estado', '=', 'pendiente'), ('concesionario_destino_id.partner_id', 'in', [user.partner_id.id, user.partner_id.commercial_partner_id.id])]` |

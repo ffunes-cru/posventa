@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        Página pública de documentación de la API (controllers/api_doc.py). Es una página suelta, sin el layout del
+        sitio ni JavaScript. Los datos los arma tools/openapi_pagina.py a partir de la especificación OpenAPI.
+    -->
+    <template id="api_doc_campos" name="API: tabla de campos">
+        <table class="pv-doc-tabla">
+            <thead><tr><th>Campo</th><th>Tipo</th><th>Detalle</th></tr></thead>
+            <tbody>
+                <tr t-foreach="campos" t-as="campo">
+                    <td><code t-out="campo['nombre']"/></td>
+                    <td>
+                        <a t-if="campo['ref']" t-attf-href="#esquema-#{campo['ref']}" t-out="campo['tipo']"/>
+                        <t t-else="" t-out="campo['tipo']"/>
+                    </td>
+                    <td t-out="campo['descripcion']"/>
+                </tr>
+            </tbody>
+        </table>
+    </template>
+
+    <template id="api_doc" name="API de Posventa: documentación">
+        <html lang="es">
+            <head>
+                <meta charset="utf-8"/>
+                <meta name="viewport" content="width=device-width, initial-scale=1"/>
+                <title t-out="titulo"/>
+                <link rel="stylesheet" href="/posventa/static/src/api_doc/api_doc.css"/>
+            </head>
+            <body class="pv-doc">
+                <div class="pv-doc-contenedor">
+                    <nav class="pv-doc-indice">
+                        <a href="#inicio"><strong t-out="titulo"/></a>
+                        <t t-foreach="grupos" t-as="grupo">
+                            <div class="pv-doc-indice-titulo" t-out="grupo['nombre']"/>
+                            <a t-foreach="grupo['operaciones']" t-as="op" t-attf-href="##{op['ancla']}">
+                                <t t-out="op['metodo']"/> <t t-out="op['ruta']"/>
+                            </a>
+                        </t>
+                        <div class="pv-doc-indice-titulo">Esquemas</div>
+                        <a t-foreach="esquemas" t-as="esquema" t-attf-href="#esquema-#{esquema['nombre']}" t-out="esquema['nombre']"/>
+                    </nav>
+
+                    <main class="pv-doc-principal">
+                        <h1 id="inicio" t-out="titulo"/>
+                        <p class="pv-doc-suave" t-out="descripcion"/>
+
+                        <div class="pv-doc-nota">
+                            <p>Todas las rutas empiezan con <code t-out="base"/> y piden una clave en cada pedido, en el
+                                encabezado <code>Authorization: Bearer &lt;clave&gt;</code>. La clave la entrega el
+                                Administrador de Posventa de Crucianelli y vence: la fecha está en
+                                <a href="#get-concesionario">GET /concesionario</a>.</p>
+                            <p>Cada clave ve y carga solo lo de su concesionario. La máquina se identifica por su OF y el
+                                reclamo por su número. La especificación completa, para Postman o para generar un
+                                cliente, está en <a t-attf-href="#{base}/openapi.json">openapi.json</a>.</p>
+                        </div>
+
+                        <h2 id="respuestas">Respuestas</h2>
+                        <p>Una respuesta correcta trae lo pedido en <code>datos</code>; las listas agregan
+                            <code>paginacion</code> y aceptan los parámetros <code>limite</code> y <code>desde</code>.
+                            Un error trae <code>error.codigo</code> y <code>error.mensaje</code>:</p>
+                        <table class="pv-doc-tabla">
+                            <thead><tr><th>Estado</th><th>Código</th><th>Cuándo</th></tr></thead>
+                            <tbody>
+                                <tr><td>401</td><td><code>no_autenticado</code></td><td>Falta la clave, o es inválida, venció o fue revocada.</td></tr>
+                                <tr><td>403</td><td><code>sin_permiso</code>, <code>sin_concesionario</code></td><td>La clave no puede hacer esa operación.</td></tr>
+                                <tr><td>404</td><td><code>no_encontrado</code></td><td>No existe o es de otro concesionario.</td></tr>
+                                <tr><td>422</td><td><code>datos_invalidos</code></td><td>Un dato no pasa una validación; el mensaje dice cuál.</td></tr>
+                                <tr><td>429</td><td>—</td><td>Demasiados pedidos seguidos: esperar unos segundos.</td></tr>
+                            </tbody>
+                        </table>
+
+                        <t t-foreach="grupos" t-as="grupo">
+                            <h2 t-att-id="grupo['ancla']" t-out="grupo['nombre']"/>
+                            <details t-foreach="grupo['operaciones']" t-as="op" class="pv-doc-operacion" t-att-id="op['ancla']">
+                                <summary>
+                                    <span t-attf-class="pv-doc-metodo pv-doc-metodo-#{op['metodo'].lower()}" t-out="op['metodo']"/>
+                                    <code class="pv-doc-ruta" t-out="op['ruta']"/>
+                                    <span class="pv-doc-resumen" t-out="op['resumen']"/>
+                                </summary>
+                                <div class="pv-doc-operacion-cuerpo">
+                                    <t t-if="op['parametros']">
+                                        <h3>Parámetros</h3>
+                                        <table class="pv-doc-tabla">
+                                            <thead><tr><th>Nombre</th><th>Dónde</th><th>Tipo</th><th>Detalle</th></tr></thead>
+                                            <tbody>
+                                                <tr t-foreach="op['parametros']" t-as="p">
+                                                    <td><code t-out="p['nombre']"/><t t-if="p['obligatorio']"> *</t></td>
+                                                    <td t-out="p['donde']"/>
+                                                    <td t-out="p['tipo']"/>
+                                                    <td t-out="p['descripcion']"/>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </t>
+                                    <t t-if="op['cuerpo']">
+                                        <h3>Cuerpo del pedido (<t t-out="op['cuerpo']['tipo_contenido']"/>)</h3>
+                                        <t t-if="op['cuerpo']['campos']" t-call="posventa.api_doc_campos">
+                                            <t t-set="campos" t-value="op['cuerpo']['campos']"/>
+                                        </t>
+                                        <p t-else="" t-out="op['cuerpo']['tipo']"/>
+                                    </t>
+                                    <h3>Respuestas</h3>
+                                    <table class="pv-doc-tabla">
+                                        <tbody>
+                                            <tr t-foreach="op['respuestas']" t-as="r">
+                                                <td t-attf-class="pv-doc-estado #{'' if r['correcta'] else 'pv-doc-estado-error'}" t-out="r['estado']"/>
+                                                <td t-out="r['descripcion']"/>
+                                                <td>
+                                                    <t t-if="r['correcta'] and r['tipo']">
+                                                        <code>datos</code>:
+                                                        <a t-if="r['ref']" t-attf-href="#esquema-#{r['ref']}" t-out="r['tipo']"/>
+                                                        <t t-else="" t-out="r['tipo']"/>
+                                                        <t t-if="r['paginada']"> · con <code>paginacion</code></t>
+                                                    </t>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                    <h3>Ejemplo</h3>
+                                    <pre t-out="op['curl']"/>
+                                </div>
+                            </details>
+                        </t>
+
+                        <h2 id="esquemas">Esquemas</h2>
+                        <p class="pv-doc-suave">Qué campos trae cada cosa. Pueden aparecer campos nuevos: no depender del orden
+                            ni de campos que no estén acá.</p>
+                        <details t-foreach="esquemas" t-as="esquema" class="pv-doc-operacion" t-attf-id="esquema-#{esquema['nombre']}">
+                            <summary><code class="pv-doc-ruta" t-out="esquema['nombre']"/></summary>
+                            <div class="pv-doc-operacion-cuerpo">
+                                <t t-call="posventa.api_doc_campos">
+                                    <t t-set="campos" t-value="esquema['campos']"/>
+                                </t>
+                            </div>
+                        </details>
+                    </main>
+                </div>
+            </body>
+        </html>
+    </template>
+</odoo>
