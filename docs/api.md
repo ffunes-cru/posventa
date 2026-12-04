@@ -4,6 +4,35 @@ Deja que el sistema de un concesionario haga por HTTP lo que su gente hace en el
 con `/posventa/api/v1`. Cómo se generan las claves: [Operación](operacion.md#claves-de-la-api). Qué protege cada
 cosa: [Seguridad](seguridad.md#api-para-los-sistemas-de-los-concesionarios).
 
+La especificación completa, en formato OpenAPI 3, está en [`openapi.json`](openapi.json): se puede abrir en
+[Swagger Editor](https://editor.swagger.io/) o importar en Postman, y sirve para generar un cliente.
+
+## Primeros pasos para integrar
+
+1. **Pedir una clave de prueba** al Administrador de Posventa, para el entorno de **staging**
+   (`https://staging.portalcrucianelli.site`). Staging es un entorno de pruebas aparte: lo que se carga ahí no
+   llega a producción. La clave de producción es otra y se pide cuando la integración ya funciona.
+2. **Probar la conexión:**
+
+   ```bash
+   curl -H "Authorization: Bearer <clave>" https://staging.portalcrucianelli.site/posventa/api/v1/concesionario
+   ```
+
+   Responde el nombre del concesionario y cuándo vence la clave.
+3. **Leer** máquinas, certificados y reclamos, y bajar `/catalogos` (cambia poco: alcanza con actualizarlo una vez
+   por día).
+4. **Escribir**: cargar certificados y crear reclamos, siempre con `Idempotency-Key` al crear un reclamo.
+
+Para tener en cuenta:
+
+- **La clave es un secreto**: va en la configuración del servidor del concesionario, nunca en una app que corre en
+  el navegador o en el teléfono del usuario, ni en un repositorio de código.
+- **La clave vence** (la fecha está en `/concesionario`). Antes de que venza hay que pedir otra: no se renueva sola.
+- **Reintentos:** ante un error de red o un 5xx, reintentar con espera creciente. Ante un 4xx, no reintentar sin
+  corregir el pedido: el mensaje dice qué falta. Un **429** significa demasiados pedidos seguidos: esperar unos
+  segundos.
+- **No depender de campos que no están documentados** ni del orden de los campos. Pueden aparecer campos nuevos.
+
 ## Reglas generales
 
 - **Clave en cada pedido:** encabezado `Authorization: Bearer <clave>`. Sin clave válida, 401.
@@ -152,6 +181,9 @@ curl -X POST https://<servidor>/posventa/api/v1/maquinas/OF-1234/certificados \
 
 ## Para quien mantiene la API
 
+- **Una ruta nueva o un campo nuevo se agrega también a `tools/openapi.py`** y se regenera `docs/openapi.json`
+  ([Operación](operacion.md#comandos-frecuentes)). `tests/test_api_openapi.py` falla si la especificación no coincide
+  con las rutas del código o con los campos de las respuestas.
 - Rutas en `controllers/api.py`; qué campos se publican y con qué nombre, en `controllers/api_formato.py`.
 - **Los nombres del JSON son un contrato**: no se renombran ni se quitan. Se puede agregar. Un cambio incompatible
   va en `/posventa/api/v2`.

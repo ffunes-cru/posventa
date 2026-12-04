@@ -143,6 +143,9 @@ prioridad, SAP, responsable) se rechazan. El tipo de un archivo sale de su nombr
 adjunto. La clave de idempotencia de un reclamo se guarda con el id del concesionario adelante, así dos
 concesionarios pueden usar el mismo valor sin verse.
 
+**En el servidor:** el límite de pedidos por IP para `/posventa/api/` (respuesta 429) no es del módulo: se configura
+en nginx, en el repo de infraestructura.
+
 Los tests están en `tests/test_api*.py` y prueban por HTTP, desde afuera. **Cada endpoint nuevo lleva su test de
 aislamiento** entre dos concesionarios.
 
