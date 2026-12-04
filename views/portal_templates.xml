@@ -23,6 +23,11 @@
 
     <template id="portal_posventa_migas" name="Posventa: migas de pan">
         <!-- Solo en páginas de detalle: en las secciones principales ya está la navegación -->
+        <ol t-if="page_name in ('pv_pedido', 'pv_remito')" class="breadcrumb small mb-2">
+            <li class="breadcrumb-item"><a href="/my/posventa/pedidos">Pedidos</a></li>
+            <li t-if="page_name == 'pv_pedido'" class="breadcrumb-item active" t-out="pedido.get('Pedido')"/>
+            <li t-else="" class="breadcrumb-item active">Remito <t t-out="remito.get('NumeroRemito') or remito.get('Entrega')"/></li>
+        </ol>
         <ol t-if="page_name in ('pv_maquina', 'pv_ticket_nuevo', 'pv_certificado_nuevo', 'pv_ticket')" class="breadcrumb small mb-2">
             <t t-if="page_name == 'pv_ticket'">
                 <li class="breadcrumb-item"><a href="/my/posventa/tickets">Reclamos</a></li>
@@ -65,6 +70,7 @@
             ('/my/posventa/maquinas', 'fa-cogs', 'Máquinas', ('pv_maquinas', 'pv_maquina', 'pv_ticket_nuevo', 'pv_certificado_nuevo')),
             ('/my/posventa/tickets', 'fa-ticket', 'Reclamos', ('pv_tickets', 'pv_ticket')),
             ('/my/posventa/certificados', 'fa-file-text-o', 'Certificados', ('pv_certificados',)),
+            ('/my/posventa/pedidos', 'fa-truck', 'Pedidos', ('pv_pedidos', 'pv_pedido', 'pv_remito')),
         ]"/>
         <!-- Pantallas medianas en adelante: pestañas arriba del contenido -->
         <ul class="nav nav-pills d-none d-md-flex mb-3">
@@ -524,6 +530,17 @@
                             <div>Responsable: <t t-out="ticket.responsable_nombre or 'Sin asignar'"/></div>
                         </div>
                     </div>
+                    <t t-if="ticket.sap_numero_aviso or ticket.sap_numero_orden or ticket.sap_numero_pedido">
+                        <h6 class="text-muted mt-3">Datos de SAP</h6>
+                        <div class="d-flex flex-wrap gap-4">
+                            <div t-if="ticket.sap_numero_aviso">Aviso: <strong t-out="ticket.sap_numero_aviso"/></div>
+                            <div t-if="ticket.sap_numero_orden">Orden: <strong t-out="ticket.sap_numero_orden"/></div>
+                            <div t-if="ticket.sap_numero_pedido">Pedido:
+                                <a t-if="ticket.sap_numero_pedido.isdigit()" t-attf-href="/my/posventa/pedido/#{ticket.sap_numero_pedido}" class="fw-bold" t-out="ticket.sap_numero_pedido"/>
+                                <strong t-else="" t-out="ticket.sap_numero_pedido"/>
+                            </div>
+                        </div>
+                    </t>
                     <h6 class="text-muted mt-3">Descripción</h6>
                     <p class="mb-2" t-field="ticket.descripcion"/>
                     <t t-if="ticket.acciones_realizadas">
@@ -567,6 +584,132 @@
                 <div class="card-body">
                     <h5 class="card-title">Comunicación con Posventa</h5>
                     <t t-call="portal.message_thread"/>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Pedidos y remitos: los datos vienen de SAP como diccionarios (no son registros de Odoo) -->
+    <template id="portal_posventa_pedidos" name="Posventa: pedidos">
+        <t t-call="posventa.portal_layout_posventa">
+            <t t-set="titulo" t-value="'Pedidos de posventa'"/>
+            <form method="get" action="/my/posventa/pedidos" class="d-flex flex-wrap align-items-end gap-2 mb-3">
+                <div>
+                    <label class="form-label small mb-0" for="pv_pedido_numero">Nro. de pedido</label>
+                    <input type="text" inputmode="numeric" id="pv_pedido_numero" name="numero" class="form-control" t-att-value="numero"/>
+                </div>
+                <div>
+                    <label class="form-label small mb-0" for="pv_pedido_desde">Desde</label>
+                    <input type="date" id="pv_pedido_desde" name="desde" class="form-control" t-att-value="desde"/>
+                </div>
+                <div>
+                    <label class="form-label small mb-0" for="pv_pedido_hasta">Hasta</label>
+                    <input type="date" id="pv_pedido_hasta" name="hasta" class="form-control" t-att-value="hasta"/>
+                </div>
+                <button type="submit" class="btn btn-primary"><i class="fa fa-search me-1"/>Buscar</button>
+            </form>
+            <div t-if="error" class="alert alert-danger" role="alert" t-out="error"/>
+            <div t-elif="not pedidos" class="alert alert-info" role="status">
+                No hay pedidos con ese criterio. Sin fechas, se muestran los de los últimos 90 días.
+            </div>
+            <div class="list-group">
+                <a t-foreach="pedidos" t-as="p" t-attf-href="/my/posventa/pedido/#{p.get('Pedido')}" class="list-group-item list-group-item-action">
+                    <div class="d-flex justify-content-between align-items-center gap-2">
+                        <div>
+                            <div class="fw-bold">Pedido <t t-out="p.get('Pedido')"/></div>
+                            <div class="small text-muted">
+                                <t t-if="p.get('FechaCreacion')" t-out="p.get('FechaCreacion')" t-options="{'widget': 'date'}"/>
+                                <t t-if="p.get('Aviso')"> · Aviso <t t-out="p.get('Aviso')"/></t>
+                            </div>
+                        </div>
+                        <span t-if="p.get('EstadoEntregaTexto')" class="badge text-bg-light border" t-out="p.get('EstadoEntregaTexto')"/>
+                    </div>
+                </a>
+            </div>
+        </t>
+    </template>
+
+    <template id="portal_sap_posiciones" name="Posventa: posiciones de un documento de SAP">
+        <div class="table-responsive">
+            <table class="table table-sm mb-0">
+                <thead>
+                    <tr><th>Pos.</th><th>Código</th><th>Descripción</th><th class="text-end">Cantidad</th><th t-if="con_estado">Estado</th></tr>
+                </thead>
+                <tbody>
+                    <tr t-foreach="posiciones" t-as="pos">
+                        <td t-out="pos.get('Posicion')"/>
+                        <td t-out="pos.get('Material')"/>
+                        <td t-out="pos.get('Descripcion')"/>
+                        <td class="text-end text-nowrap"><t t-out="pos.get('Cantidad')" t-options="{'widget': 'float', 'precision': 2}"/> <t t-out="pos.get('Unidad')"/></td>
+                        <td t-if="con_estado">
+                            <span t-if="pos.get('EstadoRechazoTexto')" class="badge text-bg-danger" t-out="pos.get('EstadoRechazoTexto')"/>
+                            <span t-elif="pos.get('EstadoEntregaTexto')" class="badge text-bg-light border" t-out="pos.get('EstadoEntregaTexto')"/>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </template>
+
+    <template id="portal_posventa_pedido" name="Posventa: detalle de pedido">
+        <t t-call="posventa.portal_layout_posventa">
+            <t t-set="titulo" t-value="'Pedido %s' % pedido.get('Pedido')"/>
+            <div class="card mb-3">
+                <div class="card-body">
+                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+                        <div class="small text-muted">
+                            <t t-if="pedido.get('FechaCreacion')">Creado el <t t-out="pedido.get('FechaCreacion')" t-options="{'widget': 'date'}"/></t>
+                            <t t-if="pedido.get('Aviso')"> · Aviso <t t-out="pedido.get('Aviso')"/></t>
+                            <t t-if="pedido.get('Cliente')"> · Cliente <t t-out="pedido.get('Cliente')"/></t>
+                        </div>
+                        <span t-if="pedido.get('EstadoEntregaTexto')" class="badge text-bg-light border" t-out="pedido.get('EstadoEntregaTexto')"/>
+                    </div>
+                    <h5 class="card-title">Posiciones</h5>
+                    <t t-call="posventa.portal_sap_posiciones">
+                        <t t-set="posiciones" t-value="pedido.get('_Posicion') or []"/>
+                        <t t-set="con_estado" t-value="True"/>
+                    </t>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Remitos</h5>
+                    <div t-if="not remitos" class="text-muted small">El pedido todavía no tiene remitos.</div>
+                    <div t-foreach="remitos.items()" t-as="r" class="mb-3">
+                        <a t-attf-href="/my/posventa/remito/#{r[0]}" class="fw-bold">Entrega <t t-out="r[0]"/></a>
+                        <t t-call="posventa.portal_sap_posiciones">
+                            <t t-set="posiciones" t-value="r[1]"/>
+                            <t t-set="con_estado" t-value="False"/>
+                        </t>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="portal_posventa_remito" name="Posventa: detalle de remito">
+        <t t-call="posventa.portal_layout_posventa">
+            <t t-set="titulo" t-value="'Remito %s' % (remito.get('NumeroRemito') or remito.get('Entrega'))"/>
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+                        <div class="small text-muted">
+                            Entrega <t t-out="remito.get('Entrega')"/>
+                            <t t-if="remito.get('FechaSalida')"> · Salida el <t t-out="remito.get('FechaSalida')" t-options="{'widget': 'date'}"/></t>
+                            <t t-if="remito.get('Cliente')"> · Cliente <t t-out="remito.get('Cliente')"/></t>
+                        </div>
+                        <span t-if="remito.get('EstadoSalidaTexto')" class="badge text-bg-light border" t-out="remito.get('EstadoSalidaTexto')"/>
+                    </div>
+                    <h5 class="card-title">Posiciones</h5>
+                    <t t-set="posiciones" t-value="remito.get('_Posicion') or []"/>
+                    <t t-call="posventa.portal_sap_posiciones">
+                        <t t-set="con_estado" t-value="False"/>
+                    </t>
+                    <div class="mt-3 small">
+                        <t t-foreach="sorted({pos.get('Pedido') for pos in posiciones if pos.get('Pedido')})" t-as="numero_pedido">
+                            <a t-attf-href="/my/posventa/pedido/#{numero_pedido}">Ver pedido <t t-out="numero_pedido"/></a>
+                        </t>
+                    </div>
                 </div>
             </div>
         </t>

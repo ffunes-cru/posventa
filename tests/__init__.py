@@ -14,3 +14,4 @@ from . import test_documentacion
 from . import test_propiedades
 from . import test_api
 from . import test_sap
+from . import test_sap_pantallas

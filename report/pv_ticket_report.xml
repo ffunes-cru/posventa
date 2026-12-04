@@ -120,11 +120,16 @@
                             </table>
                         </div>
 
+                        <div class="mb-4" t-if="o.sap_numero_aviso or o.sap_numero_orden or o.sap_numero_pedido">
+                            <h4 style="border-bottom: 2px solid #007A87; padding-bottom: 5px;">Datos de SAP</h4>
+                            <span t-if="o.sap_numero_aviso" class="me-4"><strong>Nro. Aviso:</strong> <span t-field="o.sap_numero_aviso"/></span>
+                            <span t-if="o.sap_numero_orden" class="me-4"><strong>Nro. Orden:</strong> <span t-field="o.sap_numero_orden"/></span>
+                            <span t-if="o.sap_numero_pedido"><strong>Nro. Pedido:</strong> <span t-field="o.sap_numero_pedido"/></span>
+                        </div>
+
                         <div class="row mt-5" t-if="o.estado in ('aceptado', 'cerrado')" groups="posventa.group_pv_staff">
                             <div class="col-12">
                                 <h4 style="border-bottom: 2px solid #007A87; padding-bottom: 5px;">Información de Cierre y SAP (Crucianelli Interno)</h4>
-                                <strong>Aviso SAP Nro:</strong> <span t-field="o.sap_numero_aviso"/> | 
-                                <strong>Orden SAP Nro:</strong> <span t-field="o.sap_numero_orden"/> | 
                                 <strong>Centro:</strong> <span t-field="o.sap_centro"/> | 
                                 <strong>Material:</strong> <span t-field="o.sap_material"/><br/>
                                 <strong>Tiempo de Primera Atención (T1):</strong> <span t-field="o.t1_horas"/> hs<br/>

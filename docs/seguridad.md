@@ -84,6 +84,17 @@ registro: los protege `pv.sap.consulta`, que es el único camino hacia SAP.
   nueva tiene que pasar por ellos y no llamar a `tools/sap.py` directamente.
 - Límite de 200 filas y de 366 días por consulta; cada consulta con datos queda registrada.
 
+Las pantallas que consultan son dos, y ninguna arma filtros por su cuenta:
+
+| Pantalla | Quién | Concesionario de la consulta |
+|---|---|---|
+| Portal → **Pedidos** (`/my/posventa/pedidos`, `/pedido/<n>`, `/remito/<n>`) | Concesionario | El del usuario |
+| Reclamo → **Buscar aviso en SAP** (`pv.sap.aviso.wizard`) | Staff | El del reclamo, no se elige |
+
+Los resultados no se guardan en Odoo: el portal los muestra desde la respuesta de SAP y el asistente del Staff
+los tiene en un modelo transitorio. Lo único que queda en el reclamo son los tres números (aviso, orden y
+pedido), que el concesionario ve en el portal, en los mails y en la impresión.
+
 ## Mostrar datos que el usuario no puede leer
 
 Odoo le da al usuario portal **permiso de lectura sobre el modelo** de contactos (`res.partner`), pero con una

@@ -29,6 +29,18 @@
                             <td style="padding: 6px; font-weight: bold; border-bottom: 1px solid #eee;">Sistema:</td>
                             <td style="padding: 6px; border-bottom: 1px solid #eee;" t-out="object.sistema_id.name or 'N/A'"/>
                         </tr>
+                        <tr t-if="object.sap_numero_aviso">
+                            <td style="padding: 6px; font-weight: bold; border-bottom: 1px solid #eee;">Nro. Aviso SAP:</td>
+                            <td style="padding: 6px; border-bottom: 1px solid #eee;" t-out="object.sap_numero_aviso"/>
+                        </tr>
+                        <tr t-if="object.sap_numero_orden">
+                            <td style="padding: 6px; font-weight: bold; border-bottom: 1px solid #eee;">Nro. Orden SAP:</td>
+                            <td style="padding: 6px; border-bottom: 1px solid #eee;" t-out="object.sap_numero_orden"/>
+                        </tr>
+                        <tr t-if="object.sap_numero_pedido">
+                            <td style="padding: 6px; font-weight: bold; border-bottom: 1px solid #eee;">Nro. Pedido SAP:</td>
+                            <td style="padding: 6px; border-bottom: 1px solid #eee;" t-out="object.sap_numero_pedido"/>
+                        </tr>
                     </table>
 
                     <div style="margin: 20px 0px 20px 0px;">
@@ -39,6 +51,55 @@
                     </div>
                     
                     <p>Nos pondremos en contacto a la brevedad para avanzar con la resolución de este desvío.</p>
+                    <hr style="border: 0; border-top: 1px solid #eee; margin-top: 20px;"/>
+                    <p style="font-size: 11px; color: #777;">Este es un correo automático generado por el Sistema de Posventa Crucianelli.</p>
+                </div>
+            </field>
+            <field name="auto_delete">False</field>
+        </record>
+
+        <record id="mail_template_ticket_datos_sap" model="mail.template">
+            <field name="name">Posventa: Datos de SAP del reclamo</field>
+            <field name="model_id" ref="model_pv_ticket"/>
+            <field name="subject">Ticket {{ object.name }} - Datos de SAP</field>
+
+            <field name="email_from">"Posventa Crucianelli" &lt;wordpress@crucianelli.com&gt;</field>
+            <field name="partner_to" eval="False"/>
+            <field name="use_default_to" eval="True"/>
+
+            <field name="body_html" type="html">
+                <div style="margin: 0px; padding: 0px; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+                    <p>Estimado/a <strong t-out="object.concesionario_id.name"/>,</p>
+                    <p>Estos son los números con los que su reclamo <strong t-out="object.name"/> quedó registrado en nuestro sistema:</p>
+
+                    <table style="border-collapse: collapse; width: 100%; margin-top: 15px; margin-bottom: 15px;">
+                        <tr>
+                            <td style="padding: 6px; font-weight: bold; width: 150px; border-bottom: 1px solid #eee;">Máquina:</td>
+                            <td style="padding: 6px; border-bottom: 1px solid #eee;" t-out="object.maquina_id.name"/>
+                        </tr>
+                        <tr>
+                            <td style="padding: 6px; font-weight: bold; border-bottom: 1px solid #eee;">OF:</td>
+                            <td style="padding: 6px; border-bottom: 1px solid #eee;" t-out="object.of"/>
+                        </tr>
+                        <tr t-if="object.sap_numero_aviso">
+                            <td style="padding: 6px; font-weight: bold; border-bottom: 1px solid #eee;">Nro. Aviso SAP:</td>
+                            <td style="padding: 6px; border-bottom: 1px solid #eee;" t-out="object.sap_numero_aviso"/>
+                        </tr>
+                        <tr t-if="object.sap_numero_orden">
+                            <td style="padding: 6px; font-weight: bold; border-bottom: 1px solid #eee;">Nro. Orden SAP:</td>
+                            <td style="padding: 6px; border-bottom: 1px solid #eee;" t-out="object.sap_numero_orden"/>
+                        </tr>
+                        <tr t-if="object.sap_numero_pedido">
+                            <td style="padding: 6px; font-weight: bold; border-bottom: 1px solid #eee;">Nro. Pedido SAP:</td>
+                            <td style="padding: 6px; border-bottom: 1px solid #eee;" t-out="object.sap_numero_pedido"/>
+                        </tr>
+                    </table>
+                    <div style="margin: 20px 0px 20px 0px;">
+                        <a t-att-href="object.get_base_url() + object.access_url"
+                           style="background-color: #d11c1c; padding: 10px 20px 10px 20px; text-decoration: none; color: #ffffff; border-radius: 4px; font-size: 14px; font-weight: bold; display: inline-block;">
+                            Ver Ticket de Reclamo
+                        </a>
+                    </div>
                     <hr style="border: 0; border-top: 1px solid #eee; margin-top: 20px;"/>
                     <p style="font-size: 11px; color: #777;">Este es un correo automático generado por el Sistema de Posventa Crucianelli.</p>
                 </div>

@@ -15,6 +15,16 @@ DIAS_POR_DEFECTO = 90
 DIAS_DE_REGISTRO = 365
 # Largo con ceros a la izquierda de cada número de documento en SAP
 LARGO_NUMERO = {'Pedido': 10, 'Entrega': 10, 'Aviso': 12, 'Orden': 12}
+# Campos que SAP devuelve con ceros a la izquierda y se muestran sin ellos
+CAMPOS_NUMERO = {'Pedido', 'Entrega', 'Aviso', 'Orden', 'Concesionario', 'Cliente', 'Posicion', 'PedidoPosicion',
+                 'Material'}
+# Estados de SAP (A, B, C) de cada campo de estado, en palabras
+ESTADOS = {
+    'EstadoGlobal': {'A': 'Pendiente', 'B': 'En proceso', 'C': 'Completo'},
+    'EstadoEntrega': {'A': 'Sin entregar', 'B': 'Entrega parcial', 'C': 'Entregado'},
+    'EstadoSalida': {'A': 'Sin despachar', 'B': 'Despacho parcial', 'C': 'Despachado'},
+    'EstadoRechazo': {'B': 'Rechazo parcial', 'C': 'Rechazada'},
+}
 
 
 class PvSapConsulta(models.Model):
@@ -156,6 +166,31 @@ class PvSapConsulta(models.Model):
     def _leer_componentes(self, orden, concesionario=None):
         """Componentes de una orden de servicio."""
         return self._consultar('OrdenComponente', [('Orden', 'eq', self._numero('Orden', orden))], concesionario)
+
+    # --- Presentación ---
+    @api.model
+    def _presentar(self, fila):
+        """Copia de una fila de SAP lista para mostrar: números sin ceros, fechas como fecha y estados en palabras.
+
+        Los estados quedan en `<Campo>Texto`; el código original se conserva en el campo.
+        """
+        resultado = {}
+        for campo, valor in fila.items():
+            if isinstance(valor, list):
+                valor = [self._presentar(hija) for hija in valor]
+            elif isinstance(valor, dict):
+                valor = self._presentar(valor)
+            elif campo in CAMPOS_NUMERO and isinstance(valor, str) and valor.isdigit():
+                valor = valor.lstrip('0')
+            elif campo.startswith('Fecha'):
+                try:
+                    valor = fields.Date.to_date(valor) if valor else False
+                except ValueError:
+                    valor = False
+            elif campo in ESTADOS:
+                resultado[campo + 'Texto'] = ESTADOS[campo].get(valor or '', '')
+            resultado[campo] = valor
+        return resultado
 
     # --- Mantenimiento ---
     @api.autovacuum
