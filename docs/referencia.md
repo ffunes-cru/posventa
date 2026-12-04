@@ -340,6 +340,8 @@ Métodos públicos (invocables por RPC) de modelos y asistentes, y quién los ll
 | `pv.maquina` | `action_view_tickets` |  | botón en vista `pv.maquina.view.form` |
 | `pv.maquina` | `get_portal_detail_data` | Datos de la máquina para el portal web y sus asistentes OWL. | JS `static/src/frontend/portal_posventa.js`; `controllers/api_formato.py`; `controllers/portal.py` |
 | `pv.maquina` | `get_transfer_catalog_data` | Concesionarios y provincias para el formulario de traslado. | `controllers/portal.py` |
+| `pv.sap.aviso.wizard` | `action_buscar` |  | botón en vista `pv.sap.aviso.wizard.view.form` |
+| `pv.sap.aviso.wizard.linea` | `action_usar` | Copia al ticket el aviso, la orden y el pedido de esta línea. | botón en vista `pv.sap.aviso.wizard.view.form` |
 | `pv.ticket` | `action_abrir_carpeta_drive` | Abre la carpeta de Google Drive del ticket o, si no hay, el primer enlace multimedia disponible. | botón en vista `pv.ticket.view.form` |
 | `pv.ticket` | `action_aceptar_ticket` | Acepta el reclamo (EN PROCESO -> ACEPTADO): es válido y queda en evaluación de garantía. | botón en vista `pv.ticket.view.form` |
 | `pv.ticket` | `action_adjuntar_multimedia` | Abre el asistente para adjuntar un archivo multimedia o enlace de Google Drive. | botón en vista `pv.ticket.view.form` |
@@ -347,7 +349,9 @@ Métodos públicos (invocables por RPC) de modelos y asistentes, y quién los ll
 | `pv.ticket` | `action_back_to_aceptado` |  | botón en vista `pv.ticket.view.form` |
 | `pv.ticket` | `action_back_to_borrador` |  | botón en vista `pv.ticket.view.form` |
 | `pv.ticket` | `action_back_to_en_proceso` |  | botón en vista `pv.ticket.view.form` |
+| `pv.ticket` | `action_buscar_aviso_sap` | Abre la búsqueda de avisos de SAP del concesionario para completar aviso, orden y pedido. | botón en vista `pv.ticket.view.form` |
 | `pv.ticket` | `action_cerrar_ticket` | Abre el asistente de cierre (ACEPTADO -> CERRADO): solución aplicada, cobertura de garantía y datos SAP. | botón en vista `pv.ticket.view.form` |
+| `pv.ticket` | `action_enviar_datos_sap` | Envía al concesionario el mail con los números de SAP del reclamo (aviso, orden y pedido). | botón en vista `pv.ticket.view.form` |
 | `pv.ticket` | `action_enviar_ticket` | El concesionario envía el ticket al Staff (BORRADOR -> ABIERTO). | JS `static/src/frontend/wizards/ticket_wizard.js`; `controllers/api.py`; botón en vista `pv.ticket.view.form` |
 | `pv.ticket` | `action_rechazar_ticket` | Rechaza el reclamo por error de carga (EN PROCESO -> RECHAZADO) y abre el correo al concesionario. | botón en vista `pv.ticket.view.form` |
 | `pv.ticket` | `action_tomar_ticket` | El Staff toma el ticket (ABIERTO -> EN PROCESO) y queda como responsable. | botón en vista `pv.ticket.view.form` |
@@ -389,6 +393,8 @@ L = leer (`perm_read`), E = escribir (`perm_write`), C = crear (`perm_create`), 
 | `pv.problema` | Administrador Posventa | `LECB` |
 | `pv.problema` | Concesionario | `L---` |
 | `pv.problema` | Staff Call Center | `L---` |
+| `pv.sap.aviso.wizard` | Staff Call Center | `LECB` |
+| `pv.sap.aviso.wizard.linea` | Staff Call Center | `LECB` |
 | `pv.sap.consulta` | Administrador Posventa | `L---` |
 | `pv.sistema` | Administrador Posventa | `LECB` |
 | `pv.sistema` | Concesionario | `L---` |

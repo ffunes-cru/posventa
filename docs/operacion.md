@@ -135,6 +135,18 @@ El servicio es el binding OData V4 `ZAPI_POSVENTA_O4` (definición `ZSD_POSVENTA
 La contraseña queda guardada en los parámetros del sistema de Odoo, igual que la cuenta de servicio de Drive: la
 puede leer quien administre la base.
 
+### Qué se consulta
+
+- **Portal → Pedidos**: el concesionario busca sus pedidos de posventa por número o por fechas (sin fechas, los
+  últimos 90 días) y abre cada uno con sus posiciones y sus remitos. Se lee de SAP en el momento.
+- **Reclamo → pestaña Datos SAP → Buscar aviso en SAP** (Staff, con el reclamo en proceso o aceptado): lista los
+  avisos de servicio del concesionario del reclamo; **Usar** copia aviso, orden y pedido al reclamo.
+- **Enviar datos al concesionario** (misma pestaña, con el reclamo aceptado): manda un mail con los tres
+  números. El mail de aceptación también los incluye si ya estaban cargados al aceptar.
+
+La publicación del servicio en SAP es **por mandante**: si la consulta responde 404, falta publicarlo en ese
+mandante con `/IWFND/V4_ADMIN`.
+
 ## Importar máquinas (Excel)
 
 *Posventa → Configuración → Importar Máquinas (Excel)*, solo para el administrador. Da de alta máquinas en bloque

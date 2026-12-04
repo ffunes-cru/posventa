@@ -22,3 +22,4 @@ from . import test_api_traslados
 from . import test_api_openapi
 from . import test_api_doc
 from . import test_sap
+from . import test_sap_pantallas

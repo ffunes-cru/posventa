@@ -18,6 +18,9 @@ ESTADO_TICKET = [
 # Reclamos enviados que todavía no terminaron
 ESTADOS_EN_CURSO = ('abierto', 'en_proceso', 'aceptado')
 
+# Estados en los que el Staff carga los números de SAP
+ESTADOS_CARGA_SAP = ('en_proceso', 'aceptado')
+
 TIPO_TICKET = [
     ('pre_pm', 'Pre Puesta en Marcha'),
     ('post_pm', 'Post Puesta en Marcha'),
@@ -504,6 +507,35 @@ class PvTicket(models.Model):
             rec._message_log(body=_('Reclamo aceptado y validado.'))
             if template:
                 template.send_mail(rec.id, force_send=True)
+
+    def action_buscar_aviso_sap(self):
+        """Abre la búsqueda de avisos de SAP del concesionario para completar aviso, orden y pedido."""
+        self.ensure_one()
+        self._check_staff()
+        self._check_estado(ESTADOS_CARGA_SAP, _('Los datos de SAP se cargan con el ticket EN PROCESO o ACEPTADO.'))
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Buscar aviso en SAP'),
+            'res_model': 'pv.sap.aviso.wizard',
+            'view_mode': 'form',
+            'target': 'new',
+            'context': {'default_ticket_id': self.id},
+        }
+
+    def action_enviar_datos_sap(self):
+        """Envía al concesionario el mail con los números de SAP del reclamo (aviso, orden y pedido)."""
+        self._check_staff()
+        self._check_estado(('aceptado', 'cerrado'), _('Los datos de SAP se envían con el reclamo ya aceptado.'))
+        template = self.env.ref('posventa.mail_template_ticket_datos_sap')
+        for rec in self:
+            if not rec._tiene_datos_sap():
+                raise UserError(_('El ticket %s no tiene cargado ningún número de SAP.', rec.name))
+            template.send_mail(rec.id, force_send=True)
+            rec._message_log(body=_('Datos de SAP enviados al concesionario.'))
+
+    def _tiene_datos_sap(self):
+        self.ensure_one()
+        return bool(self.sap_numero_aviso or self.sap_numero_orden or self.sap_numero_pedido)
 
     def action_rechazar_ticket(self):
         """Rechaza el reclamo por error de carga (EN PROCESO -> RECHAZADO) y abre el correo al concesionario."""

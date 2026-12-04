@@ -8,7 +8,7 @@ los errores a mensajes para el usuario.
 """
 import json
 
-from odoo import _, http
+from odoo import _, fields, http
 from odoo.exceptions import AccessError, MissingError, UserError, ValidationError
 from odoo.http import request
 from odoo.addons.portal.controllers.portal import CustomerPortal, pager as portal_pager
@@ -272,3 +272,63 @@ class PosventaPortal(CustomerPortal):
         ticket = request.env['pv.ticket'].browse(ticket_id)
         return self._pv_accion(f'/my/posventa/ticket/{ticket_id}', ticket.action_enviar_ticket,
                                _('Ticket enviado a revisión técnica.'))
+
+    # --- Pedidos y remitos (se leen de SAP en el momento) ---
+    # El controller no arma filtros: pv.sap.consulta pone el del concesionario del usuario y verifica cada fila.
+    def _pv_fecha(self, texto):
+        try:
+            return fields.Date.to_date(texto) if texto else None
+        except ValueError:
+            return None
+
+    @http.route('/my/posventa/pedidos', type='http', auth='user', website=True)
+    def portal_posventa_pedidos(self, numero='', desde='', hasta='', **kw):
+        if not self._pv_concesionario():
+            return self._pv_render('posventa.portal_sin_concesionario', {})
+        Consulta = request.env['pv.sap.consulta']
+        numero = (numero or '').strip()
+        pedidos, error = [], None
+        try:
+            pedidos = [Consulta._presentar(fila) for fila in Consulta._buscar_pedidos(
+                desde=self._pv_fecha(desde), hasta=self._pv_fecha(hasta), numero=numero)]
+        except ERRORES_DE_NEGOCIO as e:
+            error = e.args[0] if e.args else str(e)
+        return self._pv_render('posventa.portal_posventa_pedidos', {
+            'page_name': 'pv_pedidos',
+            'pedidos': pedidos,
+            'error': error,
+            'numero': numero,
+            'desde': desde,
+            'hasta': hasta,
+        })
+
+    def _pv_documento_sap(self, leer, numero, template, valores):
+        """Página de un documento de SAP; uno ajeno responde igual que uno inexistente."""
+        if not self._pv_concesionario():
+            return self._pv_render('posventa.portal_sin_concesionario', {})
+        Consulta = request.env['pv.sap.consulta']
+        try:
+            fila = leer(Consulta, numero)
+        except ERRORES_DE_NEGOCIO as e:
+            self._pv_flash(e.args[0] if e.args else str(e), 'danger')
+            return request.redirect('/my/posventa/pedidos')
+        if not fila:
+            self._pv_flash(_('No se encontró el documento %s.', numero), 'danger')
+            return request.redirect('/my/posventa/pedidos')
+        return self._pv_render(template, valores(Consulta._presentar(fila)))
+
+    @http.route('/my/posventa/pedido/<string:numero>', type='http', auth='user', website=True)
+    def portal_posventa_pedido(self, numero, **kw):
+        def valores(pedido):
+            remitos = {}
+            for posicion in pedido.get('_RemitoPosicion') or []:
+                remitos.setdefault(posicion.get('Entrega'), []).append(posicion)
+            return {'page_name': 'pv_pedido', 'pedido': pedido, 'remitos': remitos}
+        return self._pv_documento_sap(lambda Consulta, n: Consulta._leer_pedido(n), numero,
+                                      'posventa.portal_posventa_pedido', valores)
+
+    @http.route('/my/posventa/remito/<string:entrega>', type='http', auth='user', website=True)
+    def portal_posventa_remito(self, entrega, **kw):
+        return self._pv_documento_sap(lambda Consulta, n: Consulta._leer_remito(n), entrega,
+                                      'posventa.portal_posventa_remito',
+                                      lambda remito: {'page_name': 'pv_remito', 'remito': remito})

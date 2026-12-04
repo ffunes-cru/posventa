@@ -45,3 +45,5 @@ access_pv_concesionario_usuario_wizard_admin,pv.concesionario.usuario.wizard adm
 access_pv_api_clave_wizard_admin,pv.api.clave.wizard admin,model_pv_api_clave_wizard,group_pv_admin,1,1,1,1
 access_pv_liberar_maquina_wizard_admin,pv.liberar.maquina.wizard admin,model_pv_liberar_maquina_wizard,group_pv_admin,1,1,1,1
 access_pv_sap_consulta_admin,pv.sap.consulta admin,model_pv_sap_consulta,group_pv_admin,1,0,0,0
+access_pv_sap_aviso_wizard_staff,pv.sap.aviso.wizard staff,model_pv_sap_aviso_wizard,group_pv_staff,1,1,1,1
+access_pv_sap_aviso_wizard_linea_staff,pv.sap.aviso.wizard.linea staff,model_pv_sap_aviso_wizard_linea,group_pv_staff,1,1,1,1
