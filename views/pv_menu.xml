@@ -3,6 +3,15 @@
     <!-- Backend: solo Staff y Admin (los concesionarios operan desde el portal web /my/posventa) -->
     <menuitem id="menu_pv_root" name="Posventa" web_icon="posventa,static/description/icon.png" sequence="10" groups="posventa.group_pv_staff"/>
 
+    <!-- Concesionario con usuario interno: su pantalla es la misma del portal, no hay menús de posventa en el backend -->
+    <record id="action_pv_portal_concesionario" model="ir.actions.act_url">
+        <field name="name">Posventa</field>
+        <field name="url">/my/posventa</field>
+        <field name="target">self</field>
+    </record>
+    <menuitem id="menu_pv_portal_concesionario" name="Posventa" web_icon="posventa,static/description/icon.png" sequence="10"
+              action="action_pv_portal_concesionario" groups="posventa.group_pv_concesionario"/>
+
     <menuitem id="menu_pv_operacion" name="Operación" parent="menu_pv_root" sequence="10"/>
     <menuitem id="menu_pv_dashboard" name="Tablero de Control" parent="menu_pv_operacion" action="action_pv_dashboard_server" sequence="10"/>
     <menuitem id="menu_pv_ticket" name="Tickets de Reclamo" parent="menu_pv_operacion" action="action_pv_ticket" sequence="20"/>

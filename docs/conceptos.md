@@ -20,7 +20,7 @@ flowchart LR
 
 | Rol | Dónde trabaja | Qué hace |
 |---|---|---|
-| Concesionario | Portal web `/my/posventa` ([usuario portal](odoo.md#usuarios-internos-y-usuarios-portal)) | Ve solo lo de su empresa: máquinas, certificados y reclamos. Carga certificados, crea y envía reclamos, adjunta fotos, propone y acepta traslados, pide liberaciones. |
+| Concesionario | Portal web `/my/posventa` ([usuario portal](odoo.md#usuarios-internos-y-usuarios-portal), o el usuario interno que ya tenga) | Ve solo lo de su empresa: máquinas, certificados y reclamos. Carga certificados, crea y envía reclamos, adjunta fotos, propone y acepta traslados, pide liberaciones. |
 | Staff Call Center | Backend de Odoo ([usuario interno](odoo.md#usuarios-internos-y-usuarios-portal)) | Ve todas las máquinas y todos los reclamos enviados. Toma reclamos, carga medidas de seguimiento, acepta, rechaza y cierra. |
 | Administrador de Posventa | Backend de Odoo | Todo lo del Staff, más concesionarios y su acceso al portal, catálogos, importación de máquinas, liberaciones, retrocesos de estado y ajustes. |
 

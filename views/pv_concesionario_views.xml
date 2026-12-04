@@ -26,6 +26,8 @@
             <form string="Concesionario">
                 <header>
                     <button name="action_gestionar_acceso_portal" string="Gestionar Acceso al Portal" type="object" class="oe_highlight" icon="fa-key"/>
+                    <button name="action_sumar_usuario_interno" string="Sumar Usuario Interno" type="object" icon="fa-user-plus"
+                            groups="posventa.group_pv_admin"/>
                 </header>
                 <sheet>
                     <div class="oe_button_box" name="button_box">
@@ -61,7 +63,7 @@
                                     <field name="function" string="Puesto / Cargo"/>
                                     <field name="phone"/>
                                     <field name="email"/>
-                                    <field name="user_ids" widget="many2many_tags" string="Usuario del Portal" readonly="1"/>
+                                    <field name="user_ids" widget="many2many_tags" string="Usuario" readonly="1"/>
                                 </list>
                             </field>
                         </page>

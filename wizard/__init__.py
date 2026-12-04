@@ -6,3 +6,4 @@ from . import pv_adjuntar_multimedia_wizard
 from . import pv_liberar_maquina_wizard
 from . import portal_wizard
 from . import pv_api_clave_wizard
+from . import pv_concesionario_usuario_wizard
