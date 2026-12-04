@@ -1,0 +1,48 @@
+# Cargar los datos de SAP de un reclamo
+
+Los números de aviso, orden y pedido de SAP vinculan el reclamo con su gestión en SAP. Los carga el Staff
+Call Center o el Administrador de Posventa. El concesionario los ve en el portal, en **Datos de SAP**.
+
+## Antes de empezar
+
+- El reclamo tiene que estar **EN PROCESO** o **ACEPTADO**. En otros estados los campos no se pueden
+  editar.
+
+## Buscar el aviso en SAP
+
+1. Abrir el reclamo y entrar a la pestaña **Datos SAP (IT / PV)**.
+2. Hacer clic en **Buscar aviso en SAP**.
+3. Completar un criterio:
+   - **Nro. de aviso**, para buscar un aviso puntual.
+   - **Creado desde** y **Creado hasta**, para buscar por fecha.
+4. Hacer clic en **Buscar**.
+5. En la fila del aviso correcto, hacer clic en **Usar**.
+
+El reclamo queda con el aviso, la orden y el pedido de esa fila.
+
+:::{note}
+La búsqueda trae solo avisos del concesionario del reclamo. Sin fechas, busca los de los últimos 90 días.
+:::
+
+## Cargar los datos a mano
+
+1. En la pestaña **Datos SAP (IT / PV)**, completar **Nro. Aviso SAP**, **Nro. Orden SAP** y **Nro. Pedido
+   SAP**.
+2. Si corresponde, completar **Centro SAP** y **Material SAP**.
+3. Guardar el reclamo.
+
+El cuadro de notas de la pestaña es para anotaciones internas.
+
+## Enviar los datos al concesionario
+
+El envío está disponible con el reclamo **ACEPTADO** o **CERRADO** y al menos un número de SAP cargado.
+
+1. En la pestaña **Datos SAP (IT / PV)**, hacer clic en **Enviar datos al concesionario**.
+2. Confirmar el envío.
+
+El concesionario recibe un correo con los números de aviso, orden y pedido.
+
+:::{tip}
+Si el número de pedido está cargado, el concesionario puede abrir el pedido y sus remitos desde el detalle
+del reclamo en el portal.
+:::
