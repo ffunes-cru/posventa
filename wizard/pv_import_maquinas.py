@@ -1,6 +1,7 @@
 # Part of Crucianelli Posventa Module
 import base64
 import io
+from datetime import date, datetime
 import unicodedata
 import zipfile
 
@@ -18,6 +19,9 @@ except ImportError:
     openpyxl = None
 
 COLUMNAS_ESPERADAS = ['of', 'tipo', 'concesionario', 'cliente', 'ciudad', 'provincia', 'estado']
+# Opcional: si no está o la celda está vacía, la máquina toma la fecha de carga
+COLUMNA_SALIDA_FABRICA = 'salida de fabrica'
+FORMATOS_FECHA = ('%d/%m/%Y', '%d-%m-%Y', '%Y-%m-%d')
 ESTADOS_IMPORTABLES = ('liberada', 'stock', 'vendida')
 FILAS_EN_VISTA_PREVIA = 20
 # Nombres habituales de la Ciudad Autónoma de Buenos Aires (código C en Odoo), además del oficial
@@ -32,6 +36,23 @@ def _clave(texto):
     """Clave para comparar nombres: sin tildes, en mayúsculas y con los espacios normalizados."""
     sin_tildes = unicodedata.normalize('NFKD', texto).encode('ascii', 'ignore').decode()
     return ' '.join(sin_tildes.upper().split())
+
+
+def _fecha(valor):
+    """Fecha de una celda: de tipo fecha en Excel o texto día/mes/año. None si está vacía; ValueError si no se entiende."""
+    if isinstance(valor, datetime):
+        return valor.date()
+    if isinstance(valor, date):
+        return valor
+    texto = str(valor or '').strip()
+    if not texto:
+        return None
+    for formato in FORMATOS_FECHA:
+        try:
+            return datetime.strptime(texto, formato).date()
+        except ValueError:
+            continue
+    raise ValueError(texto)
 
 
 def _indice(registros):
@@ -81,6 +102,9 @@ class PvImportMaquinas(models.TransientModel):
         if not filas:
             raise UserError(_('El archivo está vacío.'))
         encabezados = [str(h or '').strip().lower() for h in filas[0]]
+        # "Salida de fábrica" se acepta con o sin tilde
+        encabezados = [COLUMNA_SALIDA_FABRICA if _clave(h) == _clave(COLUMNA_SALIDA_FABRICA) else h
+                       for h in encabezados]
         faltantes = [c for c in COLUMNAS_ESPERADAS if c not in encabezados]
         if faltantes:
             raise UserError(_('Faltan las columnas %(faltantes)s en el archivo. Columnas esperadas: %(esperadas)s',
@@ -121,6 +145,7 @@ class PvImportMaquinas(models.TransientModel):
             provincias[alias] = estados_ar.filtered(lambda e: e.code == codigo).ids
         ofs_usadas = set(self.env['pv.maquina'].with_context(active_test=False).search([]).mapped('of'))
         tipos = dict(TIPO_MAQUINA)
+        hoy = fields.Date.context_today(self)
 
         validas, errores = [], []
         for linea, fila in filas:
@@ -143,6 +168,14 @@ class PvImportMaquinas(models.TransientModel):
             provincia_id = self._buscar(provincias, provincia, _('Provincia'), problemas)
             if estado not in ESTADOS_IMPORTABLES:
                 problemas.append(_('Estado inválido: %s', estado))
+            salida_fabrica = None
+            try:
+                salida_fabrica = _fecha(fila.get(COLUMNA_SALIDA_FABRICA))
+            except ValueError:
+                problemas.append(_('Salida de fábrica inválida (usar día/mes/año): %s',
+                                   _celda(fila, COLUMNA_SALIDA_FABRICA)))
+            if salida_fabrica and salida_fabrica > hoy:
+                problemas.append(_('Salida de fábrica en el futuro: %s', salida_fabrica.strftime('%d/%m/%Y')))
 
             ofs_usadas.add(of)
             if problemas:
@@ -156,6 +189,8 @@ class PvImportMaquinas(models.TransientModel):
                 'estado': estado,
                 'ciudad': _celda(fila, 'ciudad'),
                 'provincia_id': provincia_id,
+                # Sin fecha en el Excel, vale el valor por defecto del campo (hoy)
+                **({'fecha_salida_fabrica': salida_fabrica} if salida_fabrica else {}),
             })
         return validas, errores
 

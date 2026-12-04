@@ -34,6 +34,8 @@ class PvConcesionario(models.Model):
     maquina_ids = fields.One2many('pv.maquina', 'concesionario_id', string='Máquinas')
     maquina_count = fields.Integer(string='Cant. Máquinas', compute='_compute_counts')
     ticket_count = fields.Integer(string='Cant. Tickets', compute='_compute_counts')
+    api_clave_ids = fields.One2many('pv.api.clave', 'concesionario_id', string='Claves de API',
+                                    groups='posventa.group_pv_admin')
     active = fields.Boolean(default=True)
 
     @api.constrains('codigo_sap')
@@ -103,6 +105,18 @@ class PvConcesionario(models.Model):
         self.ensure_one()
         wizard = self.env['portal.wizard'].with_context(active_ids=self.partner_id.ids).create({})
         return wizard._action_open_modal()
+
+    def action_generar_clave_api(self):
+        """Asistente para generar una clave de la API de posventa para un usuario del concesionario."""
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Generar Clave de API'),
+            'res_model': 'pv.api.clave.wizard',
+            'view_mode': 'form',
+            'target': 'new',
+            'context': {'default_concesionario_id': self.id},
+        }
 
     def action_view_maquinas(self):
         self.ensure_one()

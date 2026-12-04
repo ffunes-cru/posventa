@@ -1,6 +1,7 @@
 # Part of Crucianelli Posventa Module
 import base64
 import io
+from datetime import date, datetime, timedelta
 
 import openpyxl
 from openpyxl.styles import Font
@@ -96,3 +97,23 @@ class TestImportMaquinas(TestPosventaCommon):
             })
             with self.assertRaisesRegex(UserError, 'no es un Excel .xlsx'):
                 wizard.action_preview()
+
+    def test_05_salida_de_fabrica(self):
+        """La columna opcional carga la fecha desde la que corre la garantía; vacía, queda la de la importación."""
+        manana = date.today() + timedelta(days=1)
+        wizard = self._wizard(
+            ['OF-F1', 'gringa', self.concesionario_a.name, '', '', '', '', datetime(2026, 3, 15)],
+            ['OF-F2', 'gringa', self.concesionario_a.name, '', '', '', '', '02/01/2026'],
+            ['OF-F3', 'gringa', self.concesionario_a.name, '', '', '', '', ''],
+            ['OF-F4', 'gringa', self.concesionario_a.name, '', '', '', '', 'marzo'],
+            ['OF-F5', 'gringa', self.concesionario_a.name, '', '', '', '', manana],
+            encabezados=ENCABEZADOS + ['Salida de Fábrica'],
+        )
+        wizard.action_preview()
+        self.assertEqual((wizard.lineas_ok, wizard.lineas_error), (3, 2))
+        self.assertIn('Salida de fábrica inválida (usar día/mes/año): marzo', wizard.error_html)
+        self.assertIn('Salida de fábrica en el futuro', wizard.error_html)
+
+        maquinas = self.env['pv.maquina'].search(wizard.action_import()['domain'], order='of')
+        self.assertEqual(maquinas.mapped('fecha_salida_fabrica'), [date(2026, 3, 15), date(2026, 1, 2), date.today()])
+        self.assertEqual(maquinas[0].garantia_vence, date(2027, 3, 15))

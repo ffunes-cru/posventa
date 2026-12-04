@@ -111,6 +111,35 @@ Existen `cliente_nombre` (máquina), `operador_nombre` y `responsable_nombre` (r
 **Si se agrega al portal un dato de otro modelo, usar el mismo recurso** y probarlo en `tests/test_portal.py` con
 datos que pertenezcan a otra empresa (los tests con datos de la propia empresa no detectan el problema).
 
+## API para los sistemas de los concesionarios
+
+La API (`/posventa/api/v1/...`, `controllers/api.py`) deja que el sistema de un concesionario haga lo mismo que
+su gente hace en el portal. No agrega permisos: cada llamada corre **como un usuario del concesionario**, sin
+`sudo()`, así que pasan por las mismas cuatro capas de arriba.
+
+**Claves.** Cada llamada lleva una clave en el encabezado `Authorization: Bearer <clave>`. Es una clave de API de
+Odoo con el ámbito `posventa.api` (`models/pv_api_clave.py`):
+
+- **No sirve fuera de esta API.** La API genérica de Odoo (`/json/2`) y XML-RPC piden una clave sin ámbito y la
+  rechazan. Al revés tampoco: una clave general de Odoo no entra a la API de posventa.
+- **Solo la genera y la revoca el Administrador de Posventa**, desde la ficha del concesionario
+  ([Operación](operacion.md#claves-de-la-api)). Siempre vence (máximo 365 días).
+- **No se guarda.** Odoo guarda su hash; `pv.api.clave` guarda de qué concesionario y usuario es, sus primeros
+  caracteres y el vencimiento. Se muestra una sola vez, al generarla.
+- **Deja de servir** si vence, se revoca, se desactiva el usuario o el usuario pasa a otro concesionario.
+- **La sesión del navegador no alcanza**: sin clave la API responde 401 aunque el usuario tenga la sesión abierta.
+
+**Usuario de la clave.** Cualquier usuario que pertenezca al concesionario y tenga el rol Concesionario, sea
+portal o interno: la API no depende del tipo de usuario. Conviene uno propio del sistema que se integra, no el de
+una persona, para que la clave no dependa de que esa persona siga en el concesionario.
+
+**Errores.** Siempre `{"error": {"codigo", "mensaje"}}`: 401 sin clave válida, 403 sin permiso, 404 si el recurso
+no existe **o es de otro concesionario** (la API no revela qué existe), 422 si los datos no pasan una validación.
+Cada llamada queda en el log del servidor con usuario, concesionario, ruta y estado, sin el contenido.
+
+Los tests están en `tests/test_api.py` y prueban por HTTP, desde afuera. **Cada endpoint nuevo lleva su test de
+aislamiento** entre dos concesionarios.
+
 ## Diagnosticar un error de acceso
 
 1. Activar el modo desarrollador y repetir la acción. El log del servidor muestra la causa exacta:

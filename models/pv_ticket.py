@@ -15,6 +15,9 @@ ESTADO_TICKET = [
     ('cerrado', 'CERRADO'),
 ]
 
+# Reclamos enviados que todavía no terminaron
+ESTADOS_EN_CURSO = ('abierto', 'en_proceso', 'aceptado')
+
 TIPO_TICKET = [
     ('pre_pm', 'Pre Puesta en Marcha'),
     ('post_pm', 'Post Puesta en Marcha'),
@@ -49,7 +52,7 @@ CAMPOS_SOLO_STAFF = {
     'garantia_aceptada', 'garantia_rechazo_tag_ids', 'garantia_observaciones',
     'garantia_adjunto', 'garantia_adjunto_name', 'solucion_aplicada',
     'sap_numero_aviso', 'sap_numero_orden', 'sap_numero_pedido', 'sap_centro', 'sap_material', 'sap_notas',
-    'fecha_creacion', 'fecha_primera_atencion', 'fecha_solucion', 'fecha_cierre',
+    'fecha_creacion', 'fecha_primera_atencion', 'fecha_solucion', 'fecha_cierre', 'cerrado_por_liberacion',
 }
 
 
@@ -201,6 +204,10 @@ class PvTicket(models.Model):
     fecha_primera_atencion = fields.Datetime(string='Primera atención', readonly=True)
     fecha_solucion = fields.Datetime(string='Fecha de solución', readonly=True)
     fecha_cierre = fields.Datetime(string='Fecha de cierre', readonly=True)
+    cerrado_por_liberacion = fields.Boolean(
+        string='Cerrado por Liberación', readonly=True, copy=False, tracking=True,
+        help='El reclamo estaba en curso cuando se liberó la máquina y se cerró solo, sin resolución del Staff. '
+             'No cuenta para el T3 promedio y no se puede reabrir.')
     t1_horas = fields.Float(string='T1 (horas)', compute='_compute_kpis', store=True,
                             help='Tiempo de primera atención: desde creación hasta primera asignación')
     t2_horas = fields.Float(string='T2 (horas)', compute='_compute_kpis', store=True,
@@ -243,13 +250,15 @@ class PvTicket(models.Model):
     @api.model
     def _get_kpis_promedio(self, domain=()):
         """T1/T2/T3 promedio (horas) de los tickets que alcanzaron cada etapa (los pendientes tienen 0)."""
-        def promedio(campo_horas, campo_fecha):
-            [(valor,)] = self._read_group(list(domain) + [(campo_fecha, '!=', False)], [], [f'{campo_horas}:avg'])
+        def promedio(campo_horas, campo_fecha, extra=()):
+            [(valor,)] = self._read_group(
+                list(domain) + [(campo_fecha, '!=', False), *extra], [], [f'{campo_horas}:avg'])
             return round(valor or 0.0, 1)
         return {
             'avg_t1': promedio('t1_horas', 'fecha_primera_atencion'),
             'avg_t2': promedio('t2_horas', 'fecha_solucion'),
-            'avg_t3': promedio('t3_horas', 'fecha_cierre'),
+            # Un cierre por liberación de la máquina no es una resolución: no cuenta
+            'avg_t3': promedio('t3_horas', 'fecha_cierre', [('cerrado_por_liberacion', '=', False)]),
         }
 
     @api.depends('maquina_id.garantia_vence')
@@ -534,9 +543,32 @@ class PvTicket(models.Model):
         self._check_estado(('aceptado',), _("Solo se pueden cerrar tickets en estado 'Aceptado'."))
         return self._write_estado(dict(vals, estado='cerrado', fecha_cierre=fields.Datetime.now()))
 
+    def _cerrar_por_liberacion(self, motivo):
+        """Cierra los reclamos en curso de una máquina que se libera (ABIERTO, EN PROCESO o ACEPTADO -> CERRADO).
+
+        La máquina vuelve a su estado inicial y sus certificados se archivan: el reclamo ya no tiene respaldo.
+        Lo llama pv.maquina._liberar con sudo; no pasa por el asistente de cierre ni carga datos de garantía.
+
+        @return los reclamos que se cerraron.
+        """
+        ahora = fields.Datetime.now()
+        en_curso = self.filtered(lambda t: t.estado in ESTADOS_EN_CURSO)
+        for rec in en_curso:
+            nota = _('Cerrado automáticamente: la máquina fue liberada. Motivo: %s', motivo)
+            rec._write_estado({
+                'estado': 'cerrado',
+                'fecha_cierre': ahora,
+                'cerrado_por_liberacion': True,
+                'solucion_aplicada': '\n'.join(filter(None, [rec.solucion_aplicada, nota])),
+            })
+            rec._message_log(body=nota)
+        return en_curso
+
     # --- Retrocesos de estado ---
     def _retroceder(self, desde, vals, mensaje):
         for rec in self:
+            if rec.cerrado_por_liberacion:
+                raise UserError(_('El ticket %s se cerró al liberar la máquina y no se puede reabrir.', rec.name))
             if rec.estado not in desde:
                 raise UserError(_('El ticket %s no se puede devolver desde su estado actual.', rec.name))
             rec._write_estado(vals)

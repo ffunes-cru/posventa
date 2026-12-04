@@ -14,4 +14,5 @@ from . import res_config_settings
 from . import pv_dashboard
 from . import pv_tipo_desvio
 from . import pv_tipo_rechazo
+from . import pv_api_clave
 from . import pv_sap_consulta

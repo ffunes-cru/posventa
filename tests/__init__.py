@@ -12,4 +12,5 @@ from . import test_portal
 from . import test_import_maquinas
 from . import test_documentacion
 from . import test_propiedades
+from . import test_api
 from . import test_sap

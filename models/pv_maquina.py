@@ -353,6 +353,7 @@ class PvMaquina(models.Model):
             raise UserError(_('La máquina no se puede liberar en su estado actual.'))
         maquina = self.sudo()
         maquina._descartar_borradores()
+        en_curso = maquina.ticket_ids._cerrar_por_liberacion(motivo)
         maquina.certificado_ids.filtered(lambda c: c.estado_certificado in ('vigente', 'vencido')).write(
             {'estado_certificado': 'archivado_manual'})
         maquina.write({'estado': 'liberada', 'fecha_liberacion': fields.Date.today()})
@@ -361,6 +362,9 @@ class PvMaquina(models.Model):
             "La máquina fue LIBERADA por %(user)s. Motivo: %(motivo)s. Sus certificados anteriores fueron "
             "marcados como 'Archivado Manualmente' y se puede iniciar una nueva carga de certificados.",
             user=self.env.user.name, motivo=motivo))
+        if en_curso:
+            self._message_log(body=_('Se cerraron %(cantidad)s reclamos en curso: %(numeros)s.',
+                                     cantidad=len(en_curso), numeros=', '.join(en_curso.mapped('name'))))
 
     # --- Traslados ---
     @api.model

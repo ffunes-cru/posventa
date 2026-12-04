@@ -275,6 +275,7 @@
                 <filter string="Máquina en garantía" name="en_garantia" domain="[('garantia_vigente', '=', True)]"/>
                 <filter string="Máquina fuera de garantía" name="fuera_garantia" domain="[('garantia_vigente', '=', False)]"/>
                 <filter string="Cargados con plazo vencido" name="plazo_vencido" domain="[('cargado_con_plazo_vencido', '=', True)]"/>
+                <filter string="Cerrados por liberación" name="cerrado_por_liberacion" domain="[('cerrado_por_liberacion', '=', True)]"/>
                 <filter string="Medidas Vencidas" name="medidas_vencidas" domain="[('medidas_vencidas_count', '>', 0)]"/>
                 <separator/>
                 <filter string="Cliente" name="group_cliente" context="{'group_by': 'cliente_id'}"/>
