@@ -36,8 +36,11 @@ class TestPosventaCommon(TransactionCase):
         cls.desvio_otro = cls.env.ref('posventa.desvio_otro')
 
         # Crucianelli: usuarios internos
-        cls.user_staff = cls._crear_usuario('staff_pv', [cls.group_internal, cls.group_staff])
-        cls.user_admin = cls._crear_usuario('admin_pv', [cls.group_internal, cls.group_admin])
+        # Con correo de Crucianelli: si el cotizador está instalado, un interno de otro dominio es "usuario externo"
+        cls.user_staff = cls._crear_usuario('staff_pv', [cls.group_internal, cls.group_staff],
+                                            email='staff_pv@crucianelli.com')
+        cls.user_admin = cls._crear_usuario('admin_pv', [cls.group_internal, cls.group_admin],
+                                            email='admin_pv@crucianelli.com')
 
         # Client
         cls.cliente_final = cls.env['res.partner'].create({

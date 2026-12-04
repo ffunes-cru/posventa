@@ -119,6 +119,11 @@ sale siempre de la empresa del contacto. Lo que cambia, y cómo se cubre:
 
 Tests: `tests/test_usuario_interno.py` (alta, aislamiento, notas internas y los asistentes del portal).
 
+Con el cotizador instalado, sus usuarios externos necesitan la versión que incluye
+[cotizador#37](https://github.com/ffunes-cru/cotizador/pull/37): sin ese arreglo, a un usuario externo las páginas
+del sitio (y por lo tanto el portal de posventa) le dan error 500. La suite de posventa pasa también con el
+cotizador instalado; ahí los usuarios internos de prueba de un concesionario son usuarios externos.
+
 ## API para los sistemas de los concesionarios
 
 La API (`/posventa/api/v1/...`, `controllers/api.py`) deja que el sistema de un concesionario haga lo mismo que
