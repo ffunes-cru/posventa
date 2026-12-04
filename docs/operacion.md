@@ -96,6 +96,42 @@ crear una nueva en Google Cloud, pegarla en Ajustes y borrar la vieja.
 
 Mientras Drive no funcione, los videos ocupan disco en el servidor: vigilar el espacio si la caída dura días.
 
+## Conexión con SAP
+
+Odoo consulta en SAP, **solo en lectura y en el momento**, los avisos, pedidos, remitos y órdenes de servicio de
+posventa. No se copia nada a la base de Odoo salvo el registro de quién consultó qué.
+
+### En SAP (una vez)
+
+El servicio es el binding OData V4 `ZAPI_POSVENTA_O4` (definición `ZSD_POSVENTA`, paquete `ZSD_POSVENTA_CONN`).
+
+1. **Publicarlo:** transacción `/IWFND/V4_ADMIN` → *Publicar grupos de servicios* → alias de sistema `LOCAL` →
+   buscar el grupo `ZAPI_POSVENTA_O4` → *Publicar*. (En Eclipse: abrir el binding y usar *Publish*.) Hay que
+   repetirlo en cada sistema al que llegue el transporte.
+2. **Usuario técnico** de solo lectura, con un rol que tenga:
+   - `S_SERVICE` para el servicio `ZAPI_POSVENTA_O4` (al agregar el servicio al menú del rol en `PFCG`, se
+     propone solo);
+   - `V_VBAK_AAT`: clase de pedido `ZDGN`, actividad 03;
+   - `V_LIKP_VST`: puestos de expedición de posventa, actividad 03;
+   - `I_QMEL`: clase de aviso `S3`, transacción `IW23`;
+   - `I_AUART`: clase de orden `SM02`.
+
+   Sin esos permisos el servicio responde, pero sin filas.
+
+### En Odoo
+
+1. *Posventa → Configuración → Ajustes → Conexión con SAP*: dirección `https://` del servidor (sin la ruta del
+   servicio), mandante, usuario y contraseña. **Probar conexión** avisa si falta algo. El certificado del
+   servidor se verifica siempre: si es de una autoridad interna, tiene que estar instalada en el servidor de Odoo.
+2. *Posventa → Configuración → Concesionarios*: cargar el **Código de Cliente SAP** de cada concesionario. Sin
+   código, ese concesionario no puede consultar. Un código equivocado le mostraría los documentos de otro: por
+   eso solo lo edita el administrador y no se puede repetir.
+3. *Posventa → Configuración → Consultas a SAP*: registro de cada consulta que devolvió datos (usuario,
+   concesionario, criterio y cantidad de filas). Se conserva un año.
+
+La contraseña queda guardada en los parámetros del sistema de Odoo, igual que la cuenta de servicio de Drive: la
+puede leer quien administre la base.
+
 ## Importar máquinas (Excel)
 
 *Posventa → Configuración → Importar Máquinas (Excel)*, solo para el administrador. Da de alta máquinas en bloque

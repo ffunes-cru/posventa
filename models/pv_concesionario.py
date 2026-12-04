@@ -1,5 +1,6 @@
 # Part of Crucianelli Posventa Module
 from odoo import api, fields, models, _
+from odoo.exceptions import ValidationError
 
 
 class PvConcesionario(models.Model):
@@ -26,12 +27,34 @@ class PvConcesionario(models.Model):
     phone = fields.Char(string='Teléfono', related='partner_id.phone', store=True, readonly=False)
     city = fields.Char(string='Ciudad', related='partner_id.city', store=True, readonly=False)
     state_id = fields.Many2one(string='Provincia', related='partner_id.state_id', store=True, readonly=False)
+    codigo_sap = fields.Char(
+        string='Código de Cliente SAP', tracking=True, copy=False,
+        help='Número de cliente del concesionario en SAP. Con este código se filtran sus pedidos y remitos: '
+             'un código equivocado le mostraría los de otro concesionario.')
     maquina_ids = fields.One2many('pv.maquina', 'concesionario_id', string='Máquinas')
     maquina_count = fields.Integer(string='Cant. Máquinas', compute='_compute_counts')
     ticket_count = fields.Integer(string='Cant. Tickets', compute='_compute_counts')
     api_clave_ids = fields.One2many('pv.api.clave', 'concesionario_id', string='Claves de API',
                                     groups='posventa.group_pv_admin')
     active = fields.Boolean(default=True)
+
+    @api.constrains('codigo_sap')
+    def _check_codigo_sap(self):
+        for rec in self.filtered('codigo_sap'):
+            codigo = rec._codigo_sap_completo()
+            if not codigo:
+                raise ValidationError(_('El código de cliente SAP son hasta 10 dígitos: %s', rec.codigo_sap))
+            otros = self.with_context(active_test=False).search([('codigo_sap', '!=', False), ('id', '!=', rec.id)])
+            repetido = otros.filtered(lambda o: o._codigo_sap_completo() == codigo)[:1]
+            if repetido:
+                raise ValidationError(_('El código de cliente SAP %(codigo)s ya lo tiene %(otro)s.',
+                                        codigo=rec.codigo_sap, otro=repetido.name))
+
+    def _codigo_sap_completo(self):
+        """Código de cliente como lo guarda SAP (10 dígitos con ceros a la izquierda); '' si falta o no es válido."""
+        self.ensure_one()
+        codigo = (self.codigo_sap or '').strip()
+        return codigo.zfill(10) if codigo.isdigit() and len(codigo) <= 10 else ''
 
     @api.model
     def _get_by_contact(self, partner):
