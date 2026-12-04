@@ -6,6 +6,8 @@
 
 ```mermaid
 erDiagram
+    pv_api_clave }o--|| pv_concesionario : concesionario_id
+    pv_api_clave }o--|| res_users : usuario_id
     pv_certificado }o--o| pv_concesionario : concesionario_id
     pv_certificado }o--|| pv_maquina : maquina_id
     pv_concesionario }o--|| res_partner : partner_id
@@ -39,6 +41,16 @@ erDiagram
 
 ## Modelos y campos
 
+### `pv.api.clave` — Clave de API de un Concesionario
+| Campo | Tipo | Etiqueta | Detalle |
+|---|---|---|---|
+| `concesionario_id` | many2one | Concesionario | → `pv.concesionario`; obligatorio |
+| `indice` | char | Comienzo de la Clave | obligatorio; Primeros caracteres de la clave, para reconocerla. La clave completa no se guarda. |
+| `name` | char | Descripción | obligatorio |
+| `usuario_id` | many2one | Usuario | → `res.users`; obligatorio; Las llamadas hechas con la clave corren con los permisos de este usuario. |
+| `vencida` | boolean | Vencida | calculado |
+| `vencimiento` | datetime | Vence | obligatorio |
+
 ### `pv.certificado` — Certificado de Máquina
 | Campo | Tipo | Etiqueta | Detalle |
 |---|---|---|---|
@@ -63,6 +75,7 @@ erDiagram
 | Campo | Tipo | Etiqueta | Detalle |
 |---|---|---|---|
 | `active` | boolean | Active |  |
+| `api_clave_ids` | one2many | Claves de API | → `pv.api.clave` |
 | `city` | char | Ciudad | related `p.a.r.t.n.e.r._.i.d...c.i.t.y` |
 | `contacto_partner_ids` | one2many | Contactos / Personal de la Empresa | → `res.partner`; related `p.a.r.t.n.e.r._.i.d...c.h.i.l.d._.i.d.s` |
 | `email` | char | Email | related `p.a.r.t.n.e.r._.i.d...e.m.a.i.l` |
@@ -282,11 +295,14 @@ Métodos públicos (invocables por RPC) de modelos y asistentes, y quién los ll
 
 | Modelo | Método | Qué hace | Llamado desde |
 |---|---|---|---|
+| `pv.api.clave` | `action_revocar` |  | botón en vista `pv.concesionario.view.form` |
+| `pv.api.clave.wizard` | `action_generar` | Genera la clave y la muestra una única vez (pantalla estándar de Odoo para las claves de API). | botón en vista `pv.api.clave.wizard.view.form` |
 | `pv.cerrar.ticket.wizard` | `action_confirmar` |  | botón en vista `pv.cerrar.ticket.wizard.view.form` |
 | `pv.certificado` | `_archive_expired_certificates` | Cron diario: pasa a Vencido los certificados cuya vigencia para reclamos expiró (no aplica al CPM). | cron «Posventa: Archivar vencimientos de certificados» |
 | `pv.certificado` | `_notify_upcoming_certificate_expiration` | Cron diario: avisa al concesionario 3 días antes de que venza un certificado. | cron «Posventa: Notificar vencimientos próximos de certificados» |
 | `pv.certificado` | `action_view_tickets` |  | botón en vista `pv.certificado.view.form` |
 | `pv.certificado` | `get_portal_list_data` | Certificados visibles por el usuario para el listado del portal. | `controllers/portal.py` |
+| `pv.concesionario` | `action_generar_clave_api` | Asistente para generar una clave de la API de posventa para un usuario del concesionario. | botón en vista `pv.concesionario.view.form` |
 | `pv.concesionario` | `action_gestionar_acceso_portal` | Asistente estándar de acceso al portal para los contactos de la empresa. | botón en vista `pv.concesionario.view.form` |
 | `pv.concesionario` | `action_view_maquinas` |  | botón en vista `pv.concesionario.view.form` |
 | `pv.concesionario` | `action_view_tickets` |  | botón en vista `pv.concesionario.view.form` |
@@ -340,6 +356,8 @@ L = leer (`perm_read`), E = escribir (`perm_write`), C = crear (`perm_create`), 
 
 | Modelo | Grupo | Permisos |
 |---|---|---|
+| `pv.api.clave` | Administrador Posventa | `L--B` |
+| `pv.api.clave.wizard` | Administrador Posventa | `LECB` |
 | `pv.cerrar.ticket.wizard` | Staff Call Center | `LECB` |
 | `pv.certificado` | Administrador Posventa | `LECB` |
 | `pv.certificado` | Concesionario | `L-C-` |

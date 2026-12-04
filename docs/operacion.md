@@ -21,6 +21,23 @@ Se guardan como parámetros del sistema (`ir.config_parameter`), así que tambi�
 Las fotos y archivos de hasta 20 MB (`MAX_ADJUNTO_MB` en `models/pv_ticket_multimedia.py`) van como adjunto
 normal del reclamo; los mayores, como archivo pesado.
 
+## Claves de la API
+
+Para que el sistema de un concesionario use la API (`/posventa/api/v1/...`,
+[Seguridad](seguridad.md#api-para-los-sistemas-de-los-concesionarios)):
+
+1. El usuario que va a usar el sistema tiene que existir, ser contacto de la empresa del concesionario y tener el
+   rol Concesionario. Conviene crear uno propio para la integración.
+2. Abrir el concesionario → solapa **API** → *Generar Clave de API*. Elegir el usuario, una descripción (qué
+   sistema la usa) y en cuántos días vence (90 por defecto, 365 como máximo).
+3. Copiar la clave: **se muestra una sola vez**. Pasarla al concesionario por un medio seguro, nunca por un
+   correo o un chat compartido.
+4. Para probarla: `curl -H "Authorization: Bearer <clave>" https://<servidor>/posventa/api/v1/concesionario`
+   devuelve el nombre del concesionario y cuándo vence la clave.
+
+La solapa lista las claves del concesionario con su vencimiento. *Revocar* la deja sin efecto en el momento.
+Antes de que venza una clave hay que generar otra y pasarla: no se renuevan.
+
 ## Tareas programadas (Ajustes → Técnico → Acciones planificadas)
 
 Son [acciones planificadas](odoo.md#acciones-planificadas-y-acciones-de-servidor) de Odoo.
