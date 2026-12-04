@@ -1,0 +1,6 @@
+/* Grafos de llamadas: al ancho del texto, con desplazamiento si no entran */
+object.graphviz { max-width: 100%; height: auto; }
+div.graphviz { overflow-x: auto; margin: 0.75rem 0; }
+details > summary { cursor: pointer; color: var(--color-foreground-secondary); font-size: 0.9em; }
+/* Los diagramas Mermaid se dibujan con colores claros: van sobre una tarjeta blanca también en modo oscuro */
+pre.mermaid, div.mermaid { background: #ffffff; border-radius: 6px; padding: 0.75rem; text-align: center; }
