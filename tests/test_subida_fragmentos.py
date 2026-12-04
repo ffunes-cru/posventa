@@ -196,7 +196,6 @@ class TestSubidaFragmentos(TestPosventaCommon):
         self.assertFalse(self.env['pv.ticket.multimedia'].search([('ticket_id', '=', self.ticket.id)]))
         self.assertFalse(os.path.exists(os.path.join(get_staging_root(), file_uuid)))
 
-    @unittest.skip("Bug ffunes-cru/posventa#8: message_post descarta el adjunto si sube un usuario portal")
     def test_modo_odoo_la_nota_lleva_el_archivo(self):
         self.env['ir.config_parameter'].set_param('posventa.storage_mode', 'odoo')
         respuesta = self._subir(contenido=b'FOTO', filename='foto.jpg')
