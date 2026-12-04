@@ -65,6 +65,26 @@
                                 </list>
                             </field>
                         </page>
+                        <page string="API" name="api" groups="posventa.group_pv_admin">
+                            <p class="text-muted">
+                                Claves con las que el sistema del concesionario usa la API de posventa. Cada clave opera
+                                con los permisos de su usuario y vence en la fecha indicada.
+                            </p>
+                            <button name="action_generar_clave_api" string="Generar Clave de API" type="object"
+                                    class="btn-secondary mb-3" icon="fa-plus"/>
+                            <field name="api_clave_ids">
+                                <list create="0" edit="0" delete="0" decoration-muted="vencida">
+                                    <field name="name"/>
+                                    <field name="usuario_id"/>
+                                    <field name="indice"/>
+                                    <field name="create_date" string="Generada"/>
+                                    <field name="vencimiento"/>
+                                    <field name="vencida"/>
+                                    <button name="action_revocar" string="Revocar" type="object" icon="fa-trash"
+                                            confirm="La clave deja de funcionar en el momento. ¿Revocarla?"/>
+                                </list>
+                            </field>
+                        </page>
                     </notebook>
                 </sheet>
                 <chatter/>
