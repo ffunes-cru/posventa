@@ -4,6 +4,7 @@
 Por HTTP, con las claves de dos concesionarios: cada uno ve lo suyo y lo ajeno responde 404.
 """
 import base64
+import json
 
 from odoo import fields
 from odoo.tests import HttpCase, tagged
@@ -45,6 +46,10 @@ class ApiCase(TestPosventaCommon, HttpCase):
         consulta = '&'.join(f'{k}={v}' for k, v in parametros.items())
         return self.url_open(f'{RAIZ}{ruta}' + (f'?{consulta}' if consulta else ''),
                              headers={'Authorization': f'Bearer {clave or self.clave_a}'})
+
+    def _post(self, ruta, datos=None, clave=None, cabeceras=None):
+        return self.url_open(f'{RAIZ}{ruta}', data=json.dumps(datos or {}), headers=dict(
+            {'Authorization': f'Bearer {clave or self.clave_a}', 'Content-Type': 'application/json'}, **(cabeceras or {})))
 
     def _datos(self, ruta, clave=None, **parametros):
         respuesta = self._get(ruta, clave, **parametros)
