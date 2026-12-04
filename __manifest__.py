@@ -1,7 +1,7 @@
 # Part of Crucianelli Posventa Module
 {
     'name': 'Posventa Crucianelli',
-    'version': '19.0.1.1.0',
+    'version': '19.0.1.2.0',
     'category': 'Services/Aftersales',
     'summary': 'Gestión integral de reclamos de posventa centrada en la máquina',
     'description': """

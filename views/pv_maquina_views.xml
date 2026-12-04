@@ -63,6 +63,8 @@
                         <group string="Datos de Fábrica">
                             <field name="of" readonly="not is_pv_admin"/>
                             <field name="tipo" readonly="not is_pv_admin"/>
+                            <field name="fecha_salida_fabrica" readonly="not is_pv_admin"/>
+                            <field name="garantia_vence"/>
                         </group>
                         <group string="Asignación y Ubicación">
                             <field name="concesionario_id" readonly="not is_pv_admin"/>
