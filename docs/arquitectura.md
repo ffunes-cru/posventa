@@ -51,7 +51,7 @@ mano: las reglas se cumplen igual. Los tests `test_security_hardening.py` prueba
 | `models/pv_dashboard.py` | Tablero del Staff con contadores y T1/T2/T3. |
 | `models/res_config_settings.py` | Ajustes del módulo (plazos, Google Drive, límites de subida). |
 | `controllers/portal.py` | [Rutas](odoo.md#controllers-y-rutas) `/my/posventa/...` del portal. Lee como el usuario logueado y traduce errores a mensajes. |
-| `controllers/multimedia.py` | `/posventa/ticket/upload_chunk`: arma archivos pesados a partir de fragmentos. |
+| `controllers/multimedia.py` | Subida de archivos pesados por fragmentos: `recibir_fragmento()` (sin nada de HTTP, la usan el portal, el backend y la API) y la ruta `/posventa/ticket/upload_chunk`. |
 | `controllers/api.py` | API `/posventa/api/v1/...` para los sistemas de los concesionarios: traduce JSON y errores, con las mismas reglas que el portal. Ver [API](api.md) y [Seguridad](seguridad.md#api-para-los-sistemas-de-los-concesionarios). |
 | `controllers/api_formato.py` | Formato JSON de la API: qué campos de cada registro se publican y con qué nombre. |
 | `models/pv_api_clave.py` | Claves de la API (generar, revocar) y su autenticación (`auth='posventa_api'`). |
