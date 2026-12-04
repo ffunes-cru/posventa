@@ -27,21 +27,15 @@ flowchart LR
    git tag v1.2.0 && git push origin v1.2.0
    ```
 
-Cada job entra al VPS por SSH con una clave cuyo único comando posible es
-`servidor/scripts/desplegar.sh <entorno>` (comando forzado en `authorized_keys`). Le manda `posventa <commit>`.
-El script valida el commit (en producción, solo de `master`), hace un backup de la base si es producción, copia
-el módulo y lo instala o actualiza. Si falla, restaura la versión anterior.
-
-Las claves, el `known_hosts` y el destino son **secretos** de los environments `staging` y `produccion` de este
-repo (`STAGING_SSH_KEY`, `STAGING_KNOWN_HOSTS`, `STAGING_SSH_DESTINO` y los mismos con `PRODUCCION_`). El
-environment `produccion` solo acepta tags `v*`. Se cargan con `scripts/configurar_ci.sh` del repo de infra (ver
-su README).
+El despliegue lo hace un script del repo de infra, que valida el commit (en producción, solo de `master`), hace
+un backup de la base si es producción, copia el módulo y lo instala o actualiza. Si falla, restaura la versión
+anterior. Cómo se conecta el CI con el servidor y cómo se configuran sus claves está en el README de ese repo.
 
 ## Primera vez en staging
 
 El primer despliegue instala el módulo y crea la base. Después:
 
-1. Entrar con `admin` / `admin` y **cambiar esa contraseña enseguida**.
+1. Cambiar la contraseña del administrador (ver *Base nueva* en el README del repo de infra).
 2. Ajustes → Usuarios: dar a los usuarios de Crucianelli los grupos de Posventa (*Staff* o *Administrador*).
 3. Ajustes → Técnico → Servidores de correo saliente, para que lleguen las invitaciones del portal.
 4. Posventa → Configuración → Ajustes:

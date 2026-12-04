@@ -222,45 +222,39 @@ Opciones explicadas en [Línea de comandos](odoo.md#línea-de-comandos).
 
 Los tests de navegador (`start_tour`) necesitan Chrome o Chromium instalado.
 
-## Sitio de documentación (Doxygen)
+## Sitio de documentación (MkDocs)
 
-[Doxygen](https://www.doxygen.nl/manual/index.html) arma un sitio web navegable, con buscador, que junta en un
-solo lugar estos documentos y el código Python y JS. Para cada función muestra su docstring, un enlace al código
-y dos grafos:
+[MkDocs](https://www.mkdocs.org/) arma un sitio web navegable, con buscador, que junta en un solo lugar:
 
-- **Gráfico de llamadas de esta función:** a qué funciones llama, y lo que llaman esas, en cadena.
-- **Gráfico de llamadas a esta función:** desde qué funciones se la llama.
+- estos documentos, con sus diagramas;
+- la **referencia del código**: una página por archivo Python de `models/`, `controllers/`, `wizard/` y `tools/`,
+  con el docstring y el código de cada clase y función, también las privadas.
 
-Los nodos de los grafos se pueden cliquear para saltar a esa función. El sitio no se guarda en git: se genera
-cuando se lo quiere ver.
+El sitio no se guarda en git: se genera cuando se lo quiere ver. No necesita Odoo instalado, porque lee el código
+sin importarlo.
 
 ```bash
-# Una vez: instalar doxygen y graphviz (Arch: pacman -S doxygen graphviz; Debian/Ubuntu: apt install doxygen graphviz)
-# Desde la carpeta del módulo:
-doxygen
-# Abrir docs/_doxygen/html/index.html en el navegador
+# Desde la carpeta del módulo. Verlo en http://127.0.0.1:8000, se actualiza al guardar un documento:
+uv run --no-project --with-requirements scripts/mkdocs_requisitos.txt mkdocs serve
+# O generarlo en _sitio/ (abrir _sitio/index.html):
+uv run --no-project --with-requirements scripts/mkdocs_requisitos.txt mkdocs build
 ```
 
-La configuración está en `Doxyfile`, comentada; está probada con Doxygen 1.18. Las advertencias, por ejemplo un
-enlace roto en estos documentos, quedan en `docs/_doxygen/advertencias.log`. Los diagramas Mermaid se dibujan en
-el navegador y necesitan internet. Con una versión de Doxygen sin soporte de Mermaid, se ven como texto.
+Sin `uv`: `pip install -r scripts/mkdocs_requisitos.txt` en un entorno virtual aparte y después `mkdocs serve`.
 
-**Qué no muestra.** Doxygen solo lee el código, así que no ve las llamadas que arma Odoo en tiempo de ejecución:
+| Archivo | Qué hace |
+|---|---|
+| `mkdocs.yml` | Configuración y menú del sitio. Un documento nuevo de `docs/` se agrega a mano en `nav`. |
+| `scripts/mkdocs_paginas.py` | Arma la portada desde el `README.md` y las páginas del código. Un archivo Python nuevo aparece solo. |
+| `scripts/mkdocs_enlaces.py` | Pasa a GitHub los enlaces de los documentos hacia archivos del módulo. |
 
-- botones de las vistas
-- crons
-- acciones de servidor
-- `orm.call` desde el JS
+La generación corre en modo estricto: un enlace roto entre documentos la hace fallar. El CI la corre en cada
+push (job `documentacion`), así que el error aparece en la PR.
 
-Un `action_*` que solo se llama desde un botón aparece sin nadie que lo llame. Esas conexiones están en la
-[referencia generada](referencia.md#puntos-de-entrada).
-
-Otros detalles a tener en cuenta:
-- `super().write()` aparece como una flecha de `write` a sí mismo.
-- El tipo que Doxygen le pone a algunos campos (`bool`, `list`) es una suposición suya: el tipo real es el
-  `fields.*` de la definición.
-- Para que entren en los grafos las llamadas dentro de `for rec in self:`, el filtro `scripts/doxygen_filtro.sh`
-  le hace leer `rec.` como `self.`. Mantener ese nombre de variable en los bucles sobre `self`.
+**Qué no muestra.** La referencia del código sale de los docstrings: no dice quién llama a cada método. Eso,
+incluidas las conexiones que arma Odoo en tiempo de ejecución (botones de las vistas, crons, acciones de servidor,
+`orm.call` desde el JS), está en la [referencia generada](referencia.md#puntos-de-entrada). El código JS no tiene
+página propia.
 
 ## Problemas comunes
 
@@ -280,5 +274,5 @@ Otros detalles a tener en cuenta:
 ## Ver también
 
 - [Conceptos de Odoo](odoo.md): crons, línea de comandos y tests.
-- [Manual de Doxygen](https://www.doxygen.nl/manual/index.html) · [opciones del `Doxyfile`](https://www.doxygen.nl/manual/config.html)
+- [Manual de MkDocs](https://www.mkdocs.org/user-guide/) · [Material for MkDocs](https://squidfunk.github.io/mkdocs-material/) · [mkdocstrings](https://mkdocstrings.github.io/)
 - [Configurar el servidor de correo saliente (Odoo)](https://www.odoo.com/documentation/19.0/applications/general/email_communication.html)
