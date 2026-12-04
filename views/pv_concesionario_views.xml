@@ -47,6 +47,7 @@
                     <group>
                         <group string="Asociaciones">
                             <field name="partner_id"/>
+                            <field name="codigo_sap"/>
                         </group>
                         <group string="Contacto">
                             <field name="email"/>

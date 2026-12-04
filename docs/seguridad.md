@@ -74,6 +74,22 @@ portal o está archivado, de qué contacto es y de qué concesionario. La valida
 | Reclamos | Los suyos, en cualquier estado | Todos menos los borradores | Todos |
 | Medidas, archivos, campos adicionales | Los de sus reclamos | Todos | Todos |
 
+## Consultas a SAP
+
+Los pedidos, remitos y avisos de SAP no están en la base de Odoo, así que no los protegen las reglas de
+registro: los protege `pv.sap.consulta`, que es el único camino hacia SAP.
+
+- El **código de cliente** por el que se filtra sale del concesionario del usuario (`_get_concesionario_for_user`),
+  nunca de un parámetro del navegador. Solo el Staff puede elegir otro concesionario o consultar sin filtro.
+- Después de leer, **cada fila se verifica** contra ese código, también las posiciones expandidas. Una fila
+  ajena se descarta y queda un aviso en el log.
+- Un documento pedido por número que es de otro concesionario responde **igual que uno inexistente**.
+- Los números se validan (solo dígitos) y los valores del filtro se escapan: no se arma la consulta con texto
+  libre del usuario.
+- Los métodos de consulta empiezan con guion bajo: no se pueden llamar por RPC. Quien agregue una pantalla
+  nueva tiene que pasar por ellos y no llamar a `tools/sap.py` directamente.
+- Límite de 200 filas y de 366 días por consulta; cada consulta con datos queda registrada.
+
 ## Mostrar datos que el usuario no puede leer
 
 Odoo le da al usuario portal **permiso de lectura sobre el modelo** de contactos (`res.partner`), pero con una

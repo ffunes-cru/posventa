@@ -18,6 +18,7 @@ erDiagram
     pv_maquina }o--o| res_country_state : provincia_destino_id
     pv_maquina }o--o| res_country_state : provincia_id
     pv_problema }o--|| pv_subsistema : subsistema_id
+    pv_sap_consulta }o--o| pv_concesionario : concesionario_id
     pv_subsistema }o--|| pv_sistema : sistema_id
     pv_subsistema_campo }o--|| pv_subsistema : subsistema_id
     pv_ticket }o--o| pv_certificado : certificado_id
@@ -77,6 +78,7 @@ erDiagram
 | `active` | boolean | Active |  |
 | `api_clave_ids` | one2many | Claves de API | → `pv.api.clave` |
 | `city` | char | Ciudad | related `p.a.r.t.n.e.r._.i.d...c.i.t.y` |
+| `codigo_sap` | char | Código de Cliente SAP | Número de cliente del concesionario en SAP. Con este código se filtran sus pedidos y remitos: un código equivocado le mostraría los de otro concesionario. |
 | `contacto_partner_ids` | one2many | Contactos / Personal de la Empresa | → `res.partner`; related `p.a.r.t.n.e.r._.i.d...c.h.i.l.d._.i.d.s` |
 | `email` | char | Email | related `p.a.r.t.n.e.r._.i.d...e.m.a.i.l` |
 | `maquina_count` | integer | Cant. Máquinas | calculado |
@@ -130,6 +132,14 @@ erDiagram
 | `name` | char | Descripción | obligatorio |
 | `sistema_id` | many2one | Sistema | → `pv.sistema`; related `s.u.b.s.i.s.t.e.m.a._.i.d...s.i.s.t.e.m.a._.i.d` |
 | `subsistema_id` | many2one | Subsistema | → `pv.subsistema`; obligatorio |
+
+### `pv.sap.consulta` — Consulta a SAP
+| Campo | Tipo | Etiqueta | Detalle |
+|---|---|---|---|
+| `cantidad` | integer | Filas |  |
+| `concesionario_id` | many2one | Concesionario | → `pv.concesionario`; Vacío si la consulta la hizo el Staff sin filtrar por concesionario. |
+| `criterio` | char | Criterio |  |
+| `entidad` | char | Consulta |  |
 
 ### `pv.sistema` — Sistema Involucrado
 | Campo | Tipo | Etiqueta | Detalle |
@@ -378,6 +388,7 @@ L = leer (`perm_read`), E = escribir (`perm_write`), C = crear (`perm_create`), 
 | `pv.problema` | Administrador Posventa | `LECB` |
 | `pv.problema` | Concesionario | `L---` |
 | `pv.problema` | Staff Call Center | `L---` |
+| `pv.sap.consulta` | Administrador Posventa | `L---` |
 | `pv.sistema` | Administrador Posventa | `LECB` |
 | `pv.sistema` | Concesionario | `L---` |
 | `pv.sistema` | Staff Call Center | `L---` |
