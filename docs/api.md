@@ -52,6 +52,24 @@ Error:
 Se publica lo mismo que el concesionario ve en el portal. No salen los datos internos del Staff (números de SAP,
 prioridad, notas internas, comentarios de las medidas) ni, del cliente final, más que el nombre.
 
+## Escritura
+
+Los pedidos de escritura son `POST` con cuerpo JSON (`Content-Type: application/json`) y responden **201** con el
+registro creado. Las reglas de negocio son las del portal y las aplica el mismo código: si una no se cumple, la
+respuesta es 422 con el mismo mensaje que vería la persona en pantalla, y no queda nada cargado.
+
+Los archivos van dentro del JSON, en base64: `{"nombre": "fru.pdf", "contenido": "<base64>"}`, hasta 20 MB.
+
+| Ruta (`POST`) | Qué hace | Cuerpo |
+|---|---|---|
+| `/maquinas/<OF>/certificados` | Carga un certificado de la máquina. Orden FRU → FEU → CPM, uno de cada tipo; el FRU pasa la máquina a STOCK y el CPM a VENDIDA. | `tipo` (`fru`, `feu`, `cpm`…), `archivo` (PDF, JPG o PNG), `fecha` (opcional, hoy por defecto), `observaciones` (opcional) |
+
+```bash
+curl -X POST https://<servidor>/posventa/api/v1/maquinas/OF-1234/certificados \
+  -H "Authorization: Bearer <clave>" -H "Content-Type: application/json" \
+  -d '{"tipo": "fru", "fecha": "2026-12-04", "archivo": {"nombre": "fru.pdf", "contenido": "JVBERi0xLjQ..."}}'
+```
+
 ## Para quien mantiene la API
 
 - Rutas en `controllers/api.py`; qué campos se publican y con qué nombre, en `controllers/api_formato.py`.
@@ -59,5 +77,7 @@ prioridad, notas internas, comentarios de las medidas) ni, del cliente final, m�
   va en `/posventa/api/v2`.
 - Todo se busca como el usuario de la clave (`_buscar`, `_lista`): no usar `sudo()` ni `browse()` con un id que
   vino del pedido.
-- Cada ruta nueva lleva su test de aislamiento entre dos concesionarios (`tests/test_api_lectura.py`) y se suma a
-  `test_40_todas_las_rutas_piden_clave`.
+- Cada ruta nueva lleva su test de aislamiento entre dos concesionarios (`tests/test_api_*.py`) y su test de que
+  pide clave.
+- En las rutas de escritura el controlador valida solo la forma del pedido (tipos, fechas, base64); las reglas de
+  negocio quedan en el modelo. Un pedido rechazado no deja nada cargado (`_error` hace rollback).
