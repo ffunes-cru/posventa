@@ -338,7 +338,7 @@ class PosventaPortal(CustomerPortal):
         """Piezas a devolver de una orden de servicio. Una orden ajena responde igual que una sin piezas."""
         if not self._pv_concesionario():
             return self._pv_render('posventa.portal_sin_concesionario', {})
-        Consulta = request.env['pv.sap.consulta']
+        Consulta = request.env['pv.sap']
         piezas, error = [], None
         try:
             piezas = [Consulta._presentar(fila) for fila in Consulta._leer_piezas_a_devolver(numero)]

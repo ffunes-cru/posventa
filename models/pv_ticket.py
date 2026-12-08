@@ -544,7 +544,7 @@ class PvTicket(models.Model):
         orden = (self.sap_numero_orden or '').strip()
         if not orden.isdigit():
             return []
-        Consulta = self.env['pv.sap.consulta']
+        Consulta = self.env['pv.sap']
         return [Consulta._presentar(fila)
                 for fila in Consulta._leer_piezas_a_devolver(orden, concesionario=self.concesionario_id)]
 
