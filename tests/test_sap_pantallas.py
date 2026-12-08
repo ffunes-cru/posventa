@@ -222,3 +222,31 @@ class TestSapPantallas(TestPosventaCommon, HttpCase):
             self.assertIn('no es válido', self.url_open('/my/posventa/orden/abc').text)
         get.assert_not_called()
 
+    def test_10_el_mail_de_datos_de_sap_lleva_las_piezas_a_devolver(self):
+        ticket = self.ticket.with_user(self.user_staff)
+        ticket.write({'sap_numero_aviso': '300000001', 'sap_numero_orden': '4000001'})
+        ticket.action_aceptar_ticket()
+        pieza = {'Orden': '000004000001', 'Concesionario': CODIGO_A, 'Material': '000000000000123456',
+                 'Descripcion': 'RODAMIENTO PRUEBA', 'Cantidad': 2, 'Unidad': 'UN'}
+        ajena = dict(pieza, Concesionario=CODIGO_B, Descripcion='PIEZA AJENA')
+        dominio = [('model', '=', 'pv.ticket'), ('res_id', '=', ticket.id)]
+        with self._sap([pieza, ajena]) as get, self.assertLogs(level='WARNING'):
+            ticket.action_enviar_datos_sap()
+        self.assertEqual(get.call_args.kwargs['params']['$filter'],
+                         "Orden eq '000004000001' and Almacen eq 'GTIA' and ClaseMovimiento eq '262' "
+                         f"and Concesionario eq '{CODIGO_A}'")
+        cuerpo = self.env['mail.mail'].search(dominio, order='id desc', limit=1).body_html
+        self.assertIn('Piezas a devolver', cuerpo)
+        self.assertIn('RODAMIENTO PRUEBA', cuerpo)
+        self.assertIn('123456', cuerpo)
+        self.assertIn('Productor Juan Perez', cuerpo)
+        self.assertNotIn('PIEZA AJENA', cuerpo)
+        # Sin piezas, el mail sale sin la tabla; si SAP falla, no sale
+        with self._sap([]):
+            ticket.action_enviar_datos_sap()
+        self.assertNotIn('Piezas a devolver', self.env['mail.mail'].search(dominio, order='id desc', limit=1).body_html)
+        enviados = self.env['mail.mail'].search_count(dominio)
+        with self._sap(status_code=500), self.assertLogs(level='WARNING'), self.assertRaisesRegex(UserError, '500'):
+            ticket.action_enviar_datos_sap()
+        self.assertEqual(self.env['mail.mail'].search_count(dominio), enviados)
+

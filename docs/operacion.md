@@ -144,7 +144,8 @@ puede leer quien administre la base.
 - **Reclamo → pestaña Datos SAP → Buscar aviso en SAP** (Staff, con el reclamo en proceso o aceptado): lista los
   avisos de servicio del concesionario del reclamo; **Usar** copia aviso, orden y pedido al reclamo.
 - **Enviar datos al concesionario** (misma pestaña, con el reclamo aceptado): manda un mail con los tres
-  números. El mail de aceptación también los incluye si ya estaban cargados al aceptar.
+  números, el cliente y, si hay orden cargada, las piezas a devolver leídas de SAP en ese momento. Si SAP no
+  responde, el mail no sale. El mail de aceptación también los incluye si ya estaban cargados al aceptar.
 
 La publicación del servicio en SAP es **por mandante**: si la consulta responde 404, falta publicarlo en ese
 mandante con `/IWFND/V4_ADMIN`.
