@@ -22,7 +22,7 @@ desarrollo explica el diseño y se apoya en el código.
 | Quien integra un sistema | [API](docs/api.md): reglas, rutas y errores. |
 | Quien lo mantiene | [Arquitectura](docs/arquitectura.md), [Flujos](docs/flujos.md), [Seguridad](docs/seguridad.md), [Conceptos de Odoo](docs/odoo.md), [Recetas](docs/recetas.md), [Despliegue](docs/despliegue.md), [Herramientas](docs/herramientas.md), [Mantenibilidad](docs/mantenibilidad.md) y [Referencia](docs/referencia.md). |
 
-El sitio de documentación junta todo con buscador y agrega la referencia del código, con un grafo de llamadas por
+El [sitio de documentación](https://ffunes-cru.github.io/posventa/) junta todo con buscador y agrega la referencia del código, con un grafo de llamadas por
 función. Se genera con Sphinx: ver [Herramientas](docs/herramientas.md#sitio-de-documentación-sphinx).
 
 ## Inicio rápido

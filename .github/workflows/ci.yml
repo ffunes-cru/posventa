@@ -63,7 +63,7 @@ jobs:
             '
 
   # Genera el sitio de documentación con las advertencias como errores (-W): falla con un enlace roto entre
-  # documentos o un archivo Python que no se puede leer. No lo publica.
+  # documentos o un archivo Python que no se puede leer. La publicación en GitHub Pages es docs.yml, solo desde master.
   documentacion:
     runs-on: ubuntu-latest
     timeout-minutes: 10

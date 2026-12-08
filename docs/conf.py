@@ -45,6 +45,7 @@ toc_object_entries_show_parents = 'hide'
 # --- Aspecto ---
 html_theme = 'furo'
 html_title = project
+html_baseurl = 'https://ffunes-cru.github.io/posventa/'
 html_static_path = ['_static']
 html_css_files = ['sitio.css']
 # Colores de Odoo: violeta para la marca, verde azulado para los enlaces

@@ -34,8 +34,10 @@ un sitio web navegable, con buscador, que junta en un solo lugar:
 - la **referencia del código**: una página por archivo Python de `models/`, `controllers/`, `wizard/` y `tools/`.
   De cada función muestra la firma, el docstring, el código y un **grafo de llamadas**.
 
-El sitio no se guarda en git: se genera cuando se lo quiere ver. No necesita Odoo instalado, porque lee el código
-sin importarlo.
+Está publicado en <https://ffunes-cru.github.io/posventa/>: se vuelve a generar y publicar con cada cambio en
+`master` (`.github/workflows/docs.yml`). No se guarda en git.
+
+Para verlo en local antes de subir un cambio. No necesita Odoo instalado, porque lee el código sin importarlo:
 
 ```bash
 # Una vez: instalar Graphviz, que dibuja los grafos (Arch: pacman -S graphviz; Debian/Ubuntu: apt install graphviz)
