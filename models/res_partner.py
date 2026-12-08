@@ -11,9 +11,6 @@ se usa _pv_concesionario_del_usuario().
 from odoo import api, fields, models, _
 from odoo.exceptions import AccessError, UserError
 
-## Campos del contacto de los que sale la empresa (commercial_partner_id) que usan las ir.rule.
-CAMPOS_EMPRESA = ('parent_id', 'is_company')
-
 
 class ResPartner(models.Model):
     """Empresa concesionaria vista desde posventa."""
@@ -59,21 +56,6 @@ class ResPartner(models.Model):
         for rec in self:
             rec.pv_maquina_count = maquinas.get(rec, 0)
             rec.pv_ticket_count = tickets.get(rec, 0)
-
-    def write(self, vals):
-        """Escribe; si cambia la empresa de un contacto, las ir.rule se vuelven a calcular.
-
-        Las reglas de posventa comparan con la empresa del contacto del usuario, y Odoo guarda en caché el
-        dominio ya evaluado de cada regla: sin esto, un contacto que pasa de un concesionario a otro seguiría
-        viendo lo del anterior hasta que se vacíe la caché.
-
-        @param vals Valores a escribir.
-        @return True.
-        """
-        res = super().write(vals)
-        if any(campo in vals for campo in CAMPOS_EMPRESA):
-            self.env.registry.clear_cache()
-        return res
 
     def _get_portal_resumen(self):
         """Contadores y tiempos promedio del concesionario para la portada del portal."""

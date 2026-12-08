@@ -101,6 +101,17 @@ class TestUsuarioInterno(TestPosventaCommon, HttpCase):
         self.assertNotIn(nota, self.ticket_a.with_user(self.interno).message_ids)
         # El Staff las sigue leyendo, y el concesionario interno sigue leyendo las notas de otros documentos
         self.assertIn(nota, self.env['mail.message'].with_user(self.user_staff).search(dominio))
+        # En la ficha de su concesionario (la empresa) tampoco lee las notas del Staff
+        nota_empresa = self.concesionario_a.with_user(self.user_admin).message_post(
+            body='NOTA-INTERNA sobre el concesionario', message_type='comment', subtype_xmlid='mail.mt_note')
+        publico_empresa = self.concesionario_a.with_user(self.user_admin).message_post(
+            body='Aviso al concesionario', message_type='comment', subtype_xmlid='mail.mt_comment')
+        visibles = self.env['mail.message'].with_user(self.interno).search(
+            [('model', '=', 'res.partner'), ('res_id', '=', self.concesionario_a.id)])
+        self.assertIn(publico_empresa, visibles)
+        self.assertNotIn(nota_empresa, visibles)
+        with self.assertRaises(AccessError):
+            nota_empresa.with_user(self.interno).read(['body'])
         nota_contacto = self.interno.partner_id.message_post(body='nota', subtype_xmlid='mail.mt_note')
         self.assertIn(nota_contacto, self.env['mail.message'].with_user(self.interno).search(
             [('model', '=', 'res.partner'), ('res_id', '=', self.interno.partner_id.id)]))

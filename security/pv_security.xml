@@ -133,14 +133,16 @@
     <!--
         Notas internas del Staff. Odoo se las oculta a los usuarios portal, pero un usuario interno las lee en
         cualquier documento que puede leer. Un concesionario con usuario interno ve en posventa lo mismo que uno
-        portal: los mensajes públicos. Es global (las reglas de grupo se suman con O y no podrían restringir) y
+        portal: los mensajes públicos. Lo mismo en la ficha de su propio concesionario (la empresa), donde el
+        Staff también deja notas; las notas de sus demás contactos las sigue leyendo. Es global (las reglas de grupo se suman con O y no podrían restringir) y
         solo de lectura: las notas que el propio sistema registra a su nombre se crean con sudo.
     -->
     <record id="rule_mail_message_concesionario_interno" model="ir.rule">
         <field name="name">Posventa: un concesionario no lee las notas internas de posventa</field>
         <field name="model_id" ref="mail.model_mail_message"/>
         <field name="domain_force">[(1, '=', 1)] if not user.has_group('posventa.group_pv_concesionario') or user.has_group('posventa.group_pv_staff') else [
-            '|', ('model', 'not in', ['pv.ticket', 'pv.maquina', 'pv.certificado']),
+            '|', '&amp;', ('model', 'not in', ['pv.ticket', 'pv.maquina', 'pv.certificado']),
+                      '|', ('model', '!=', 'res.partner'), ('res_id', 'not in', user._concesionarios().ids),
             '&amp;', '&amp;', ('is_internal', '=', False), ('subtype_id', '!=', False), ('subtype_id.internal', '=', False)]</field>
         <field name="perm_write" eval="False"/>
         <field name="perm_create" eval="False"/>
