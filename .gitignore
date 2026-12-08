@@ -1,4 +1,5 @@
 __.*/
 __pycache__/
 *.pyc
-_sitio/
+docs/_build/
+docs/codigo/

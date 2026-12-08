@@ -2,7 +2,7 @@
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError
 
-from ..tools import drive, sap
+from ..tools import drive
 
 
 class ResConfigSettings(models.TransientModel):
@@ -69,12 +69,6 @@ class ResConfigSettings(models.TransientModel):
     ], string='Modo de Carga de Archivos', config_parameter='posventa.storage_mode', default='drive',
        help='Permite alternar entre Google Drive y la subida estándar de Odoo en caso de contingencia.')
 
-    pv_sap_url = fields.Char(
-        string='Dirección de SAP', config_parameter=sap.PARAM_URL,
-        help='Dirección https del servidor, sin la ruta del servicio. Por ejemplo https://sap.ejemplo.com')
-    pv_sap_mandante = fields.Char(string='Mandante', config_parameter=sap.PARAM_MANDANTE)
-    pv_sap_usuario = fields.Char(string='Usuario de conexión', config_parameter=sap.PARAM_USUARIO)
-    pv_sap_clave = fields.Char(string='Contraseña', config_parameter=sap.PARAM_CLAVE)
 
     @api.depends('pv_drive_credenciales')
     def _compute_pv_drive_cuenta(self):
@@ -92,21 +86,6 @@ class ResConfigSettings(models.TransientModel):
         super().set_values()
         if self.pv_drive_en_espera:
             self.env.ref('posventa.cron_pv_sync_multimedia_drive')._trigger()
-
-    def action_pv_probar_sap(self):
-        """Prueba la conexión con SAP con los valores del formulario, antes de guardarlos."""
-        self.ensure_one()
-        try:
-            sap.SapPosventa(self.pv_sap_url, self.pv_sap_mandante, self.pv_sap_usuario, self.pv_sap_clave).verificar()
-        except sap.SapError as e:
-            tipo, mensaje = 'danger', str(e)
-        else:
-            tipo, mensaje = 'success', _("Conexión correcta: el servicio de posventa de SAP respondió.")
-        return {
-            'type': 'ir.actions.client',
-            'tag': 'display_notification',
-            'params': {'title': _("SAP"), 'message': mensaje, 'type': tipo, 'sticky': tipo == 'danger'},
-        }
 
     def action_pv_probar_drive(self):
         """Prueba la conexión con los valores del formulario, antes de guardarlos."""

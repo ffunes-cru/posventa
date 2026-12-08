@@ -17,7 +17,6 @@ erDiagram
     pv_maquina }o--o| res_country_state : provincia_destino_id
     pv_maquina }o--o| res_country_state : provincia_id
     pv_problema }o--|| pv_subsistema : subsistema_id
-    pv_sap_consulta }o--o| res_partner : concesionario_id
     pv_subsistema }o--|| pv_sistema : sistema_id
     pv_subsistema_campo }o--|| pv_subsistema : subsistema_id
     pv_ticket }o--o| pv_certificado : certificado_id
@@ -118,13 +117,9 @@ erDiagram
 | `sistema_id` | many2one | Sistema | → `pv.sistema`; related `s.u.b.s.i.s.t.e.m.a._.i.d...s.i.s.t.e.m.a._.i.d` |
 | `subsistema_id` | many2one | Subsistema | → `pv.subsistema`; obligatorio |
 
-### `pv.sap.consulta` — Consulta a SAP
+### `pv.sap` — Consultas de Posventa a SAP
 | Campo | Tipo | Etiqueta | Detalle |
 |---|---|---|---|
-| `cantidad` | integer | Filas |  |
-| `concesionario_id` | many2one | Concesionario | → `res.partner`; Vacío si la consulta la hizo el Staff sin filtrar por concesionario. |
-| `criterio` | char | Criterio |  |
-| `entidad` | char | Consulta |  |
 
 ### `pv.sistema` — Sistema Involucrado
 | Campo | Tipo | Etiqueta | Detalle |
@@ -331,7 +326,7 @@ Métodos públicos (invocables por RPC) de modelos y asistentes, y quién los ll
 | `pv.ticket` | `action_back_to_en_proceso` |  | botón en vista `pv.ticket.view.form` |
 | `pv.ticket` | `action_buscar_aviso_sap` | Abre la búsqueda de avisos de SAP del concesionario para completar aviso, orden y pedido. | botón en vista `pv.ticket.view.form` |
 | `pv.ticket` | `action_cerrar_ticket` | Abre el asistente de cierre (ACEPTADO -> CERRADO): solución aplicada, cobertura de garantía y datos SAP. | botón en vista `pv.ticket.view.form` |
-| `pv.ticket` | `action_enviar_datos_sap` | Envía al concesionario el mail con los números de SAP del reclamo (aviso, orden y pedido). | botón en vista `pv.ticket.view.form` |
+| `pv.ticket` | `action_enviar_datos_sap` | Envía al concesionario el mail con los números de SAP del reclamo y las piezas a devolver de la orden. | botón en vista `pv.ticket.view.form` |
 | `pv.ticket` | `action_enviar_ticket` | El concesionario envía el ticket al Staff (BORRADOR -> ABIERTO). | JS `static/src/frontend/wizards/ticket_wizard.js`; `controllers/api.py`; botón en vista `pv.ticket.view.form` |
 | `pv.ticket` | `action_rechazar_ticket` | Rechaza el reclamo por error de carga (EN PROCESO -> RECHAZADO) y abre el correo al concesionario. | botón en vista `pv.ticket.view.form` |
 | `pv.ticket` | `action_tomar_ticket` | El Staff toma el ticket (ABIERTO -> EN PROCESO) y queda como responsable. | botón en vista `pv.ticket.view.form` |
@@ -372,7 +367,6 @@ L = leer (`perm_read`), E = escribir (`perm_write`), C = crear (`perm_create`), 
 | `pv.problema` | Staff Call Center | `L---` |
 | `pv.sap.aviso.wizard` | Staff Call Center | `LECB` |
 | `pv.sap.aviso.wizard.linea` | Staff Call Center | `LECB` |
-| `pv.sap.consulta` | Administrador Posventa | `L---` |
 | `pv.sistema` | Administrador Posventa | `LECB` |
 | `pv.sistema` | Concesionario | `L---` |
 | `pv.sistema` | Staff Call Center | `L---` |
@@ -399,6 +393,7 @@ L = leer (`perm_read`), E = escribir (`perm_write`), C = crear (`perm_create`), 
 | `pv.tipo.rechazo` | Concesionario | `L---` |
 | `pv.tipo.rechazo` | Staff Call Center | `L---` |
 | `pv.transferir.maquina.wizard` | Administrador Posventa | `LECB` |
+| `sap.consulta` | Administrador Posventa | `L---` |
 
 ## Reglas de registro
 
@@ -420,3 +415,4 @@ Filtran qué registros ve cada grupo. Las reglas de distintos grupos de un mismo
 | `pv.ticket.medida` | Staff Call Center | Medidas: todos (Staff) | `[(1, '=', 1)]` |
 | `pv.ticket.multimedia` | Concesionario | Multimedia: solo de tickets propios (Concesionario) | `[('ticket_id.concesionario_id', 'any', [('es_concesionario', '=', True), '\|', ('id', '=', user.partner_id.commercial_partner_id.id), ('concesionario_equipo_ids', 'any', [('active', '=', True), '\|', ('user_id', '=', user.id), ('crm_team_member_ids', 'any', [('active', '=', True), ('user_id', '=', user.id)])])])]` |
 | `pv.ticket.multimedia` | Staff Call Center | Multimedia: todos (Staff) | `[(1, '=', 1)]` |
+| `sap.consulta` | Administrador Posventa | Consultas a SAP: las de posventa (Admin de Posventa) | `[('origen', '=', 'posventa')]` |

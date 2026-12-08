@@ -1,7 +1,7 @@
 # API para los sistemas de los concesionarios
 
 Deja que el sistema de un concesionario haga por HTTP lo que su gente hace en el portal. Todas las rutas empiezan
-con `/posventa/api/v1`. Cómo se generan las claves: [Operación](operacion.md#claves-de-la-api). Qué protege cada
+con `/posventa/api/v1`. Cómo se generan las claves: [Generar una clave de la API](administracion/claves_api.md). Qué protege cada
 cosa: [Seguridad](seguridad.md#api-para-los-sistemas-de-los-concesionarios).
 
 **La misma información está en el servidor, sin entrar al repositorio:** `https://<servidor>/posventa/api/v1/doc`
@@ -14,13 +14,13 @@ La especificación completa, en formato OpenAPI 3, está en [`openapi.json`](ope
 
 ## Primeros pasos para integrar
 
-1. **Pedir una clave de prueba** al Administrador de Posventa, para el entorno de **staging**
-   (`https://staging.portalcrucianelli.site`). Staging es un entorno de pruebas aparte: lo que se carga ahí no
+1. **Pedir una clave de prueba** al Administrador de Posventa, para el entorno de **staging**. Junto con
+   la clave se recibe la dirección de ese entorno. Staging es un entorno de pruebas aparte: lo que se carga ahí no
    llega a producción. La clave de producción es otra y se pide cuando la integración ya funciona.
 2. **Probar la conexión:**
 
    ```bash
-   curl -H "Authorization: Bearer <clave>" https://staging.portalcrucianelli.site/posventa/api/v1/concesionario
+   curl -H "Authorization: Bearer <clave>" https://<dirección de staging>/posventa/api/v1/concesionario
    ```
 
    Responde el nombre del concesionario y cuándo vence la clave.
@@ -101,7 +101,6 @@ y 30 MB por pedido. El tipo de archivo sale del nombre.
 | Ruta (`POST`) | Qué hace | Cuerpo |
 |---|---|---|
 | `/maquinas/<OF>/certificados` | Carga un certificado de la máquina. Orden FRU → FEU → CPM, uno de cada tipo; el FRU pasa la máquina a STOCK y el CPM a VENDIDA. | `tipo` (`fru`, `feu`, `cpm`…), `archivo` (PDF, JPG o PNG), `fecha` (opcional, hoy por defecto), `observaciones` (opcional) |
-
 | `/maquinas/<OF>/reclamos` | Crea un reclamo, en borrador o ya enviado. El tipo (Pre o Post-PM) sale de la máquina. | Ver abajo |
 | `PATCH /reclamos/<número>` | Modifica un reclamo en borrador: cambian solo los campos que vienen. No cambia el sistema ni el subsistema. | Los de crear, salvo `sistema_id`, `subsistema_id`, `archivos` y `enviar` |
 | `/reclamos/<número>/archivos` | Agrega un archivo liviano, también después de enviado (no si está rechazado o cerrado). | `nombre`, `contenido` |
@@ -191,7 +190,7 @@ curl -X POST https://<servidor>/posventa/api/v1/maquinas/OF-1234/certificados \
 ## Para quien mantiene la API
 
 - **Una ruta nueva o un campo nuevo se agrega también a `tools/openapi.py`** y se regenera `docs/openapi.json`
-  ([Operación](operacion.md#comandos-frecuentes)). `tests/test_api_openapi.py` falla si la especificación no coincide
+  ([Herramientas](herramientas.md#comandos-frecuentes)). `tests/test_api_openapi.py` falla si la especificación no coincide
   con las rutas del código o con los campos de las respuestas.
 - La página `/posventa/api/v1/doc` (`controllers/api_doc.py`, `views/api_doc_templates.xml`) se arma sola desde la
   especificación con `tools/openapi_pagina.py`, que no depende de posventa: otro módulo con su propio

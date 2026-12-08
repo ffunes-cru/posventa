@@ -64,30 +64,12 @@ por usuario.
 sus equipos (`res.partner._pv_concesionario_del_usuario()`). Con ese concesionario entra al portal, usa la API,
 carga certificados y reclamos, y propone o acepta traslados (`res.partner._pv_opera()`).
 
-**Dar acceso a un empleado del concesionario:** en el backend, abrir el concesionario (Posventa → Configuración
-→ Concesionarios) → solapa *Posventa* → *Gestionar acceso al portal* → marcar el contacto → *Otorgar acceso*. El contacto recibe el correo de invitación y queda en los
-grupos Portal y Concesionario (`wizard/portal_wizard.py`). Si la persona no figura, primero crearla como
-contacto de la empresa del concesionario.
-
-**Sumar a alguien que ya tiene un usuario interno** (por ejemplo, el que el concesionario usa para cotizar): abrir
-el concesionario → solapa *Posventa* → *Sumar Usuario Interno* → elegir el usuario. Su contacto pasa a depender de
-la empresa del concesionario y recibe el rol Concesionario (`res.partner._pv_agregar_usuario_interno()`); el módulo
-`concesionarios` lo suma además al equipo de ventas. A quien ya pertenece por el equipo solo se le da el rol. No se
-suma a quien es Staff de Posventa, a quien ya es de otro concesionario ni a quien tiene el contacto en otra empresa. Ver
-[Concesionario con usuario interno](#concesionario-con-usuario-interno).
-
-**Correo ya usado (ícono rojo en la línea del contacto):** en Odoo cada usuario entra con su correo como login, y no puede
-haber dos usuarios con el mismo, aunque uno esté archivado. Si el correo del contacto ya es el login de otro
-usuario, el asistente de Odoo oculta *Otorgar acceso* y muestra un ícono rojo. El ícono, o el botón *¿Quién lo
-usa?* que agrega posventa (`wizard/portal_wizard_views.xml`), dice qué usuario lo tiene: nombre, si es interno,
-portal o está archivado, de qué contacto es y de qué concesionario. La validación es de Odoo (módulo `portal`,
-`_assert_user_email_uniqueness`); posventa solo amplía el mensaje. Casos habituales:
-
-- **La misma persona cargada dos veces** (por ejemplo, en dos concesionarios o como contacto suelto): dar el acceso
-  desde el contacto que ya tiene el usuario o, si el usuario está archivado, reactivarlo (Ajustes → Usuarios,
-  filtro *Archivados*) y corregir su empresa.
-- **Un correo personal compartido**, o el de alguien de Crucianelli que ya es usuario interno: cargarle al
-  contacto otro correo.
+Los pasos para invitar a una persona, sumar un usuario interno o resolver un correo repetido están en
+[Dar acceso a un concesionario](administracion/concesionarios.md). En el código: la invitación amplía el asistente
+de Odoo en [`wizard/portal_wizard.py`](../wizard/portal_wizard.py), y el alta de un usuario interno es
+`_pv_agregar_usuario_interno()` de [`models/res_partner.py`](../models/res_partner.py); el módulo `concesionarios`
+lo suma además al equipo de ventas. La validación del correo repetido es de Odoo (módulo `portal`); posventa solo
+amplía el mensaje.
 
 ## Lo que ve cada uno
 
@@ -101,7 +83,9 @@ portal o está archivado, de qué contacto es y de qué concesionario. La valida
 ## Consultas a SAP
 
 Los pedidos, remitos y avisos de SAP no están en la base de Odoo, así que no los protegen las reglas de
-registro: los protege `pv.sap.consulta`, que es el único camino hacia SAP.
+registro: los protege `pv.sap`, que es el único camino del módulo hacia SAP. La consulta en sí (filtro,
+verificación de cada fila y registro) la hace `sap.consulta`, del módulo `sap_conexion`, que comparten todos
+los módulos que leen de SAP.
 
 - El **código de cliente** por el que se filtra sale del concesionario con el que opera el usuario (`_pv_concesionario_del_usuario`),
   nunca de un parámetro del navegador. Solo el Staff puede elegir otro concesionario o consultar sin filtro.
@@ -111,7 +95,7 @@ registro: los protege `pv.sap.consulta`, que es el único camino hacia SAP.
 - Los números se validan (solo dígitos) y los valores del filtro se escapan: no se arma la consulta con texto
   libre del usuario.
 - Los métodos de consulta empiezan con guion bajo: no se pueden llamar por RPC. Quien agregue una pantalla
-  nueva tiene que pasar por ellos y no llamar a `tools/sap.py` directamente.
+  nueva tiene que pasar por ellos y no llamar al cliente de `sap_conexion` directamente.
 - Límite de 200 filas y de 366 días por consulta; cada consulta con datos queda registrada.
 
 Las pantallas que consultan son dos, y ninguna arma filtros por su cuenta:
@@ -139,13 +123,8 @@ de Crucianelli de un reclamo, el nombre de otro concesionario (que también es u
 Estos registros están restringidos. ... no tiene acceso 'leer' a: - Contacto (res.partner)
 ```
 
-La solución es un [campo *related*](odoo.md#campos-related) de texto en el modelo propio:
-
-```python
-cliente_nombre = fields.Char(related='cliente_id.name', string='Nombre del Cliente')
-```
-
-Odoo calcula los campos *related* como superusuario y los deja de solo lectura. El concesionario obtiene **solo
+La solución es un [campo *related*](odoo.md#campos-related) de texto en el modelo propio, como `cliente_nombre`
+en [`models/pv_maquina.py`](../models/pv_maquina.py). Odoo calcula los campos *related* como superusuario y los deja de solo lectura. El concesionario obtiene **solo
 ese texto**: no ve el contacto ni sus otros datos (email, teléfono, dirección), no puede abrirlo ni modificarlo.
 Existen `cliente_nombre`, `concesionario_nombre` y `concesionario_destino_nombre` (máquina), `concesionario_nombre`
 (certificado), `operador_nombre` y `responsable_nombre` (reclamo).
@@ -194,7 +173,7 @@ Odoo con el ámbito `posventa.api` (`models/pv_api_clave.py`):
 - **No sirve fuera de esta API.** La API genérica de Odoo (`/json/2`) y XML-RPC piden una clave sin ámbito y la
   rechazan. Al revés tampoco: una clave general de Odoo no entra a la API de posventa.
 - **Solo la genera y la revoca el Administrador de Posventa**, desde la ficha del concesionario
-  ([Operación](operacion.md#claves-de-la-api)). Siempre vence (máximo 365 días).
+  ([Generar una clave de la API](administracion/claves_api.md)). Siempre vence (máximo 365 días).
 - **No se guarda.** Odoo guarda su hash; `pv.api.clave` guarda de qué concesionario y usuario es, sus primeros
   caracteres y el vencimiento. Se muestra una sola vez, al generarla.
 - **Deja de servir** si vence, se revoca, se desactiva el usuario o el usuario pasa a otro concesionario.

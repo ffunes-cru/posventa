@@ -64,13 +64,8 @@ deciden **qué registros** del modelo puede tocar el usuario, con un dominio (un
 
 **Ejemplo que importa en este módulo.** Odoo, en el módulo `base`, da a los usuarios portal permiso de **lectura
 sobre el modelo** `res.partner` (permiso de acceso), pero agrega la regla de grupo
-*"res_partner: portal/public: read access on my commercial partner"*:
-
-```python
-[('id', 'child_of', user.commercial_partner_id.id)]
-```
-
-O sea: un usuario portal lee contactos, **pero solo los de su propia empresa**. No es una limitación del portal
+*"res_partner: portal/public: read access on my commercial partner"*, que limita los contactos a los de la empresa
+del usuario. O sea: un usuario portal lee contactos, **pero solo los de su propia empresa**. No es una limitación del portal
 como entorno de ejecución: es una regla común y corriente, y le pasaría lo mismo a un usuario interno con una
 regla así. Por eso el nombre del cliente final o del responsable de Crucianelli no se puede leer a través del
 contacto.
@@ -90,11 +85,9 @@ Oficial: [sudo](https://www.odoo.com/documentation/19.0/developer/reference/back
 
 ## Campos related
 
-Un campo **related** copia el valor de un campo de otro registro siguiendo una relación:
-
-```python
-cliente_nombre = fields.Char(related='cliente_id.name', string='Nombre del Cliente')
-```
+Un campo **related** copia el valor de un campo de otro registro siguiendo una relación. Por ejemplo,
+`cliente_nombre` de la máquina ([`models/pv_maquina.py`](../models/pv_maquina.py)) copia el nombre del contacto
+que está en `cliente_id`.
 
 Por defecto Odoo los **calcula como superusuario**, no los guarda en la base y son **de solo lectura**. En la
 práctica:

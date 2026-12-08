@@ -36,6 +36,12 @@ jobs:
           repository: ffunes-cru/concesionarios
           path: concesionarios
 
+      # Dependencia: conexión con SAP común a los módulos (repo público)
+      - uses: actions/checkout@v4
+        with:
+          repository: ffunes-cru/sap_conexion
+          path: sap_conexion
+
       # Odoo y PostgreSQL en contenedores con la red del runner (--network host), y por lo tanto con su DNS:
       # con la red propia de los contenedores de Actions, apt a veces no resolvía los espejos de Ubuntu.
       - name: PostgreSQL
@@ -48,6 +54,7 @@ jobs:
         run: |
           docker run --rm --network host --user root -e DB_PORT -e HTTP_PORT -e POSVENTA_EXIGIR_HYPOTHESIS=1 \
             -v "$GITHUB_WORKSPACE/posventa:/src:ro" -v "$GITHUB_WORKSPACE/concesionarios:/dep/concesionarios:ro" \
+            -v "$GITHUB_WORKSPACE/sap_conexion:/dep/sap_conexion:ro" \
             --entrypoint bash odoo:19.0 -ec '
               # Prueba espejos de Ubuntu de a uno: a veces el DNS de los runners no resuelve algún dominio
               for espejo in http://azure.archive.ubuntu.com/ubuntu/ http://mirrors.edge.kernel.org/ubuntu/ \
@@ -62,16 +69,16 @@ jobs:
               # Sin Chrome y websocket-client, Odoo saltea los tests de navegador sin avisar; Hypothesis, para
               # tests/test_propiedades.py (con POSVENTA_EXIGIR_HYPOTHESIS, si falta el test falla)
               apt-get install -y -qq /tmp/chrome.deb python3-websocket python3-hypothesis > /dev/null
-              mkdir -p /ws/addons && cp -r /src /ws/addons/posventa \
-                && cp -r /dep/concesionarios /ws/addons/concesionarios && chown -R odoo /ws
+              mkdir -p /ws/addons && cp -r /src /ws/addons/posventa && cp -r /dep/sap_conexion /dep/concesionarios /ws/addons/ \
+                && chown -R odoo /ws
               runuser -u odoo -- odoo --addons-path=/ws/addons \
                 --db_host=localhost --db_port="$DB_PORT" --db_user=odoo --db_password=odoo \
                 --http-port="$HTTP_PORT" -d posventa_ci -i posventa \
                 --test-tags=/posventa --stop-after-init --log-level=test
             '
 
-  # Genera el sitio de documentación en modo estricto: falla con un enlace roto entre documentos o un archivo
-  # Python que no se puede leer. No lo publica.
+  # Genera el sitio de documentación con las advertencias como errores (-W): falla con un enlace roto entre
+  # documentos o un archivo Python que no se puede leer. La publicación en GitHub Pages es docs.yml, solo desde master.
   documentacion:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -80,11 +87,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install -q -r scripts/mkdocs_requisitos.txt
-      - run: mkdocs build
-        env:
-          NO_MKDOCS_2_WARNING: '1'
-          DISABLE_MKDOCS_2_WARNING: 'true'
+      - name: Graphviz y paquetes de Sphinx
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq graphviz > /dev/null
+          pip install -q -r docs/requirements.txt
+      - run: sphinx-build -W --keep-going docs docs/_build/html
 
   staging:
     needs: tests

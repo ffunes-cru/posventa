@@ -26,6 +26,7 @@ Módulo para la gestión integral de reclamos de posventa:
         'board',
         'portal',
         'concesionarios',
+        'sap_conexion',
     ],
     'data': [
         # Security

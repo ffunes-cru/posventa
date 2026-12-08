@@ -1,25 +1,15 @@
 # Part of Crucianelli Posventa Module
 from datetime import date
-from unittest.mock import patch
-
-import requests
 
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import tagged
 
-from ..tools import sap
+from odoo.addons.sap_conexion.tests.common import configurar, simular
+
+from ..models.pv_sap import SERVICIO
 from .common import TestPosventaCommon
 
 CODIGO_A, CODIGO_B = '0030000111', '0030000222'
-
-
-class _Respuesta:
-    def __init__(self, filas, status_code=200):
-        self.status_code = status_code
-        self._filas = filas
-
-    def json(self):
-        return {'value': self._filas}
 
 
 @tagged('post_install', '-at_install')
@@ -31,16 +21,12 @@ class TestSap(TestPosventaCommon):
         super().setUpClass()
         cls.concesionario_a.codigo_sap = '30000111'
         cls.concesionario_b.codigo_sap = CODIGO_B
-        parametros = cls.env['ir.config_parameter'].sudo()
-        for clave, valor in ((sap.PARAM_URL, 'https://sap.example.com/'), (sap.PARAM_MANDANTE, '110'),
-                             (sap.PARAM_USUARIO, 'tecnico'), (sap.PARAM_CLAVE, 'secreto')):
-            parametros.set_param(clave, valor)
-        cls.Consulta = cls.env['pv.sap.consulta']
+        configurar(cls.env)
+        cls.Consulta = cls.env['pv.sap']
+        cls.Registro = cls.env['sap.consulta']
 
     def _sap(self, filas=(), status_code=200, error=None):
-        """Simula la respuesta de SAP; el mock guarda la URL y los parámetros de cada llamada."""
-        return patch.object(sap.requests, 'get', side_effect=error,
-                            return_value=_Respuesta(list(filas), status_code))
+        return simular(filas, status_code, error)
 
     def _como(self, usuario):
         return self.Consulta.with_user(usuario)
@@ -51,7 +37,7 @@ class TestSap(TestPosventaCommon):
                 desde=date(2026, 1, 1), hasta=date(2026, 3, 1), concesionario=self.concesionario_b)
         self.assertEqual([f['Pedido'] for f in filas], ['0000000005'])
         url, opciones = get.call_args.args[0], get.call_args.kwargs
-        self.assertEqual(url, 'https://sap.example.com' + sap.RUTA_SERVICIO + 'Pedido')
+        self.assertEqual(url, 'https://sap.example.com' + SERVICIO + 'Pedido')
         self.assertEqual(opciones['params']['$filter'],
                          "FechaCreacion ge 2026-01-01 and FechaCreacion le 2026-03-01 "
                          f"and Concesionario eq '{CODIGO_A}'",
@@ -67,7 +53,7 @@ class TestSap(TestPosventaCommon):
                 {'Posicion': '000020', 'Concesionario': CODIGO_B}]},
             {'Pedido': '0000000006', 'Concesionario': CODIGO_B},
         ]
-        with self._sap(filas_sap), self.assertLogs('odoo.addons.posventa.models.pv_sap_consulta', 'WARNING'):
+        with self._sap(filas_sap), self.assertLogs('odoo.addons.sap_conexion.models.sap_consulta', 'WARNING'):
             filas = self._como(self.user_concesionario_a)._buscar_pedidos()
         self.assertEqual([f['Pedido'] for f in filas], ['0000000005'])
         self.assertEqual([p['Posicion'] for p in filas[0]['_Posicion']], ['000010'])
@@ -113,47 +99,28 @@ class TestSap(TestPosventaCommon):
             with self.assertRaisesRegex(UserError, 'posterior'):
                 consulta._buscar_pedidos(desde=date(2026, 2, 1), hasta=date(2026, 1, 1))
         get.assert_not_called()
-        self.assertEqual(sap.literal("O'Higgins"), "'O''Higgins'")
         with self.assertRaises(ValueError):
-            sap.filtro([("Pedido eq '1' or Concesionario", 'eq', 'x')])
+            consulta._consultar('Cliente', [])
 
     def test_07_registro_de_consultas(self):
         with self._sap([{'Pedido': '0000000005', 'Concesionario': CODIGO_A}]):
             self._como(self.user_concesionario_a)._buscar_pedidos(numero='5')
-        registro = self.Consulta.search([], limit=1)
+        registro = self.Registro.search([], limit=1)
         self.assertEqual(registro.create_uid, self.user_concesionario_a)
         self.assertEqual(registro.concesionario_id, self.concesionario_a)
-        self.assertEqual((registro.entidad, registro.cantidad), ('Pedido', 1))
+        self.assertEqual((registro.origen, registro.entidad, registro.cantidad), ('posventa', 'Pedido', 1))
         self.assertIn(CODIGO_A, registro.criterio)
         self.assertNotIn('secreto', registro.criterio)
         with self.assertRaises(AccessError):
-            self.Consulta.with_user(self.user_staff).search([])
+            self.Registro.with_user(self.user_staff).search([])
         with self.assertRaises(AccessError):
-            self.Consulta.with_user(self.user_concesionario_a).search([])
-
-    def test_08_errores_de_sap_sin_credenciales_en_el_mensaje(self):
-        cliente = sap.SapPosventa.desde_ajustes(self.env)
-        casos = (
-            (dict(status_code=401), 'rechazó el usuario'),
-            (dict(status_code=500), 'código 500'),
-            (dict(error=requests.exceptions.ConnectTimeout()), 'no respondió'),
-            (dict(error=requests.exceptions.SSLError()), 'certificado'),
-            (dict(error=requests.exceptions.ConnectionError('tecnico:secreto@sap')), 'No se pudo conectar'),
-        )
-        for respuesta, mensaje in casos:
-            with self._sap(**respuesta), self.assertRaisesRegex(sap.SapError, mensaje) as error:
-                cliente.verificar()
-            self.assertNotIn('secreto', str(error.exception))
-        with self.assertRaisesRegex(sap.SapError, 'https'):
-            sap.SapPosventa('http://sap.example.com', '110', 'tecnico', 'secreto').verificar()
-        with self.assertRaisesRegex(sap.SapError, 'Falta configurar'):
-            sap.SapPosventa('', '', '', '').verificar()
+            self.Registro.with_user(self.user_concesionario_a).search([])
 
     def test_08b_un_error_de_sap_se_muestra_al_usuario(self):
         with self._sap(status_code=401), self.assertLogs(level='WARNING'), \
                 self.assertRaisesRegex(UserError, 'rechazó el usuario'):
             self._como(self.user_concesionario_a)._buscar_pedidos()
-        self.assertFalse(self.Consulta.search([]), 'una consulta fallida no accedió a datos: no se registra')
+        self.assertFalse(self.Registro.search([]), 'una consulta fallida no accedió a datos: no se registra')
 
     def test_09_codigo_sap_valido_y_unico(self):
         self.assertEqual(self.concesionario_a._codigo_sap_completo(), CODIGO_A)
@@ -162,10 +129,7 @@ class TestSap(TestPosventaCommon):
         with self.assertRaisesRegex(ValidationError, 'ya lo tiene'):
             self.concesionario_a.codigo_sap = '30000222'
 
-    def test_10_probar_conexion_desde_ajustes(self):
-        ajustes = self.env['res.config.settings'].create({
-            'pv_sap_url': 'https://sap.example.com', 'pv_sap_usuario': 'tecnico', 'pv_sap_clave': 'secreto'})
-        with self._sap([]):
-            self.assertEqual(ajustes.action_pv_probar_sap()['params']['type'], 'success')
-        with self._sap(status_code=403):
-            self.assertEqual(ajustes.action_pv_probar_sap()['params']['type'], 'danger')
+    def test_10_el_admin_de_posventa_ve_solo_el_registro_de_posventa(self):
+        self.Registro.create([{'origen': 'posventa', 'entidad': 'Pedido'}, {'origen': 'otro', 'entidad': 'X'}])
+        self.assertEqual(self.Registro.with_user(self.user_admin).search([]).mapped('origen'), ['posventa'])
+        self.assertIn(('Posventa', SERVICIO, 'Aviso'), self.Registro._pruebas_de_conexion())

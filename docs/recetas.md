@@ -1,19 +1,12 @@
 # Recetas
 
 Cambios habituales, paso a paso. Al terminar cualquiera: correr los tests, regenerar
-[la referencia](referencia.md) (comando en [Operación](operacion.md#comandos-frecuentes)) y commitear todo junto.
+[la referencia](referencia.md) (comando en [Herramientas](herramientas.md#comandos-frecuentes)) y commitear todo junto.
 
 ## Cambios que no requieren programar
 
-Todo esto se hace desde el backend con el usuario Administrador de Posventa:
-
-- **Nuevo sistema, subsistema o problema del catálogo Post-PM:** Posventa → Configuración → Sistemas,
-  Subsistemas o Problemas Catalogados.
-- **Pregunta extra para los reclamos de un subsistema:** en el subsistema, pestaña *Campos Adicionales*.
-  Tipos: texto, número, selección (opciones separadas por `|`) y sí/no. Aparece sola en el asistente del portal.
-- **Tipo de desvío (Pre-PM) o motivo de rechazo / sin cobertura:** Posventa → Configuración → Tipos de Desvío o
-  Motivos de Rechazo.
-- **Plazos de certificados, Google Drive y límites de subida:** Posventa → Configuración → Ajustes.
+Catálogos, preguntas adicionales de un subsistema, plazos y límites se cambian desde la pantalla. Ver
+[Administración](administracion/index.md).
 
 ## Cambiar el texto de los correos
 
@@ -66,17 +59,17 @@ Los crons están en `data/ir_cron_data.xml` con `noupdate="1"`: en bases ya inst
 aplica**. Además de cambiar el XML, agregar un [script de migración](odoo.md#scripts-de-migración) que actualice el registro (ejemplo en
 `migrations/19.0.1.1.0/post-migrate.py`) y subir la versión del módulo.
 
+## Cambiar el nombre o los íconos de la app del celular
+
+La configuración está en `static/src/app/manifest.webmanifest` (nombre, colores, página de inicio) y los íconos en
+`static/src/img/app/`, generados a partir de `static/description/icon.svg`. El layout es `portal_app_layout`, en
+`views/portal_templates.xml`.
+
 ## Reproducir un error en un test
 
 Antes de corregir un error, conviene reproducirlo en un [test](odoo.md#tests): queda probado que se corrigió y que no vuelve.
-
-```python
-# tests/test_portal.py
-def test_xx_cliente_de_otra_empresa(self):
-    self.maquina_a.cliente_id = self.cliente_final        # contacto que no es de la empresa del concesionario
-    self.authenticate('concesionario_a', 'concesionario_a')
-    self.assertIn('Productor Juan Perez', self.url_open('/my/posventa/maquinas').text)
-```
+Tomar como modelo un test parecido de [`tests/test_portal.py`](../tests/test_portal.py): cambia un dato, entra como
+un concesionario y comprueba qué muestra la página.
 
 `tests/common.py` ya crea dos concesionarios con sus usuarios portal (`concesionario_a`, `concesionario_b`),
 un Staff (`staff_pv`), un Admin (`admin_pv`), un cliente final y un catálogo mínimo. Correrlo con
