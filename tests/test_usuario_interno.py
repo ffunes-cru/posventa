@@ -15,7 +15,7 @@ class TestUsuarioInterno(TestPosventaCommon, HttpCase):
         super().setUpClass()
         # Usuario interno suelto, como el que un concesionario ya usa en otra app: todavía sin concesionario
         cls.interno = cls._crear_usuario('interno_a', [cls.group_internal])
-        cls.concesionario_a.with_user(cls.user_admin)._agregar_usuario_interno(cls.interno)
+        cls.concesionario_a.with_user(cls.user_admin)._pv_agregar_usuario_interno(cls.interno)
         cls.maquina_a = cls._crear_maquina('OF-INT-A', cls.concesionario_a)
         cls.maquina_b = cls._crear_maquina('OF-INT-B', cls.concesionario_b)
         cls.ticket_a = cls.env['pv.ticket'].with_user(cls.interno).create({
@@ -41,32 +41,32 @@ class TestUsuarioInterno(TestPosventaCommon, HttpCase):
         self.assertEqual(self.interno.partner_id.parent_id, self.partner_conc_a)
         self.assertTrue(self.interno.has_group('posventa.group_pv_concesionario'))
         self.assertFalse(self.interno.share, 'Sigue siendo un usuario interno')
-        self.assertTrue(self.concesionario_a._is_member(self.interno))
+        self.assertTrue(self.concesionario_a._pv_opera(self.interno))
         # Repetirlo no cambia nada
-        self.concesionario_a.with_user(self.user_admin)._agregar_usuario_interno(self.interno)
+        self.concesionario_a.with_user(self.user_admin)._pv_agregar_usuario_interno(self.interno)
 
     def test_02_validaciones_al_sumar(self):
-        sumar_a = self.concesionario_a.with_user(self.user_admin)._agregar_usuario_interno
+        sumar_a = self.concesionario_a.with_user(self.user_admin)._pv_agregar_usuario_interno
         with self.assertRaises(UserError):  # usuario portal: va por "Gestionar acceso al portal"
             sumar_a(self.user_concesionario_b)
         with self.assertRaises(UserError):  # personal de posventa
             sumar_a(self.user_staff)
         with self.assertRaises(UserError):  # ya es de otro concesionario
-            self.concesionario_b.with_user(self.user_admin)._agregar_usuario_interno(self.interno)
+            self.concesionario_b.with_user(self.user_admin)._pv_agregar_usuario_interno(self.interno)
         otra_empresa = self.env['res.partner'].create({'name': 'Otra Empresa', 'is_company': True})
         ajeno = self._crear_usuario('interno_ajeno', [self.group_internal])
         ajeno.partner_id.parent_id = otra_empresa
         with self.assertRaises(UserError):  # su contacto depende de una empresa que no es un concesionario
             sumar_a(ajeno)
         with self.assertRaises(AccessError):
-            self.concesionario_a.with_user(self.user_staff)._agregar_usuario_interno(ajeno)
+            self.concesionario_a.with_user(self.user_staff)._pv_agregar_usuario_interno(ajeno)
 
     def test_03_asistente(self):
         nuevo = self._crear_usuario('interno_b', [self.group_internal])
-        accion = self.concesionario_b.with_user(self.user_admin).action_sumar_usuario_interno()
+        accion = self.concesionario_b.with_user(self.user_admin).action_pv_sumar_usuario_interno()
         self.env['pv.concesionario.usuario.wizard'].with_user(self.user_admin).with_context(accion['context']).create(
             {'usuario_id': nuevo.id}).action_agregar()
-        self.assertTrue(self.concesionario_b._is_member(nuevo))
+        self.assertTrue(self.concesionario_b._pv_opera(nuevo))
 
     # --- Aislamiento: igual que un usuario portal ---
     def test_10_ve_solo_lo_de_su_concesionario(self):

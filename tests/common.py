@@ -18,16 +18,14 @@ class TestPosventaCommon(TransactionCase):
         cls.group_internal = cls.env.ref('base.group_user')
         cls.group_portal = cls.env.ref('base.group_portal')
 
-        # Concesionarios: empresa + usuario portal que es contacto de la empresa
-        cls.partner_conc_a = cls.env['res.partner'].create({'name': 'Agro A S.A.', 'is_company': True})
-        cls.concesionario_a = cls.env['pv.concesionario'].create({
-            'name': 'Concesionario A (Rosario)', 'partner_id': cls.partner_conc_a.id,
+        # Concesionarios: la empresa marcada como concesionario + usuario portal que es contacto de la empresa
+        cls.concesionario_a = cls.partner_conc_a = cls.env['res.partner'].create({
+            'name': 'Concesionario A (Rosario)', 'is_company': True, 'es_concesionario': True,
         })
         cls.user_concesionario_a = cls._crear_usuario_concesionario('concesionario_a', cls.partner_conc_a)
 
-        cls.partner_conc_b = cls.env['res.partner'].create({'name': 'Agro B S.A.', 'is_company': True})
-        cls.concesionario_b = cls.env['pv.concesionario'].create({
-            'name': 'Concesionario B (Córdoba)', 'partner_id': cls.partner_conc_b.id,
+        cls.concesionario_b = cls.partner_conc_b = cls.env['res.partner'].create({
+            'name': 'Concesionario B (Córdoba)', 'is_company': True, 'es_concesionario': True,
         })
         cls.user_concesionario_b = cls._crear_usuario_concesionario('concesionario_b', cls.partner_conc_b)
 

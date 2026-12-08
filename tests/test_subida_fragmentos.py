@@ -121,7 +121,7 @@ class TestSubidaFragmentos(TestPosventaCommon):
 
     def test_usuario_que_no_pertenece_al_concesionario(self):
         """Segundo control, por si una regla de registro dejara pasar a alguien que no es del concesionario."""
-        with patch('odoo.addons.posventa.models.pv_concesionario.PvConcesionario._is_member', return_value=False):
+        with patch('odoo.addons.posventa.models.res_partner.ResPartner._pv_opera', return_value=False):
             self._assertError(self._subir(), 403, 'Acceso denegado')
 
     def test_staff_sube_a_reclamos_enviados(self):

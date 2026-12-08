@@ -112,7 +112,7 @@ class TestSecurityAccess(TestPosventaCommon):
         # Create a contact partner under concesionario_a's company partner
         contact_partner = self.env['res.partner'].create({
             'name': 'Operador Juan Perez',
-            'parent_id': self.concesionario_a.partner_id.id,
+            'parent_id': self.concesionario_a.id,
             'is_company': False,
             'email': 'juan.perez@concesionarioa.com',
         })
@@ -125,7 +125,7 @@ class TestSecurityAccess(TestPosventaCommon):
         })
 
         # Test resolving concesionario for user
-        concesionario = self.env['pv.concesionario']._get_concesionario_for_user(user_contact)
+        concesionario = self.env['res.partner']._pv_concesionario_del_usuario(user_contact)
         self.assertEqual(concesionario, self.concesionario_a)
 
         # Contact user sees machine A but not machine B
@@ -146,7 +146,7 @@ class TestSecurityAccess(TestPosventaCommon):
         contacto = self.env['res.partner'].create({
             'name': 'Nuevo Operador', 'email': 'nuevo.operador@example.com', 'parent_id': self.partner_conc_a.id,
         })
-        action = self.concesionario_a.with_user(self.user_admin).action_gestionar_acceso_portal()
+        action = self.concesionario_a.with_user(self.user_admin).action_pv_gestionar_acceso_portal()
         wizard = self.env['portal.wizard'].browse(action['res_id'])
         linea = wizard.user_ids.filtered(lambda u: u.partner_id == contacto)
         linea.with_user(self.user_admin).action_grant_access()
@@ -154,7 +154,7 @@ class TestSecurityAccess(TestPosventaCommon):
         usuario = contacto.user_ids
         self.assertTrue(usuario.share)
         self.assertIn(self.group_concesionario, usuario.all_group_ids)
-        self.assertEqual(self.env['pv.concesionario']._get_concesionario_for_user(usuario), self.concesionario_a)
+        self.assertEqual(self.env['res.partner']._pv_concesionario_del_usuario(usuario), self.concesionario_a)
 
         # Un contacto que no es de un concesionario no recibe el rol
         cliente = self.env['res.partner'].create({'name': 'Cliente Portal', 'email': 'cliente@example.com'})
@@ -175,7 +175,7 @@ class TestSecurityAccess(TestPosventaCommon):
         contacto = self.env['res.partner'].create({
             'name': 'Operador Nuevo', 'email': 'Repetido@example.com', 'parent_id': self.partner_conc_a.id,
         })
-        action = self.concesionario_a.with_user(self.user_admin).action_gestionar_acceso_portal()
+        action = self.concesionario_a.with_user(self.user_admin).action_pv_gestionar_acceso_portal()
         linea = self.env['portal.wizard'].browse(action['res_id']).user_ids.filtered(lambda u: u.partner_id == contacto)
         # Odoo oculta "Otorgar acceso": el detalle sale del ícono rojo / botón "¿Quién lo usa?"
         self.assertEqual(linea.email_state, 'exist')
