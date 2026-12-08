@@ -513,6 +513,50 @@ def _escapar(texto):
     return '\n'.join(lineas)
 
 
+# Marcas de Doxygen que algunos módulos usan en los docstrings → cómo se muestran
+MARCA = re.compile(r'^\s*[@\\](\w+)\b[ \t]*(.*)$')
+MARCAS_CON_NOMBRE = {'param': 'Parámetros', 'throws': 'Lanza', 'raises': 'Lanza', 'exception': 'Lanza'}
+MARCAS_SIMPLES = {
+    'return': 'Devuelve', 'returns': 'Devuelve', 'note': 'Nota', 'warning': 'Atención', 'bug': 'Error conocido',
+    'todo': 'Pendiente', 'see': 'Ver también', 'sa': 'Ver también', 'pre': 'Antes', 'post': 'Después',
+}
+MARCAS_SIN_TEXTO = {'file', 'brief', 'details'}
+
+
+def _doc(texto):
+    """Docstring listo para la página: escapa lo que parece HTML y ordena las marcas de Doxygen.
+
+    `@file` y `@brief` se quitan (queda su texto), `@param nombre texto` pasa a una lista de parámetros y
+    `@return`, `@throws`, `@note`… a un renglón con su título. Las líneas que siguen a una marca son suyas.
+    """
+    libres, parametros, otras, actual = [], defaultdict(list), [], None
+    for linea in texto.splitlines():
+        marca = MARCA.match(linea)
+        nombre = marca.group(1).lower() if marca else None
+        if nombre in MARCAS_SIN_TEXTO:
+            actual = None
+            if marca.group(2):
+                libres.append(marca.group(2))
+        elif nombre in MARCAS_CON_NOMBRE:
+            que, _espacio, resto = marca.group(2).partition(' ')
+            actual = [f'`{que}`: {resto}'.rstrip(': ') if que else resto]
+            parametros[MARCAS_CON_NOMBRE[nombre]].append(actual)
+        elif nombre in MARCAS_SIMPLES:
+            actual = [marca.group(2)]
+            otras.append((MARCAS_SIMPLES[nombre], actual))
+        elif actual is not None and linea.strip():
+            actual.append(linea.strip())
+        else:
+            actual = None
+            libres.append(linea)
+    partes = [_escapar('\n'.join(libres).strip())]
+    for titulo, items in parametros.items():
+        partes.append(f'**{titulo}**\n\n' + '\n'.join(f'- {_escapar(" ".join(item))}' for item in items))
+    for titulo, item in otras:
+        partes.append(f'**{titulo}:** {_escapar(" ".join(item))}')
+    return '\n\n'.join(parte for parte in partes if parte)
+
+
 def _cita(texto):
     return texto.replace('\\', '\\\\').replace('"', '\\"')
 
@@ -579,7 +623,7 @@ class Escritor:
         if visibles:
             partes += [' · '.join(f'`@{d}`' for d in visibles), '']
         if funcion.doc:
-            partes += [_escapar(funcion.doc), '']
+            partes += [_doc(funcion.doc), '']
         partes.append(self.grafo(funcion))
         desde = min([nodo.lineno, *[d.lineno for d in nodo.decorator_list]])
         partes += [
@@ -594,7 +638,7 @@ class Escritor:
     def modulo(self, modulo):
         partes = [f'# `{modulo.ruta}`', '', '```{py:module} ' + modulo.nombre, '```', '']
         if modulo.doc:
-            partes += [_escapar(modulo.doc), '']
+            partes += [_doc(modulo.doc), '']
         if self.repo:
             partes += [f'[Ver el archivo en GitHub]({self.repo}/blob/{self.rama}/{modulo.ruta})', '']
         for funcion in modulo.funciones:
@@ -608,7 +652,7 @@ class Escritor:
                     if isinstance(t, ast.Name)} else ''
                 partes += [f'Modelo `{clase.modelo}`{extiende}', '']
             if clase.doc:
-                partes += [_escapar(clase.doc), '']
+                partes += [_doc(clase.doc), '']
             for funcion in clase.funciones:
                 partes += self.funcion(funcion, '````')
             partes += ['`````', '']
