@@ -44,6 +44,7 @@ en el servidor de Odoo. La contraseña queda guardada en Odoo y la puede leer qu
 | Quién | Dónde | Qué ve |
 |---|---|---|
 | Concesionario | Portal, **Pedidos** | Sus pedidos de posventa, con posiciones y remitos. |
+| Concesionario | Portal, reclamo, **Ver piezas a devolver** | Los componentes de la orden de servicio que tiene que devolver. |
 | Staff | Reclamo, pestaña **Datos SAP**, **Buscar aviso en SAP** | Los avisos de servicio del concesionario del reclamo. |
 
 **Posventa ‣ Configuración ‣ Consultas a SAP** registra cada consulta que devolvió datos: usuario, concesionario,

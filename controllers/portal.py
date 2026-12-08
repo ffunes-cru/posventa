@@ -332,3 +332,21 @@ class PosventaPortal(CustomerPortal):
         return self._pv_documento_sap(lambda Consulta, n: Consulta._leer_remito(n), entrega,
                                       'posventa.portal_posventa_remito',
                                       lambda remito: {'page_name': 'pv_remito', 'remito': remito})
+
+    @http.route('/my/posventa/orden/<string:numero>', type='http', auth='user', website=True)
+    def portal_posventa_orden(self, numero, **kw):
+        """Piezas a devolver de una orden de servicio. Una orden ajena responde igual que una sin piezas."""
+        if not self._pv_concesionario():
+            return self._pv_render('posventa.portal_sin_concesionario', {})
+        Consulta = request.env['pv.sap.consulta']
+        piezas, error = [], None
+        try:
+            piezas = [Consulta._presentar(fila) for fila in Consulta._leer_piezas_a_devolver(numero)]
+        except ERRORES_DE_NEGOCIO as e:
+            error = e.args[0] if e.args else str(e)
+        return self._pv_render('posventa.portal_posventa_orden', {
+            'page_name': 'pv_orden',
+            'orden': numero.lstrip('0') if numero.isdigit() else '',
+            'piezas': piezas,
+            'error': error,
+        })

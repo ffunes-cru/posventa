@@ -23,6 +23,10 @@
 
     <template id="portal_posventa_migas" name="Posventa: migas de pan">
         <!-- Solo en páginas de detalle: en las secciones principales ya está la navegación -->
+        <ol t-if="page_name == 'pv_orden'" class="breadcrumb small mb-2">
+            <li class="breadcrumb-item"><a href="/my/posventa/tickets">Reclamos</a></li>
+            <li class="breadcrumb-item active">Orden <t t-out="orden"/></li>
+        </ol>
         <ol t-if="page_name in ('pv_pedido', 'pv_remito')" class="breadcrumb small mb-2">
             <li class="breadcrumb-item"><a href="/my/posventa/pedidos">Pedidos</a></li>
             <li t-if="page_name == 'pv_pedido'" class="breadcrumb-item active" t-out="pedido.get('Pedido')"/>
@@ -68,7 +72,7 @@
         <t t-set="secciones" t-value="[
             ('/my/posventa', 'fa-home', 'Inicio', ('pv_home',)),
             ('/my/posventa/maquinas', 'fa-cogs', 'Máquinas', ('pv_maquinas', 'pv_maquina', 'pv_ticket_nuevo', 'pv_certificado_nuevo')),
-            ('/my/posventa/tickets', 'fa-ticket', 'Reclamos', ('pv_tickets', 'pv_ticket')),
+            ('/my/posventa/tickets', 'fa-ticket', 'Reclamos', ('pv_tickets', 'pv_ticket', 'pv_orden')),
             ('/my/posventa/certificados', 'fa-file-text-o', 'Certificados', ('pv_certificados',)),
             ('/my/posventa/pedidos', 'fa-truck', 'Pedidos', ('pv_pedidos', 'pv_pedido', 'pv_remito')),
         ]"/>
@@ -534,7 +538,9 @@
                         <h6 class="text-muted mt-3">Datos de SAP</h6>
                         <div class="d-flex flex-wrap gap-4">
                             <div t-if="ticket.sap_numero_aviso">Aviso: <strong t-out="ticket.sap_numero_aviso"/></div>
-                            <div t-if="ticket.sap_numero_orden">Orden: <strong t-out="ticket.sap_numero_orden"/></div>
+                            <div t-if="ticket.sap_numero_orden">Orden: <strong t-out="ticket.sap_numero_orden"/>
+                                <a t-if="ticket.sap_numero_orden.isdigit()" t-attf-href="/my/posventa/orden/#{ticket.sap_numero_orden}" class="small ms-1">Ver piezas a devolver</a>
+                            </div>
                             <div t-if="ticket.sap_numero_pedido">Pedido:
                                 <a t-if="ticket.sap_numero_pedido.isdigit()" t-attf-href="/my/posventa/pedido/#{ticket.sap_numero_pedido}" class="fw-bold" t-out="ticket.sap_numero_pedido"/>
                                 <strong t-else="" t-out="ticket.sap_numero_pedido"/>
@@ -710,6 +716,23 @@
                             <a t-attf-href="/my/posventa/pedido/#{numero_pedido}">Ver pedido <t t-out="numero_pedido"/></a>
                         </t>
                     </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="portal_posventa_orden" name="Posventa: piezas a devolver de una orden">
+        <t t-call="posventa.portal_layout_posventa">
+            <t t-set="titulo" t-value="'Orden %s' % orden"/>
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Piezas a devolver</h5>
+                    <div t-if="error" class="alert alert-danger mb-0" role="alert" t-out="error"/>
+                    <div t-elif="not piezas" class="text-muted">La orden no tiene piezas a devolver.</div>
+                    <t t-else="" t-call="posventa.portal_sap_posiciones">
+                        <t t-set="posiciones" t-value="piezas"/>
+                        <t t-set="con_estado" t-value="False"/>
+                    </t>
                 </div>
             </div>
         </t>
