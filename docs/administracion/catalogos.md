@@ -1,0 +1,24 @@
+# Mantener los catálogos
+
+Los catálogos son las listas que el concesionario elige al cargar un reclamo y las que usa el Staff al
+resolverlo. Los mantiene el Administrador de Posventa desde **Posventa ‣ Configuración**, sin programar.
+
+| Para cambiar | Menú |
+|---|---|
+| Sistemas, subsistemas y problemas de los reclamos Post-PM | **Sistemas**, **Subsistemas**, **Problemas Catalogados** |
+| Tipos de desvío de los reclamos Pre-PM | **Tipos de Desvío** |
+| Motivos de rechazo y de falta de cobertura | **Motivos de Rechazo** |
+
+## Agregar una pregunta a los reclamos de un subsistema
+
+1. Abrir el subsistema en **Posventa ‣ Configuración ‣ Subsistemas**.
+2. En la pestaña **Campos Adicionales**, agregar una línea con el nombre de la pregunta.
+3. Elegir el tipo: texto, número, selección o sí/no. En una selección, escribir las opciones separadas por `|`.
+4. Guardar.
+
+La pregunta aparece sola en el formulario de reclamo del portal cuando el concesionario elige ese subsistema.
+
+:::{note}
+Los textos de los correos no se cambian desde la pantalla: se pierden en la siguiente actualización. Ver
+[Recetas](../recetas.md#cambiar-el-texto-de-los-correos).
+:::

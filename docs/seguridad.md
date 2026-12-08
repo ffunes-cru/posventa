@@ -32,38 +32,15 @@ La tabla completa de permisos por modelo y de reglas está en la [referencia gen
 ## Pertenencia a un concesionario
 
 Un usuario pertenece a un concesionario si su contacto **es** la empresa del concesionario o **es un contacto
-de esa empresa** (campo *Empresa* del contacto). Está definido en un solo lugar en Python,
-`pv.concesionario._get_by_contact()`, y repetido en el dominio de cada regla de `security/pv_security.xml`:
+de esa empresa** (campo *Empresa* del contacto). Está definido en un solo lugar en Python, `_get_by_contact()`
+de [`models/pv_concesionario.py`](../models/pv_concesionario.py), y repetido en el dominio de cada regla de
+[`security/pv_security.xml`](../security/pv_security.xml). Si se cambia uno, hay que cambiar el otro.
 
-```python
-[('concesionario_id.partner_id', 'in', [user.partner_id.id, user.partner_id.commercial_partner_id.id])]
-```
-
-Si se cambia uno, hay que cambiar el otro.
-
-**Dar acceso a un empleado del concesionario:** en el backend, abrir el concesionario → botón *Gestionar acceso
-al portal* → marcar el contacto → *Otorgar acceso*. El contacto recibe el correo de invitación y queda en los
-grupos Portal y Concesionario (`wizard/portal_wizard.py`). Si la persona no figura, primero crearla como
-contacto de la empresa del concesionario.
-
-**Sumar a alguien que ya tiene un usuario interno** (por ejemplo, el que el concesionario usa para cotizar): abrir
-el concesionario → *Sumar Usuario Interno* → elegir el usuario. Su contacto pasa a depender de la empresa del
-concesionario y recibe el rol Concesionario (`pv.concesionario._agregar_usuario_interno()`). No se suma a quien es
-Staff de Posventa, a quien ya es de otro concesionario ni a quien tiene el contacto en otra empresa. Ver
-[Concesionario con usuario interno](#concesionario-con-usuario-interno).
-
-**Correo ya usado (ícono rojo en la línea del contacto):** en Odoo cada usuario entra con su correo como login, y no puede
-haber dos usuarios con el mismo, aunque uno esté archivado. Si el correo del contacto ya es el login de otro
-usuario, el asistente de Odoo oculta *Otorgar acceso* y muestra un ícono rojo. El ícono, o el botón *¿Quién lo
-usa?* que agrega posventa (`wizard/portal_wizard_views.xml`), dice qué usuario lo tiene: nombre, si es interno,
-portal o está archivado, de qué contacto es y de qué concesionario. La validación es de Odoo (módulo `portal`,
-`_assert_user_email_uniqueness`); posventa solo amplía el mensaje. Casos habituales:
-
-- **La misma persona cargada dos veces** (por ejemplo, en dos concesionarios o como contacto suelto): dar el acceso
-  desde el contacto que ya tiene el usuario o, si el usuario está archivado, reactivarlo (Ajustes → Usuarios,
-  filtro *Archivados*) y corregir su empresa.
-- **Un correo personal compartido**, o el de alguien de Crucianelli que ya es usuario interno: cargarle al
-  contacto otro correo.
+Los pasos para invitar a una persona, sumar un usuario interno o resolver un correo repetido están en
+[Dar acceso a un concesionario](administracion/concesionarios.md). En el código: la invitación amplía el asistente
+de Odoo en [`wizard/portal_wizard.py`](../wizard/portal_wizard.py), y el alta de un usuario interno es
+`_agregar_usuario_interno()` de [`models/pv_concesionario.py`](../models/pv_concesionario.py). La validación del
+correo repetido es de Odoo (módulo `portal`); posventa solo amplía el mensaje.
 
 ## Lo que ve cada uno
 
@@ -115,13 +92,8 @@ de Crucianelli de un reclamo. Leerlos a través del contacto (`maquina.cliente_i
 Estos registros están restringidos. ... no tiene acceso 'leer' a: - Contacto (res.partner)
 ```
 
-La solución es un [campo *related*](odoo.md#campos-related) de texto en el modelo propio:
-
-```python
-cliente_nombre = fields.Char(related='cliente_id.name', string='Nombre del Cliente')
-```
-
-Odoo calcula los campos *related* como superusuario y los deja de solo lectura. El concesionario obtiene **solo
+La solución es un [campo *related*](odoo.md#campos-related) de texto en el modelo propio, como `cliente_nombre`
+en [`models/pv_maquina.py`](../models/pv_maquina.py). Odoo calcula los campos *related* como superusuario y los deja de solo lectura. El concesionario obtiene **solo
 ese texto**: no ve el contacto ni sus otros datos (email, teléfono, dirección), no puede abrirlo ni modificarlo.
 Existen `cliente_nombre` (máquina), `operador_nombre` y `responsable_nombre` (reclamo).
 
@@ -163,7 +135,7 @@ Odoo con el ámbito `posventa.api` (`models/pv_api_clave.py`):
 - **No sirve fuera de esta API.** La API genérica de Odoo (`/json/2`) y XML-RPC piden una clave sin ámbito y la
   rechazan. Al revés tampoco: una clave general de Odoo no entra a la API de posventa.
 - **Solo la genera y la revoca el Administrador de Posventa**, desde la ficha del concesionario
-  ([Operación](operacion.md#claves-de-la-api)). Siempre vence (máximo 365 días).
+  ([Generar una clave de la API](administracion/claves_api.md)). Siempre vence (máximo 365 días).
 - **No se guarda.** Odoo guarda su hash; `pv.api.clave` guarda de qué concesionario y usuario es, sus primeros
   caracteres y el vencimiento. Se muestra una sola vez, al generarla.
 - **Deja de servir** si vence, se revoca, se desactiva el usuario o el usuario pasa a otro concesionario.
