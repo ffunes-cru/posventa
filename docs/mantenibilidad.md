@@ -68,7 +68,7 @@ secuencia de certificados) está en A–C y los tests lo recorren casi entero:
 | `pv.ticket.action_enviar_ticket` | El concesionario envía el reclamo | 7 | 85 % |
 | `pv.ticket._check_write_permitido` | Qué campo puede cambiar quién y en qué estado | 12 | 93 % |
 | `pv.ticket.create` | Alta del reclamo (concesionario, certificado, tipo) | 9 | 100 % |
-| `pv.concesionario._is_member`, `_get_concesionario_for_user` | Pertenencia del usuario al concesionario | 1–2 | 100 % |
+| `res.partner._pv_opera`, `_pv_concesionario_del_usuario` | Concesionario con el que opera el usuario | 1–2 | 100 % |
 | `pv.certificado._es_vigente_para_reclamos` | Si un certificado habilita reclamos | 4 | 100 % |
 | `pv.certificado._check_secuencia` | FRU → FEU → CPM | 15 | 84 % |
 | `pv.ticket._check_clasificacion` | Sistema, subsistema, problema y hectáreas | 15 | 89 % |

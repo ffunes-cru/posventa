@@ -26,9 +26,9 @@ normal del reclamo; los mayores, como archivo pesado.
 Para que el sistema de un concesionario use la API (`/posventa/api/v1/...`,
 [Seguridad](seguridad.md#api-para-los-sistemas-de-los-concesionarios)):
 
-1. El usuario que va a usar el sistema tiene que existir, ser contacto de la empresa del concesionario y tener el
-   rol Concesionario. Conviene crear uno propio para la integración.
-2. Abrir el concesionario → solapa **API** → *Generar Clave de API*. Elegir el usuario, una descripción (qué
+1. El usuario que va a usar el sistema tiene que existir, operar con ese concesionario (ser contacto de la empresa
+   o, si su contacto no es de ningún concesionario, miembro de su equipo de ventas) y tener el rol Concesionario. Conviene crear uno propio para la integración.
+2. Abrir el concesionario → solapa **Posventa** → *Generar Clave de API*. Elegir el usuario, una descripción (qué
    sistema la usa) y en cuántos días vence (90 por defecto, 365 como máximo).
 3. Copiar la clave: **se muestra una sola vez**. Pasarla al concesionario por un medio seguro, nunca por un
    correo o un chat compartido.
@@ -160,7 +160,7 @@ sin importar mayúsculas.
 |---|---|---|
 | `of` | Sí | Orden de fabricación. No puede existir ya ni repetirse en el archivo. |
 | `tipo` | Sí | `pionera`, `gringa`, `drilor`, `plantor` o `mixia`. |
-| `concesionario` | Sí | Nombre de un concesionario cargado en Posventa. |
+| `concesionario` | Sí | Nombre de una empresa marcada *Es Concesionario* (Posventa → Configuración → Concesionarios). |
 | `cliente` | No | Nombre de un contacto de Odoo, igual al cargado salvo mayúsculas. |
 | `ciudad` | No | Texto libre. |
 | `provincia` | No | Provincia argentina. También `CABA` o `Capital Federal`. |
@@ -262,7 +262,7 @@ página propia.
 
 | Síntoma | Causa probable | Qué hacer |
 |---|---|---|
-| El concesionario ve "no está asociado a un concesionario" | Su contacto no tiene como *Empresa* la del concesionario. | Corregir la empresa del contacto. |
+| El concesionario ve "no está asociado a un concesionario" | Su contacto no tiene como *Empresa* la del concesionario (ni es de su equipo de ventas), o la empresa no está marcada *Es Concesionario*. | Corregir la empresa del contacto o marcar la empresa. |
 | "Estos registros están restringidos … Contacto (res.partner)" en el portal | Una página muestra un dato de otra empresa. | Ver [Seguridad](seguridad.md#mostrar-datos-que-el-usuario-no-puede-leer). |
 | No se puede crear un reclamo | Máquina LIBERADA o PENDIENTE, o sin certificado vigente. | Ver el detalle de la máquina en el portal: indica el próximo certificado y su plazo. |
 | Un video queda "Sincronizando" mucho tiempo | Drive sin configurar o sin conexión, o el cron no corre. | Ver el motivo en la pestaña Multimedia del reclamo; *Probar conexión* en Ajustes; revisar que el cron esté activo. |

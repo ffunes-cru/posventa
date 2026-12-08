@@ -31,6 +31,14 @@ El despliegue lo hace un script del repo de infra, que valida el commit (en prod
 un backup de la base si es producción, copia el módulo y lo instala o actualiza. Si falla, restaura la versión
 anterior. Cómo se conecta el CI con el servidor y cómo se configuran sus claves está en el README de ese repo.
 
+## Módulos de los que depende
+
+Posventa necesita el módulo `concesionarios` (el concesionario es la empresa; lo comparte con el cotizador) en el
+`addons_path` del servidor, igual que en los tests del CI. Al actualizar desde una versión anterior a la 2.0.0,
+Odoo lo instala solo y la migración (`migrations/19.0.2.0.0/`) pasa cada `pv.concesionario` a su empresa: revisar
+en el log las líneas que empiezan con `Posventa:`, en especial los avisos (contactos que no son una empresa,
+códigos SAP o nombres que no coinciden con los de la empresa).
+
 ## Primera vez en staging
 
 El primer despliegue instala el módulo y crea la base. Después:
@@ -44,7 +52,8 @@ El primer despliegue instala el módulo y crea la base. Después:
      conexión*. Mientras no esté configurado, los videos se aceptan igual y esperan en el servidor.
 5. Cargar catálogos (sistemas, subsistemas, problemas, tipos de desvío) e importar máquinas desde Excel (ver
    [Operación → Importar máquinas](operacion.md#importar-máquinas-excel)).
-6. Crear los concesionarios y darles acceso al portal (ver [Seguridad](seguridad.md)).
+6. Crear los concesionarios (Posventa → Configuración → Concesionarios: son empresas marcadas *Es Concesionario*)
+   y darles acceso al portal (ver [Seguridad](seguridad.md)).
 
 ## Probar
 

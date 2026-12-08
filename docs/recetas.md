@@ -44,7 +44,7 @@ Hacer el cambio en el XML y actualizar el módulo.
 ## Agregar una página o acción al portal
 
 1. **Lógica en el modelo:** un método público (`action_...`) que valide grupo, pertenencia
-   (`concesionario_id._is_member()`) y estado, y lance `UserError` con un mensaje claro si no corresponde.
+   (`concesionario_id._pv_opera()`) y estado, y lance `UserError` con un mensaje claro si no corresponde.
 2. **Ruta** en `controllers/portal.py`: lectura con `self._pv_get()` (respeta las reglas); escritura con
    `self._pv_accion(url, método, mensaje_ok)`, que muestra el error de negocio como aviso.
 3. **Plantilla** en `views/portal_templates.xml`, dentro de `posventa.portal_layout_posventa`.

@@ -45,7 +45,7 @@ mano: las reglas se cumplen igual. Los tests `test_security_hardening.py` prueba
 | `models/pv_ticket.py` | Reclamo: clasificación, validaciones, permisos por campo y estado, y todas las transiciones de estado. |
 | `models/pv_ticket_multimedia.py` | Archivos pesados de un reclamo, límites de subida y sincronización con Google Drive. |
 | `models/pv_ticket_medida.py` | Medidas de seguimiento y su cron de vencimiento. |
-| `models/pv_concesionario.py` | Concesionario y **definición de pertenencia** (qué usuario pertenece a qué concesionario). |
+| `models/res_partner.py` | El concesionario es la empresa (`res.partner`) del módulo `concesionarios`, que también define la **pertenencia**. Acá: con qué concesionario opera un usuario, contadores, resumen del portal y botones de la ficha. |
 | `models/pv_sistema.py`, `pv_subsistema.py`, `pv_problema.py`, `pv_subsistema_campo.py` | Catálogo técnico para reclamos Post-PM y sus campos adicionales. |
 | `models/pv_tipo_desvio.py`, `pv_tipo_rechazo.py` | Catálogos de tipos de desvío (Pre-PM) y motivos de rechazo / sin cobertura. |
 | `models/pv_dashboard.py` | Tablero del Staff con contadores y T1/T2/T3. |
@@ -119,7 +119,7 @@ dejarlo en borrador para completarlo después.
 
 - **El portal lee como el usuario.** Las páginas no usan `sudo()`: las reglas de registro garantizan que un
   concesionario no vea lo de otro. Cuando hay que mostrar el nombre de algo que el usuario no puede leer (el
-  cliente final, el responsable del Staff), se usa un [campo *related*](odoo.md#campos-related) de texto, como `cliente_nombre`: Odoo los
+  cliente final, el responsable del Staff, otro concesionario), se usa un [campo *related*](odoo.md#campos-related) de texto, como `cliente_nombre`: Odoo los
   calcula como superusuario y solo expone ese texto. Ver [Seguridad](seguridad.md).
 - **El estado del ticket solo cambia con métodos `action_*`.** `write()` rechaza `estado` si no viene de
   `_write_estado()`. Cada acción valida grupo y estado de origen.
