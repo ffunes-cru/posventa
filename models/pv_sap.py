@@ -12,6 +12,9 @@ MAX_DIAS_RANGO = 366
 DIAS_POR_DEFECTO = 90
 # Largo con ceros a la izquierda de cada número de documento en SAP
 LARGO_NUMERO = {'Pedido': 10, 'Entrega': 10, 'Aviso': 12, 'Orden': 12}
+# Piezas a devolver de una orden de servicio: componentes con este almacén y esta clase de movimiento
+ALMACEN_DEVOLUCION = 'GTIA'
+MOVIMIENTO_DEVOLUCION = '262'
 # Campos que SAP devuelve con ceros a la izquierda y se muestran sin ellos
 CAMPOS_NUMERO = {'Pedido', 'Entrega', 'Aviso', 'Orden', 'Concesionario', 'Cliente', 'Posicion', 'PedidoPosicion',
                  'Material'}
@@ -136,6 +139,16 @@ class PvSap(models.AbstractModel):
     def _leer_componentes(self, orden, concesionario=None):
         """Componentes de una orden de servicio."""
         return self._consultar('OrdenComponente', [('Orden', 'eq', self._numero('Orden', orden))], concesionario)
+
+    @api.model
+    def _leer_piezas_a_devolver(self, orden, concesionario=None):
+        """Componentes de una orden de servicio que el concesionario tiene que devolver a fábrica.
+
+        La regla la definió Posventa (issue 16): los de movimiento 262 en el almacén GTIA.
+        """
+        condiciones = [('Orden', 'eq', self._numero('Orden', orden)), ('Almacen', 'eq', ALMACEN_DEVOLUCION),
+                       ('ClaseMovimiento', 'eq', MOVIMIENTO_DEVOLUCION)]
+        return self._consultar('OrdenComponente', condiciones, concesionario)
 
     # --- Presentación ---
     @api.model

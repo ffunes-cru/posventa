@@ -523,15 +523,30 @@ class PvTicket(models.Model):
         }
 
     def action_enviar_datos_sap(self):
-        """Envía al concesionario el mail con los números de SAP del reclamo (aviso, orden y pedido)."""
+        """Envía al concesionario el mail con los números de SAP del reclamo y las piezas a devolver de la orden."""
         self._check_staff()
         self._check_estado(('aceptado', 'cerrado'), _('Los datos de SAP se envían con el reclamo ya aceptado.'))
         template = self.env.ref('posventa.mail_template_ticket_datos_sap')
         for rec in self:
             if not rec._tiene_datos_sap():
                 raise UserError(_('El ticket %s no tiene cargado ningún número de SAP.', rec.name))
-            template.send_mail(rec.id, force_send=True)
-            rec._message_log(body=_('Datos de SAP enviados al concesionario.'))
+            piezas = rec._piezas_a_devolver()
+            template.with_context(pv_piezas=piezas).send_mail(rec.id, force_send=True)
+            rec._message_log(body=_('Datos de SAP enviados al concesionario (%s piezas a devolver).', len(piezas)))
+
+    def _piezas_a_devolver(self):
+        """Piezas a devolver de la orden de servicio del reclamo, leídas de SAP en el momento.
+
+        Si SAP no responde se propaga el error: el mail no sale sin la lista para no dar a entender que no
+        hay nada que devolver.
+        """
+        self.ensure_one()
+        orden = (self.sap_numero_orden or '').strip()
+        if not orden.isdigit():
+            return []
+        Consulta = self.env['pv.sap.consulta']
+        return [Consulta._presentar(fila)
+                for fila in Consulta._leer_piezas_a_devolver(orden, concesionario=self.concesionario_id)]
 
     def _tiene_datos_sap(self):
         self.ensure_one()
