@@ -54,7 +54,9 @@ correo repetido es de Odoo (módulo `portal`); posventa solo amplía el mensaje.
 ## Consultas a SAP
 
 Los pedidos, remitos y avisos de SAP no están en la base de Odoo, así que no los protegen las reglas de
-registro: los protege `pv.sap.consulta`, que es el único camino hacia SAP.
+registro: los protege `pv.sap`, que es el único camino del módulo hacia SAP. La consulta en sí (filtro,
+verificación de cada fila y registro) la hace `sap.consulta`, del módulo `sap_conexion`, que comparten todos
+los módulos que leen de SAP.
 
 - El **código de cliente** por el que se filtra sale del concesionario del usuario (`_get_concesionario_for_user`),
   nunca de un parámetro del navegador. Solo el Staff puede elegir otro concesionario o consultar sin filtro.
@@ -64,7 +66,7 @@ registro: los protege `pv.sap.consulta`, que es el único camino hacia SAP.
 - Los números se validan (solo dígitos) y los valores del filtro se escapan: no se arma la consulta con texto
   libre del usuario.
 - Los métodos de consulta empiezan con guion bajo: no se pueden llamar por RPC. Quien agregue una pantalla
-  nueva tiene que pasar por ellos y no llamar a `tools/sap.py` directamente.
+  nueva tiene que pasar por ellos y no llamar al cliente de `sap_conexion` directamente.
 - Límite de 200 filas y de 366 días por consulta; cada consulta con datos queda registrada.
 
 Las pantallas que consultan son dos, y ninguna arma filtros por su cuenta:

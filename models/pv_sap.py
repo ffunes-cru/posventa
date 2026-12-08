@@ -1,18 +1,15 @@
 # Part of Crucianelli Posventa Module
-import logging
 from datetime import timedelta
 
 from odoo import api, fields, models, _
 from odoo.exceptions import AccessError, UserError
 
-from ..tools import sap
-
-_logger = logging.getLogger(__name__)
-
-MAX_FILAS = 200
+ORIGEN = 'posventa'
+# Servicio OData V4 de posventa en SAP (binding ZAPI_POSVENTA_O4)
+SERVICIO = '/sap/opu/odata4/sap/zapi_posventa_o4/srvd/sap/zsd_posventa/0001/'
+ENTIDADES = ('Aviso', 'Pedido', 'PedidoPosicion', 'Remito', 'RemitoPosicion', 'Orden', 'OrdenComponente')
 MAX_DIAS_RANGO = 366
 DIAS_POR_DEFECTO = 90
-DIAS_DE_REGISTRO = 365
 # Largo con ceros a la izquierda de cada número de documento en SAP
 LARGO_NUMERO = {'Pedido': 10, 'Entrega': 10, 'Aviso': 12, 'Orden': 12}
 # Piezas a devolver de una orden de servicio: componentes con este almacén y esta clase de movimiento
@@ -30,25 +27,29 @@ ESTADOS = {
 }
 
 
-class PvSapConsulta(models.Model):
-    """Consultas de solo lectura a SAP y su registro.
-
-    Es el único camino del módulo hacia SAP. Se registra cada consulta que devolvió datos (quién, qué y cuánto);
-    las que fallan quedan en el log del servidor. La regla de acceso está acá y no en las vistas: el código de
-    cliente con el que se filtra sale del concesionario del usuario, nunca de un parámetro que mande el
-    navegador, y cada fila que devuelve SAP se vuelve a verificar contra ese código.
-
-    Los métodos de consulta empiezan con guion bajo a propósito: no se pueden llamar por RPC.
-    """
-    _name = 'pv.sap.consulta'
-    _description = 'Consulta a SAP'
-    _order = 'create_date desc, id desc'
+class SapConsulta(models.Model):
+    _inherit = 'sap.consulta'
 
     concesionario_id = fields.Many2one('pv.concesionario', string='Concesionario', readonly=True, ondelete='set null',
                                        help='Vacío si la consulta la hizo el Staff sin filtrar por concesionario.')
-    entidad = fields.Char(string='Consulta', readonly=True)
-    criterio = fields.Char(string='Criterio', readonly=True)
-    cantidad = fields.Integer(string='Filas', readonly=True)
+
+    @api.model
+    def _pruebas_de_conexion(self):
+        return super()._pruebas_de_conexion() + [(_('Posventa'), SERVICIO, 'Aviso')]
+
+
+class PvSap(models.AbstractModel):
+    """Consultas de solo lectura de posventa a SAP.
+
+    Es el único camino del módulo hacia SAP. La regla de acceso está acá y no en las vistas: el código de
+    cliente con el que se filtra sale del concesionario del usuario, nunca de un parámetro que mande el
+    navegador. La consulta en sí (filtro, verificación de cada fila y registro) la hace sap.consulta, del
+    módulo sap_conexion.
+
+    Los métodos de consulta empiezan con guion bajo a propósito: no se pueden llamar por RPC.
+    """
+    _name = 'pv.sap'
+    _description = 'Consultas de Posventa a SAP'
 
     # --- Regla de acceso ---
     @api.model
@@ -73,47 +74,16 @@ class PvSapConsulta(models.Model):
 
     @api.model
     def _consultar(self, entidad, condiciones, concesionario=None, **opciones):
-        """Consulta una entidad de SAP con el filtro del concesionario ya puesto y deja el registro.
+        """Consulta una entidad del servicio de posventa, restringida al concesionario del usuario.
 
         @return las filas que son del concesionario (todas, si el Staff consulta sin concesionario).
         """
+        if entidad not in ENTIDADES:
+            raise ValueError(f'Entidad desconocida: {entidad}')
         concesionario, codigo = self._concesionario_de_la_consulta(concesionario)
-        condiciones = list(condiciones)
-        if codigo:
-            condiciones.append(('Concesionario', 'eq', codigo))
-        opciones['limite'] = min(opciones.get('limite') or MAX_FILAS, MAX_FILAS)
-        registro = {
-            'concesionario_id': concesionario.id,
-            'entidad': entidad,
-            'criterio': sap.filtro(condiciones)[:250],
-        }
-        try:
-            filas = sap.SapPosventa.desde_ajustes(self.env).consultar(entidad, condiciones, **opciones)
-        except sap.SapError as error:
-            # No se guarda en la tabla (el error deshace la transacción) y no hubo acceso a datos: va al log
-            _logger.warning('Consulta a SAP fallida (%s, usuario %s): %s', entidad, self.env.uid, error)
-            raise UserError(str(error)) from None
-        if codigo:
-            filas = self._solo_del_concesionario(filas, codigo, entidad)
-        self.sudo().create(dict(registro, cantidad=len(filas)))
-        return filas
-
-    @api.model
-    def _solo_del_concesionario(self, filas, codigo, entidad):
-        """Descarta (y avisa en el log) toda fila, propia o expandida, que no sea del concesionario."""
-        propias = []
-        for fila in filas:
-            if fila.get('Concesionario') != codigo:
-                _logger.warning('SAP devolvió en %s una fila de otro concesionario; se descarta.', entidad)
-                continue
-            for campo, valor in fila.items():
-                if isinstance(valor, list):
-                    fila[campo] = [hija for hija in valor if hija.get('Concesionario') == codigo]
-                    if len(fila[campo]) != len(valor):
-                        _logger.warning('SAP devolvió en %s.%s filas de otro concesionario; se descartan.',
-                                        entidad, campo)
-            propias.append(fila)
-        return propias
+        return self.env['sap.consulta']._consultar_odata(
+            ORIGEN, SERVICIO, entidad, condiciones, clave=('Concesionario', codigo) if codigo else None,
+            registro={'concesionario_id': concesionario.id}, **opciones)
 
     # --- Criterios ---
     @api.model
@@ -204,10 +174,3 @@ class PvSapConsulta(models.Model):
                 resultado[campo + 'Texto'] = ESTADOS[campo].get(valor or '', '')
             resultado[campo] = valor
         return resultado
-
-    # --- Mantenimiento ---
-    @api.autovacuum
-    def _gc_registro(self):
-        """Borra el registro de consultas de más de un año."""
-        limite = fields.Datetime.now() - timedelta(days=DIAS_DE_REGISTRO)
-        self.sudo().search([('create_date', '<', limite)]).unlink()

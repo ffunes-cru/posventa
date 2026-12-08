@@ -26,9 +26,9 @@ en ese mandante.
 
 ## En Odoo
 
-1. En **Posventa ‣ Configuración ‣ Ajustes**, sección **Conexión con SAP**, cargar la dirección `https://` del
+1. En **Ajustes ‣ Ajustes generales**, sección **Conexión con SAP**, cargar la dirección `https://` del
    servidor (sin la ruta del servicio), el mandante, el usuario y la contraseña.
-2. Hacer clic en **Probar conexión**. Avisa si falta algo.
+2. Hacer clic en **Probar conexión**. Llama al servicio de cada módulo instalado y avisa cuál falló.
 3. En **Posventa ‣ Configuración ‣ Concesionarios**, cargar el **Código de Cliente SAP** de cada concesionario.
 
 :::{important}
@@ -39,6 +39,9 @@ solo lo edita el administrador y no se puede repetir.
 El certificado del servidor de SAP se verifica siempre. Si es de una autoridad interna, tiene que estar instalada
 en el servidor de Odoo. La contraseña queda guardada en Odoo y la puede leer quien administre la base.
 
+La conexión es del módulo `sap_conexion`, que comparten todos los módulos que leen de SAP: se carga una sola
+vez y la configura el administrador del sistema.
+
 ## Qué se consulta y dónde
 
 | Quién | Dónde | Qué ve |
@@ -46,6 +49,7 @@ en el servidor de Odoo. La contraseña queda guardada en Odoo y la puede leer qu
 | Concesionario | Portal, **Pedidos** | Sus pedidos de posventa, con posiciones y remitos. |
 | Concesionario | Portal, reclamo, **Ver piezas a devolver** | Los componentes de la orden de servicio que tiene que devolver. |
 | Staff | Reclamo, pestaña **Datos SAP**, **Buscar aviso en SAP** | Los avisos de servicio del concesionario del reclamo. |
+| Staff | Reclamo, pestaña **Datos SAP**, **Enviar datos al concesionario** | Nada en pantalla: las piezas a devolver van en el correo. |
 
-**Posventa ‣ Configuración ‣ Consultas a SAP** registra cada consulta que devolvió datos: usuario, concesionario,
+**Posventa ‣ Configuración ‣ Consultas a SAP** registra cada consulta de posventa que devolvió datos: usuario, concesionario,
 criterio y cantidad de filas. Se conserva un año.

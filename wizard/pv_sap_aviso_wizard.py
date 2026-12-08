@@ -26,9 +26,9 @@ class PvSapAvisoWizard(models.TransientModel):
         self.ensure_one()
         self.ticket_id._check_staff()
         # El concesionario no se elige: es siempre el del ticket
-        filas = self.env['pv.sap.consulta']._buscar_avisos(
+        filas = self.env['pv.sap']._buscar_avisos(
             desde=self.desde, hasta=self.hasta, numero=self.numero, concesionario=self.concesionario_id)
-        Consulta = self.env['pv.sap.consulta']
+        Consulta = self.env['pv.sap']
         lineas = [Command.clear()]
         for fila in map(Consulta._presentar, filas):
             lineas.append(Command.create({

@@ -172,7 +172,7 @@
                         <page string="Datos SAP (IT / PV)" name="sap">
                             <div class="mb-2">
                                 <button name="action_buscar_aviso_sap" string="Buscar aviso en SAP" type="object" class="btn-secondary" icon="fa-search" invisible="estado not in ('aceptado', 'en_proceso')"/>
-                                <button name="action_enviar_datos_sap" string="Enviar datos al concesionario" type="object" class="btn-secondary ms-2" icon="fa-envelope-o" invisible="estado not in ('aceptado', 'cerrado') or (not sap_numero_aviso and not sap_numero_orden and not sap_numero_pedido)" confirm="Se envía al concesionario un mail con los números de aviso, orden y pedido de SAP. ¿Continuar?"/>
+                                <button name="action_enviar_datos_sap" string="Enviar datos al concesionario" type="object" class="btn-secondary ms-2" icon="fa-envelope-o" invisible="estado not in ('aceptado', 'cerrado') or (not sap_numero_aviso and not sap_numero_orden and not sap_numero_pedido)" confirm="Se envía al concesionario un mail con los números de aviso, orden y pedido de SAP y las piezas a devolver de la orden. ¿Continuar?"/>
                             </div>
                             <group>
                                 <group>

@@ -1,14 +1,14 @@
 # Part of Crucianelli Posventa Module
 from datetime import date
-from unittest.mock import patch
 
 from odoo import fields
 from odoo.exceptions import UserError
 from odoo.tests import HttpCase, tagged
 
-from ..tools import sap
+from odoo.addons.sap_conexion.tests.common import configurar, simular
+
 from .common import DUMMY_PDF_BASE64, TestPosventaCommon
-from .test_sap import CODIGO_A, CODIGO_B, _Respuesta
+from .test_sap import CODIGO_A, CODIGO_B
 
 PEDIDO_A = {
     'Pedido': '0000000005', 'Concesionario': CODIGO_A, 'Cliente': '0030000999', 'FechaCreacion': '2026-03-02',
@@ -31,10 +31,7 @@ class TestSapPantallas(TestPosventaCommon, HttpCase):
         super().setUpClass()
         cls.concesionario_a.codigo_sap = CODIGO_A
         cls.concesionario_b.codigo_sap = CODIGO_B
-        parametros = cls.env['ir.config_parameter'].sudo()
-        for clave, valor in ((sap.PARAM_URL, 'https://sap.example.com'), (sap.PARAM_USUARIO, 'tecnico'),
-                             (sap.PARAM_CLAVE, 'secreto')):
-            parametros.set_param(clave, valor)
+        configurar(cls.env, mandante='')
         cls.maquina_a = cls.env['pv.maquina'].create({
             'tipo': 'plantor', 'of': 'OF-SAP-A', 'concesionario_id': cls.concesionario_a.id,
             'cliente_id': cls.cliente_final.id,
@@ -51,7 +48,7 @@ class TestSapPantallas(TestPosventaCommon, HttpCase):
         cls.ticket.with_user(cls.user_staff).action_tomar_ticket()
 
     def _sap(self, filas=(), status_code=200):
-        return patch.object(sap.requests, 'get', return_value=_Respuesta(list(filas), status_code))
+        return simular(filas, status_code)
 
     def _asistente(self, usuario, **vals):
         accion = self.ticket.with_user(usuario).action_buscar_aviso_sap()
@@ -59,7 +56,7 @@ class TestSapPantallas(TestPosventaCommon, HttpCase):
 
     # --- Presentación ---
     def test_01_presentar(self):
-        pedido = self.env['pv.sap.consulta']._presentar(dict(PEDIDO_A, FechaCreacion='2026-03-02', Aviso=None))
+        pedido = self.env['pv.sap']._presentar(dict(PEDIDO_A, FechaCreacion='2026-03-02', Aviso=None))
         self.assertEqual((pedido['Pedido'], pedido['Concesionario']), ('5', CODIGO_A.lstrip('0')))
         self.assertEqual(pedido['FechaCreacion'], date(2026, 3, 2))
         self.assertEqual((pedido['EstadoEntrega'], pedido['EstadoEntregaTexto']), ('B', 'Entrega parcial'))
@@ -68,7 +65,7 @@ class TestSapPantallas(TestPosventaCommon, HttpCase):
                          ('10', '123456', ''))
         self.assertIsNone(pedido['Aviso'])
         self.assertEqual(PEDIDO_A['Pedido'], '0000000005', 'la fila original no se modifica')
-        self.assertIs(self.env['pv.sap.consulta']._presentar({'FechaCreacion': 'x'})['FechaCreacion'], False)
+        self.assertIs(self.env['pv.sap']._presentar({'FechaCreacion': 'x'})['FechaCreacion'], False)
 
     # --- Ayuda de búsqueda del Staff (issue 16) ---
     def test_02_el_staff_busca_avisos_del_concesionario_del_ticket(self):
@@ -221,4 +218,32 @@ class TestSapPantallas(TestPosventaCommon, HttpCase):
         with self._sap([pieza]) as get:
             self.assertIn('no es válido', self.url_open('/my/posventa/orden/abc').text)
         get.assert_not_called()
+
+    def test_10_el_mail_de_datos_de_sap_lleva_las_piezas_a_devolver(self):
+        ticket = self.ticket.with_user(self.user_staff)
+        ticket.write({'sap_numero_aviso': '300000001', 'sap_numero_orden': '4000001'})
+        ticket.action_aceptar_ticket()
+        pieza = {'Orden': '000004000001', 'Concesionario': CODIGO_A, 'Material': '000000000000123456',
+                 'Descripcion': 'RODAMIENTO PRUEBA', 'Cantidad': 2, 'Unidad': 'UN'}
+        ajena = dict(pieza, Concesionario=CODIGO_B, Descripcion='PIEZA AJENA')
+        dominio = [('model', '=', 'pv.ticket'), ('res_id', '=', ticket.id)]
+        with self._sap([pieza, ajena]) as get, self.assertLogs(level='WARNING'):
+            ticket.action_enviar_datos_sap()
+        self.assertEqual(get.call_args.kwargs['params']['$filter'],
+                         "Orden eq '000004000001' and Almacen eq 'GTIA' and ClaseMovimiento eq '262' "
+                         f"and Concesionario eq '{CODIGO_A}'")
+        cuerpo = self.env['mail.mail'].search(dominio, order='id desc', limit=1).body_html
+        self.assertIn('Piezas a devolver', cuerpo)
+        self.assertIn('RODAMIENTO PRUEBA', cuerpo)
+        self.assertIn('123456', cuerpo)
+        self.assertIn('Productor Juan Perez', cuerpo)
+        self.assertNotIn('PIEZA AJENA', cuerpo)
+        # Sin piezas, el mail sale sin la tabla; si SAP falla, no sale
+        with self._sap([]):
+            ticket.action_enviar_datos_sap()
+        self.assertNotIn('Piezas a devolver', self.env['mail.mail'].search(dominio, order='id desc', limit=1).body_html)
+        enviados = self.env['mail.mail'].search_count(dominio)
+        with self._sap(status_code=500), self.assertLogs(level='WARNING'), self.assertRaisesRegex(UserError, '500'):
+            ticket.action_enviar_datos_sap()
+        self.assertEqual(self.env['mail.mail'].search_count(dominio), enviados)
 

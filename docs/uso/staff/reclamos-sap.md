@@ -40,7 +40,13 @@ El envío está disponible con el reclamo **ACEPTADO** o **CERRADO** y al menos 
 1. En la pestaña **Datos SAP (IT / PV)**, hacer clic en **Enviar datos al concesionario**.
 2. Confirmar el envío.
 
-El concesionario recibe un correo con los números de aviso, orden y pedido.
+El concesionario recibe un correo con los números de aviso, orden y pedido, y el cliente de la máquina. Si el
+reclamo tiene orden, el correo lista las **piezas a devolver a fábrica** con código, descripción y cantidad,
+leídas de SAP en ese momento.
+
+:::{note}
+Si SAP no responde, el correo no sale y se muestra el error: hay que reintentar más tarde.
+:::
 
 :::{tip}
 Si el número de pedido está cargado, el concesionario puede abrir el pedido y sus remitos desde el detalle

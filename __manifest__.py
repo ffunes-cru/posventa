@@ -1,7 +1,7 @@
 # Part of Crucianelli Posventa Module
 {
     'name': 'Posventa Crucianelli',
-    'version': '19.0.1.2.0',
+    'version': '19.0.1.3.0',
     'category': 'Services/Aftersales',
     'summary': 'Gestión integral de reclamos de posventa centrada en la máquina',
     'description': """
@@ -25,6 +25,7 @@ Módulo para la gestión integral de reclamos de posventa:
         'mail',
         'board',
         'portal',
+        'sap_conexion',
     ],
     'data': [
         # Security
