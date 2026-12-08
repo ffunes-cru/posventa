@@ -14,13 +14,13 @@ La especificación completa, en formato OpenAPI 3, está en [`openapi.json`](ope
 
 ## Primeros pasos para integrar
 
-1. **Pedir una clave de prueba** al Administrador de Posventa, para el entorno de **staging**
-   (`https://staging.portalcrucianelli.site`). Staging es un entorno de pruebas aparte: lo que se carga ahí no
+1. **Pedir una clave de prueba** al Administrador de Posventa, para el entorno de **staging**. Junto con
+   la clave se recibe la dirección de ese entorno. Staging es un entorno de pruebas aparte: lo que se carga ahí no
    llega a producción. La clave de producción es otra y se pide cuando la integración ya funciona.
 2. **Probar la conexión:**
 
    ```bash
-   curl -H "Authorization: Bearer <clave>" https://staging.portalcrucianelli.site/posventa/api/v1/concesionario
+   curl -H "Authorization: Bearer <clave>" https://<dirección de staging>/posventa/api/v1/concesionario
    ```
 
    Responde el nombre del concesionario y cuándo vence la clave.
