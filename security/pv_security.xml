@@ -24,19 +24,25 @@
     <record id="group_pv_admin" model="res.groups">
         <field name="name">Administrador Posventa</field>
         <field name="privilege_id" ref="res_groups_privilege_posventa"/>
-        <field name="implied_ids" eval="[(5, 0, 0), (4, ref('group_pv_staff')), (4, ref('base.group_partner_manager'))]"/>
+        <field name="implied_ids" eval="[(5, 0, 0), (4, ref('group_pv_staff')), (4, ref('base.group_partner_manager')),
+                                         (4, ref('concesionarios.group_concesionarios_admin'))]"/>
         <field name="comment">Acceso total: concesionarios y su acceso al portal, máquinas, liberaciones, configuración e importación.</field>
     </record>
 
     <!--
-        Pertenencia a un concesionario: el partner del usuario es la empresa del concesionario
-        o un contacto de ella. Debe coincidir con pv.concesionario._get_by_contact().
+        Pertenencia a un concesionario: la del módulo base (res.users._concesionarios()), escrita como dominio
+        para que se evalúe en SQL en cada consulta. El concesionario del registro tiene que ser una empresa
+        marcada como concesionario y además:
+        - ser la empresa del contacto del usuario, o
+        - tener un equipo de ventas activo del que el usuario es líder o miembro activo.
+        Las reglas se evalúan sin active_test: por eso los equipos y las membresías archivados se descartan acá.
+        El test test_reglas_iguales_a_la_pertenencia_base (tests/test_security_access.py) compara las dos cosas.
     -->
 
     <record id="rule_pv_maquina_concesionario" model="ir.rule">
         <field name="name">Máquinas: propias o con traslado pendiente hacia el concesionario</field>
         <field name="model_id" ref="model_pv_maquina"/>
-        <field name="domain_force">['|', ('concesionario_id.partner_id', 'in', [user.partner_id.id, user.partner_id.commercial_partner_id.id]), '&amp;', ('estado', '=', 'pendiente'), ('concesionario_destino_id.partner_id', 'in', [user.partner_id.id, user.partner_id.commercial_partner_id.id])]</field>
+        <field name="domain_force">['|', ('concesionario_id', 'any', [('es_concesionario', '=', True), '|', ('id', '=', user.partner_id.commercial_partner_id.id), ('concesionario_equipo_ids', 'any', [('active', '=', True), '|', ('user_id', '=', user.id), ('crm_team_member_ids', 'any', [('active', '=', True), ('user_id', '=', user.id)])])]), '&amp;', ('estado', '=', 'pendiente'), ('concesionario_destino_id', 'any', [('es_concesionario', '=', True), '|', ('id', '=', user.partner_id.commercial_partner_id.id), ('concesionario_equipo_ids', 'any', [('active', '=', True), '|', ('user_id', '=', user.id), ('crm_team_member_ids', 'any', [('active', '=', True), ('user_id', '=', user.id)])])])]</field>
         <field name="groups" eval="[(4, ref('group_pv_concesionario'))]"/>
     </record>
 
@@ -50,7 +56,7 @@
     <record id="rule_pv_ticket_concesionario" model="ir.rule">
         <field name="name">Tickets: solo propios (Concesionario)</field>
         <field name="model_id" ref="model_pv_ticket"/>
-        <field name="domain_force">[('concesionario_id.partner_id', 'in', [user.partner_id.id, user.partner_id.commercial_partner_id.id])]</field>
+        <field name="domain_force">[('concesionario_id', 'any', [('es_concesionario', '=', True), '|', ('id', '=', user.partner_id.commercial_partner_id.id), ('concesionario_equipo_ids', 'any', [('active', '=', True), '|', ('user_id', '=', user.id), ('crm_team_member_ids', 'any', [('active', '=', True), ('user_id', '=', user.id)])])])]</field>
         <field name="groups" eval="[(4, ref('group_pv_concesionario'))]"/>
     </record>
 
@@ -71,7 +77,7 @@
     <record id="rule_pv_certificado_concesionario" model="ir.rule">
         <field name="name">Certificados: emitidos por el concesionario o de sus máquinas actuales</field>
         <field name="model_id" ref="model_pv_certificado"/>
-        <field name="domain_force">['|', ('concesionario_id.partner_id', 'in', [user.partner_id.id, user.partner_id.commercial_partner_id.id]), ('maquina_id.concesionario_id.partner_id', 'in', [user.partner_id.id, user.partner_id.commercial_partner_id.id])]</field>
+        <field name="domain_force">['|', ('concesionario_id', 'any', [('es_concesionario', '=', True), '|', ('id', '=', user.partner_id.commercial_partner_id.id), ('concesionario_equipo_ids', 'any', [('active', '=', True), '|', ('user_id', '=', user.id), ('crm_team_member_ids', 'any', [('active', '=', True), ('user_id', '=', user.id)])])]), ('maquina_id.concesionario_id', 'any', [('es_concesionario', '=', True), '|', ('id', '=', user.partner_id.commercial_partner_id.id), ('concesionario_equipo_ids', 'any', [('active', '=', True), '|', ('user_id', '=', user.id), ('crm_team_member_ids', 'any', [('active', '=', True), ('user_id', '=', user.id)])])])]</field>
         <field name="groups" eval="[(4, ref('group_pv_concesionario'))]"/>
     </record>
 
@@ -85,7 +91,7 @@
     <record id="rule_pv_ticket_multimedia_concesionario" model="ir.rule">
         <field name="name">Multimedia: solo de tickets propios (Concesionario)</field>
         <field name="model_id" ref="model_pv_ticket_multimedia"/>
-        <field name="domain_force">[('ticket_id.concesionario_id.partner_id', 'in', [user.partner_id.id, user.partner_id.commercial_partner_id.id])]</field>
+        <field name="domain_force">[('ticket_id.concesionario_id', 'any', [('es_concesionario', '=', True), '|', ('id', '=', user.partner_id.commercial_partner_id.id), ('concesionario_equipo_ids', 'any', [('active', '=', True), '|', ('user_id', '=', user.id), ('crm_team_member_ids', 'any', [('active', '=', True), ('user_id', '=', user.id)])])])]</field>
         <field name="groups" eval="[(4, ref('group_pv_concesionario'))]"/>
     </record>
 
@@ -99,7 +105,7 @@
     <record id="rule_pv_ticket_medida_concesionario" model="ir.rule">
         <field name="name">Medidas: solo de tickets propios (Concesionario)</field>
         <field name="model_id" ref="model_pv_ticket_medida"/>
-        <field name="domain_force">[('ticket_id.concesionario_id.partner_id', 'in', [user.partner_id.id, user.partner_id.commercial_partner_id.id])]</field>
+        <field name="domain_force">[('ticket_id.concesionario_id', 'any', [('es_concesionario', '=', True), '|', ('id', '=', user.partner_id.commercial_partner_id.id), ('concesionario_equipo_ids', 'any', [('active', '=', True), '|', ('user_id', '=', user.id), ('crm_team_member_ids', 'any', [('active', '=', True), ('user_id', '=', user.id)])])])]</field>
         <field name="groups" eval="[(4, ref('group_pv_concesionario'))]"/>
     </record>
 
@@ -113,7 +119,7 @@
     <record id="rule_pv_ticket_campo_valor_concesionario" model="ir.rule">
         <field name="name">Campos adicionales: solo de tickets propios (Concesionario)</field>
         <field name="model_id" ref="model_pv_ticket_campo_valor"/>
-        <field name="domain_force">[('ticket_id.concesionario_id.partner_id', 'in', [user.partner_id.id, user.partner_id.commercial_partner_id.id])]</field>
+        <field name="domain_force">[('ticket_id.concesionario_id', 'any', [('es_concesionario', '=', True), '|', ('id', '=', user.partner_id.commercial_partner_id.id), ('concesionario_equipo_ids', 'any', [('active', '=', True), '|', ('user_id', '=', user.id), ('crm_team_member_ids', 'any', [('active', '=', True), ('user_id', '=', user.id)])])])]</field>
         <field name="groups" eval="[(4, ref('group_pv_concesionario'))]"/>
     </record>
 
@@ -134,7 +140,7 @@
         <field name="name">Posventa: un concesionario no lee las notas internas de posventa</field>
         <field name="model_id" ref="mail.model_mail_message"/>
         <field name="domain_force">[(1, '=', 1)] if not user.has_group('posventa.group_pv_concesionario') or user.has_group('posventa.group_pv_staff') else [
-            '|', ('model', 'not in', ['pv.ticket', 'pv.maquina', 'pv.certificado', 'pv.concesionario']),
+            '|', ('model', 'not in', ['pv.ticket', 'pv.maquina', 'pv.certificado']),
             '&amp;', '&amp;', ('is_internal', '=', False), ('subtype_id', '!=', False), ('subtype_id.internal', '=', False)]</field>
         <field name="perm_write" eval="False"/>
         <field name="perm_create" eval="False"/>
