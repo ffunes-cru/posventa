@@ -118,6 +118,10 @@ y 30 MB por pedido. El tipo de archivo sale del nombre.
 | `/maquinas/<OF>/traslado/cancelar` | El dueño | Retira la propuesta. | — |
 | `/maquinas/<OF>/liberacion` | El dueño | Pide liberar la máquina (canje o reinicio). La aprueba el Administrador de Posventa. | `motivo` |
 
+El `id` de cada concesionario se pide siempre a `/concesionarios`: no conviene guardarlo fijo en el sistema que
+integra. Desde la versión 2.0.0 del módulo el concesionario es la empresa de Odoo y esos `id` cambiaron; los
+nombres de los campos y las rutas son los mismos.
+
 Responden 200 con la máquina (salvo `rechazar`, porque el destino deja de verla). El concesionario destino ve la
 máquina en `/maquinas` mientras el traslado está pendiente, con `traslado_pendiente.soy_destino` en `true`. Si la
 acción le corresponde al otro concesionario, 403.

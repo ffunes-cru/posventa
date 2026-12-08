@@ -1,7 +1,7 @@
 # Part of Crucianelli Posventa Module
 {
     'name': 'Posventa Crucianelli',
-    'version': '19.0.1.3.0',
+    'version': '19.0.2.0.0',
     'category': 'Services/Aftersales',
     'summary': 'Gestión integral de reclamos de posventa centrada en la máquina',
     'description': """
@@ -25,6 +25,7 @@ Módulo para la gestión integral de reclamos de posventa:
         'mail',
         'board',
         'portal',
+        'concesionarios',
         'sap_conexion',
     ],
     'data': [
@@ -51,7 +52,7 @@ Módulo para la gestión integral de reclamos de posventa:
         'wizard/pv_sap_aviso_wizard_views.xml',
         # Views
         'views/res_config_settings_views.xml',
-        'views/pv_concesionario_views.xml',
+        'views/res_partner_views.xml',
         'views/pv_tipo_desvio_views.xml',
         'views/pv_tipo_rechazo_views.xml',
         'views/pv_maquina_views.xml',

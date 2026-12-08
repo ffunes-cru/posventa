@@ -32,6 +32,13 @@ actualización falla, restaure la versión anterior.
 
 ## Qué necesita el servidor
 
+Posventa necesita en el `addons_path` del servidor los módulos `concesionarios` (el concesionario es la empresa; lo
+comparte con el cotizador) y `sap_conexion`, igual que en los tests del CI. Al actualizar desde una versión
+anterior a la 2.0.0, Odoo instala `concesionarios` solo y la migración (`migrations/19.0.2.0.0/`) pasa cada
+`pv.concesionario` a su empresa: revisar en el log las líneas que empiezan con `Posventa:`, en especial los avisos
+(contactos que no son una empresa, códigos SAP o nombres que no coinciden con los de la empresa).
+
+
 - Odoo 19 con `openpyxl`, para importar máquinas desde Excel.
 - El programa `rclone`, si los videos se guardan en Google Drive. La imagen oficial de Odoo no lo trae.
 - HTTPS, para el portal y para instalarlo como app en el celular.

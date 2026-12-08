@@ -10,6 +10,9 @@ los certificados que el concesionario carga (FRU, FEU, CPM) y los reclamos de ga
 - **Administrador de Posventa** configura todo: concesionarios y su acceso, catálogos, importación de
   máquinas, liberaciones y ajustes.
 
+El concesionario es la empresa (`res.partner`) marcada como tal por el módulo `concesionarios`, del que posventa
+depende: tiene que estar en el `addons_path`.
+
 ## Documentación
 
 Está separada según quién la lee. Las guías de uso y de administración son tutoriales paso a paso; la parte de

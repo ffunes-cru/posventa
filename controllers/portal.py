@@ -27,7 +27,7 @@ class PosventaPortal(CustomerPortal):
 
     # --- Helpers ---
     def _pv_concesionario(self):
-        return request.env['pv.concesionario']._get_concesionario_for_user()
+        return request.env['res.partner']._pv_concesionario_del_usuario()
 
     def _pv_flash(self, mensaje, tipo='success'):
         request.session['pv_flash'] = {'mensaje': mensaje, 'tipo': tipo}

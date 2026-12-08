@@ -25,22 +25,51 @@ Ver [grupos](odoo.md#grupos) y [usuarios portal](odoo.md#usuarios-internos-y-usu
 |---|---|---|
 | `group_pv_concesionario` — Concesionario | Portal o interno | — |
 | `group_pv_staff` — Staff Call Center | Interno | — |
-| `group_pv_admin` — Administrador Posventa | Interno | Staff y "Administrar contactos" |
+| `group_pv_admin` — Administrador Posventa | Interno | Staff, "Administrar contactos" y *Administrador de Concesionarios* (módulo `concesionarios`) |
 
 La tabla completa de permisos por modelo y de reglas está en la [referencia generada](referencia.md#permisos-por-modelo).
 
 ## Pertenencia a un concesionario
 
-Un usuario pertenece a un concesionario si su contacto **es** la empresa del concesionario o **es un contacto
-de esa empresa** (campo *Empresa* del contacto). Está definido en un solo lugar en Python, `_get_by_contact()`
-de [`models/pv_concesionario.py`](../models/pv_concesionario.py), y repetido en el dominio de cada regla de
-[`security/pv_security.xml`](../security/pv_security.xml). Si se cambia uno, hay que cambiar el otro.
+El concesionario **es la empresa** (`res.partner`) marcada *Es Concesionario*: lo define el módulo
+`concesionarios`, que comparten posventa y el cotizador. Posventa no tiene un modelo propio; le agrega a la ficha
+de la empresa sus máquinas, reclamos y claves de API (`models/res_partner.py`). Solo el *Administrador de
+Concesionarios* (lo es el Administrador de Posventa) marca una empresa y carga su código de cliente SAP.
+
+Un usuario pertenece a un concesionario si:
+
+- su contacto **es** la empresa o **es un contacto de esa empresa** (campo *Empresa* del contacto), **o**
+- es **líder o miembro del equipo de ventas** del concesionario (el equipo se crea solo al marcar la empresa).
+
+Está definido en un solo lugar en Python, `res.users._concesionarios()` (módulo `concesionarios`), y repetido como
+dominio en cada regla de `security/pv_security.xml`:
+
+```python
+[('concesionario_id', 'any', [
+    ('es_concesionario', '=', True),
+    '|', ('id', '=', user.partner_id.commercial_partner_id.id),
+         ('concesionario_equipo_ids', 'any', [
+             ('active', '=', True),
+             '|', ('user_id', '=', user.id),
+                  ('crm_team_member_ids', 'any', [('active', '=', True), ('user_id', '=', user.id)])])])]
+```
+
+El dominio se evalúa en SQL en cada consulta: quien sale del equipo deja de ver en el momento. Odoo evalúa las
+reglas sin filtrar archivados, por eso el dominio descarta a mano los equipos y las membresías archivados. Si se
+cambia la definición base hay que cambiar las reglas: `tests/test_pertenencia.py` compara las dos cosas usuario
+por usuario.
+
+**Un usuario de dos concesionarios** (contacto de uno y miembro del equipo de otro) **ve** lo de los dos, pero
+**opera con uno solo**: el de la empresa de su contacto o, si su contacto no es de un concesionario, el primero de
+sus equipos (`res.partner._pv_concesionario_del_usuario()`). Con ese concesionario entra al portal, usa la API,
+carga certificados y reclamos, y propone o acepta traslados (`res.partner._pv_opera()`).
 
 Los pasos para invitar a una persona, sumar un usuario interno o resolver un correo repetido están en
 [Dar acceso a un concesionario](administracion/concesionarios.md). En el código: la invitación amplía el asistente
 de Odoo en [`wizard/portal_wizard.py`](../wizard/portal_wizard.py), y el alta de un usuario interno es
-`_agregar_usuario_interno()` de [`models/pv_concesionario.py`](../models/pv_concesionario.py). La validación del
-correo repetido es de Odoo (módulo `portal`); posventa solo amplía el mensaje.
+`_pv_agregar_usuario_interno()` de [`models/res_partner.py`](../models/res_partner.py); el módulo `concesionarios`
+lo suma además al equipo de ventas. La validación del correo repetido es de Odoo (módulo `portal`); posventa solo
+amplía el mensaje.
 
 ## Lo que ve cada uno
 
@@ -58,7 +87,7 @@ registro: los protege `pv.sap`, que es el único camino del módulo hacia SAP. L
 verificación de cada fila y registro) la hace `sap.consulta`, del módulo `sap_conexion`, que comparten todos
 los módulos que leen de SAP.
 
-- El **código de cliente** por el que se filtra sale del concesionario del usuario (`_get_concesionario_for_user`),
+- El **código de cliente** por el que se filtra sale del concesionario con el que opera el usuario (`_pv_concesionario_del_usuario`),
   nunca de un parámetro del navegador. Solo el Staff puede elegir otro concesionario o consultar sin filtro.
 - Después de leer, **cada fila se verifica** contra ese código, también las posiciones expandidas. Una fila
   ajena se descarta y queda un aviso en el log.
@@ -88,7 +117,7 @@ empresa**. No es una restricción especial del portal: es una regla común, que 
 Reglas de registro como *"res_partner: portal/public: read access on my commercial partner"*.
 
 El portal necesita mostrar datos de contactos de otras empresas: el cliente final de una máquina, el responsable
-de Crucianelli de un reclamo. Leerlos a través del contacto (`maquina.cliente_id.name`) da:
+de Crucianelli de un reclamo, el nombre de otro concesionario (que también es una empresa) en un traslado. Leerlos a través del contacto (`maquina.cliente_id.name`) da:
 
 ```text
 Estos registros están restringidos. ... no tiene acceso 'leer' a: - Contacto (res.partner)
@@ -97,7 +126,11 @@ Estos registros están restringidos. ... no tiene acceso 'leer' a: - Contacto (r
 La solución es un [campo *related*](odoo.md#campos-related) de texto en el modelo propio, como `cliente_nombre`
 en [`models/pv_maquina.py`](../models/pv_maquina.py). Odoo calcula los campos *related* como superusuario y los deja de solo lectura. El concesionario obtiene **solo
 ese texto**: no ve el contacto ni sus otros datos (email, teléfono, dirección), no puede abrirlo ni modificarlo.
-Existen `cliente_nombre` (máquina), `operador_nombre` y `responsable_nombre` (reclamo).
+Existen `cliente_nombre`, `concesionario_nombre` y `concesionario_destino_nombre` (máquina), `concesionario_nombre`
+(certificado), `operador_nombre` y `responsable_nombre` (reclamo).
+
+La lista de concesionarios para elegir el destino de un traslado (portal y `/concesionarios` de la API) es la
+única lectura con `sudo()` de empresas ajenas: publica solo el id y el nombre de cada concesionario.
 
 **Si se agrega al portal un dato de otro modelo, usar el mismo recurso** y probarlo en `tests/test_portal.py` con
 datos que pertenezcan a otra empresa (los tests con datos de la propia empresa no detectan el problema).
@@ -106,7 +139,7 @@ datos que pertenezcan a otra empresa (los tests con datos de la propia empresa n
 
 El rol Concesionario se le puede dar a un usuario portal o a uno interno: así la gente del concesionario usa en
 posventa el mismo usuario que en otras apps. Ni los modelos ni las reglas miran el tipo de usuario; la pertenencia
-sale siempre de la empresa del contacto. Lo que cambia, y cómo se cubre:
+sale de la empresa del contacto o del equipo de ventas. Lo que cambia, y cómo se cubre:
 
 - **Una sola pantalla.** El concesionario trabaja en el portal `/my/posventa`, con cualquiera de los dos tipos de
   usuario. En el backend ve una entrada *Posventa* que lo lleva al portal; los menús del Staff no le aparecen.
@@ -114,11 +147,14 @@ sale siempre de la empresa del contacto. Lo que cambia, y cómo se cubre:
   todo documento que puede leer. La regla global `rule_mail_message_concesionario_interno` hace que quien tiene el
   rol Concesionario (y no es Staff) lea, en los documentos de posventa, solo los mensajes públicos: lo mismo que
   ve un usuario portal. Si se agrega un modelo con chatter al módulo, hay que sumarlo al dominio de esa regla.
+  El chatter del concesionario es el de su empresa (`res.partner`) y esa regla no lo cubre: una nota interna en la
+  ficha de la empresa la lee cualquier usuario interno. Lo reservado va en el reclamo o en la máquina.
 - **Contactos.** Un usuario interno de Odoo lee todos los contactos; uno portal, solo los de su empresa. Posventa
   no cambia eso: lo restringe la app que le dio el usuario interno al concesionario (en el cotizador, las reglas de
   *usuario externo*). No dar el rol a un usuario interno que no tenga esa restricción.
 
-Tests: `tests/test_usuario_interno.py` (alta, aislamiento, notas internas y los asistentes del portal).
+Tests: `tests/test_usuario_interno.py` (alta, aislamiento, notas internas y los asistentes del portal) y
+`tests/test_pertenencia.py` (pertenencia por equipo de ventas y usuario de dos concesionarios).
 
 Con el cotizador instalado, sus usuarios externos necesitan la versión que incluye
 [cotizador#37](https://github.com/ffunes-cru/cotizador/pull/37): sin ese arreglo, a un usuario externo las páginas
@@ -175,7 +211,8 @@ aislamiento** entre dos concesionarios.
 2. Si es la capa 2, el grupo del usuario no tiene permiso sobre ese modelo para esa operación (leer, escribir, crear o borrar): revisar `ir.model.access.csv`.
 3. Si es la capa 3, el registro no entra en la regla:
    - ¿El usuario tiene el grupo correcto? (Ajustes → Usuarios).
-   - ¿Su contacto tiene como *Empresa* la del concesionario?
+   - ¿Su contacto tiene como *Empresa* la del concesionario, o es miembro de su equipo de ventas?
+   - ¿La empresa está marcada *Es Concesionario*?
    - ¿El modelo que falla es uno del módulo o uno de Odoo (contactos, usuarios)? Si es de Odoo, casi siempre
      es una página que muestra un dato relacionado: aplicar el campo *related* de la sección anterior.
 4. Reproducirlo en un test (ver [Recetas](recetas.md#reproducir-un-error-en-un-test)) antes de corregirlo.

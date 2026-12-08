@@ -35,8 +35,8 @@ class PvApiClave(models.Model):
     _order = 'create_date desc, id desc'
 
     name = fields.Char(string='Descripción', required=True, readonly=True)
-    concesionario_id = fields.Many2one('pv.concesionario', string='Concesionario', required=True, readonly=True,
-                                       ondelete='cascade', index=True)
+    concesionario_id = fields.Many2one('res.partner', string='Concesionario', required=True, readonly=True,
+                                       ondelete='cascade', index=True, domain=[('es_concesionario', '=', True)])
     usuario_id = fields.Many2one('res.users', string='Usuario', required=True, readonly=True, ondelete='cascade',
                                  help='Las llamadas hechas con la clave corren con los permisos de este usuario.')
     indice = fields.Char(string='Comienzo de la Clave', required=True, readonly=True, index=True,
@@ -63,7 +63,7 @@ class PvApiClave(models.Model):
             raise UserError(_('Indique una descripción para reconocer la clave (por ejemplo, el sistema que la usa).'))
         if not 1 <= dias <= DIAS_MAXIMOS:
             raise UserError(_('La clave debe vencer en un plazo de entre 1 y %s días.', DIAS_MAXIMOS))
-        if not usuario.active or not concesionario._is_member(usuario):
+        if not usuario.active or not concesionario._pv_opera(usuario):
             raise UserError(_('El usuario debe estar activo y pertenecer al concesionario %s.', concesionario.name))
         if not usuario.has_group('posventa.group_pv_concesionario'):
             raise UserError(_('El usuario %s no tiene el rol Concesionario de Posventa: sin ese rol la clave no '
@@ -123,7 +123,7 @@ class IrHttp(models.AbstractModel):
                                        '"Authorization: Bearer <clave>".'))
         request.update_env(user=clave.usuario_id.id)
         request.session.can_save = False  # sin estado: no se crea sesión
-        concesionario = request.env['pv.concesionario']._get_concesionario_for_user()
+        concesionario = request.env['res.partner']._pv_concesionario_del_usuario()
         if not concesionario or concesionario != clave.concesionario_id:
             raise Forbidden(response=error_api(
                 403, 'sin_concesionario', 'El usuario de la clave ya no pertenece al concesionario para el que se generó.'))

@@ -52,7 +52,10 @@ class PvCertificado(models.Model):
     maquina_id = fields.Many2one(
         'pv.maquina', string='Máquina', required=True, ondelete='cascade', tracking=True,
     )
-    concesionario_id = fields.Many2one('pv.concesionario', string='Concesionario Emisor', tracking=True)
+    concesionario_id = fields.Many2one('res.partner', string='Concesionario Emisor', tracking=True,
+                                       domain=[('es_concesionario', '=', True)])
+    # El emisor puede ser otro concesionario (el dueño anterior de la máquina), que un usuario portal no lee
+    concesionario_nombre = fields.Char(related='concesionario_id.name', string='Nombre del Concesionario Emisor')
     fecha = fields.Date(string='Fecha', default=fields.Date.context_today, required=True, tracking=True)
     estado_certificado = fields.Selection(
         ESTADO_CERTIFICADO, string='Estado / Tag', default='vigente', required=True, tracking=True)
@@ -191,7 +194,7 @@ class PvCertificado(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         es_staff = self.env.su or self.env.user.has_group('posventa.group_pv_staff')
-        concesionario_usuario = self.env['pv.concesionario']._get_concesionario_for_user()
+        concesionario_usuario = self.env['res.partner']._pv_concesionario_del_usuario()
         for vals in vals_list:
             maquina = self.env['pv.maquina'].sudo().browse(vals.get('maquina_id')).exists()
             if es_staff:
@@ -263,7 +266,7 @@ class PvCertificado(models.Model):
             maquina = cert.maquina_id
             maquina._message_log(body=_("⚠️ El certificado %s de la máquina %s vencerá en 3 días (el %s).",
                                  tipo, maquina.name, cert.fecha_vencimiento))
-            email = cert.concesionario_id.partner_id.email
+            email = cert.concesionario_id.email
             if email:
                 url = f"{maquina.get_base_url()}/my/posventa/maquina/{maquina.id}"
                 self.env['mail.mail'].sudo().create({
@@ -303,7 +306,7 @@ class PvCertificado(models.Model):
             'estado_certificado': self.estado_certificado,
             'estado_certificado_label': etiqueta,
             'tag_badge': color,
-            'concesionario_name': self.concesionario_id.name or '',
+            'concesionario_name': self.concesionario_nombre or '',
             'archivo_nombre': self.archivo_nombre or '',
             'active': self.active,
             'maquina_id': maquina.id,
@@ -316,12 +319,12 @@ class PvCertificado(models.Model):
         domain = [('active', '=', True)]
         if search_term:
             domain += ['|', '|', ('maquina_id.of', 'ilike', search_term), ('archivo_nombre', 'ilike', search_term),
-                       ('concesionario_id.name', 'ilike', search_term)]
+                       ('concesionario_nombre', 'ilike', search_term)]
         if tipo_filter:
             domain.append(('tipo', '=', tipo_filter))
         if estado_filter:
             domain.append(('estado_certificado', '=', estado_filter))
-        mi_concesionario = self.env['pv.concesionario']._get_concesionario_for_user()
+        mi_concesionario = self.env['res.partner']._pv_concesionario_del_usuario()
         res = []
         for cert in self.search(domain):
             maquina = cert.maquina_id.sudo()

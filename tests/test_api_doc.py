@@ -38,8 +38,7 @@ class TestApiDoc(HttpCase):
         self.assertEqual(self.url_open(f'{RAIZ}/concesionario').status_code, 401)
 
     def test_04_no_usa_sesion_ni_muestra_datos(self):
-        self.env['pv.concesionario'].create({
-            'name': 'CONCESIONARIO-SECRETO', 'partner_id': self.env['res.partner'].create({'name': 'Empresa'}).id})
+        self.env['res.partner'].create({'name': 'CONCESIONARIO-SECRETO', 'is_company': True, 'es_concesionario': True})
         self.authenticate('admin', 'admin')
         self.assertNotIn('CONCESIONARIO-SECRETO', self.url_open(f'{RAIZ}/doc').text)
 

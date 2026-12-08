@@ -6,14 +6,13 @@
 
 ```mermaid
 erDiagram
-    pv_api_clave }o--|| pv_concesionario : concesionario_id
+    pv_api_clave }o--|| res_partner : concesionario_id
     pv_api_clave }o--|| res_users : usuario_id
-    pv_certificado }o--o| pv_concesionario : concesionario_id
+    pv_certificado }o--o| res_partner : concesionario_id
     pv_certificado }o--|| pv_maquina : maquina_id
-    pv_concesionario }o--|| res_partner : partner_id
     pv_maquina }o--o| res_partner : cliente_id
-    pv_maquina }o--o| pv_concesionario : concesionario_destino_id
-    pv_maquina }o--|| pv_concesionario : concesionario_id
+    pv_maquina }o--o| res_partner : concesionario_destino_id
+    pv_maquina }o--|| res_partner : concesionario_id
     pv_maquina }o--o| res_users : liberacion_solicitante_id
     pv_maquina }o--o| res_country_state : provincia_destino_id
     pv_maquina }o--o| res_country_state : provincia_id
@@ -44,7 +43,7 @@ erDiagram
 ### `pv.api.clave` — Clave de API de un Concesionario
 | Campo | Tipo | Etiqueta | Detalle |
 |---|---|---|---|
-| `concesionario_id` | many2one | Concesionario | → `pv.concesionario`; obligatorio |
+| `concesionario_id` | many2one | Concesionario | → `res.partner`; obligatorio |
 | `indice` | char | Comienzo de la Clave | obligatorio; Primeros caracteres de la clave, para reconocerla. La clave completa no se guarda. |
 | `name` | char | Descripción | obligatorio |
 | `usuario_id` | many2one | Usuario | → `res.users`; obligatorio; Las llamadas hechas con la clave corren con los permisos de este usuario. |
@@ -57,7 +56,8 @@ erDiagram
 | `active` | boolean | Activo |  |
 | `archivo` | binary | Archivo PDF | obligatorio |
 | `archivo_nombre` | char | Nombre de archivo | obligatorio |
-| `concesionario_id` | many2one | Concesionario Emisor | → `pv.concesionario` |
+| `concesionario_id` | many2one | Concesionario Emisor | → `res.partner` |
+| `concesionario_nombre` | char | Nombre del Concesionario Emisor | related `c.o.n.c.e.s.i.o.n.a.r.i.o._.i.d...n.a.m.e` |
 | `dias_para_vencer` | integer | Días para Vencer | calculado |
 | `dias_retraso_carga` | integer | Días de Retraso en Carga | calculado (guardado); Días que la carga real superó el plazo nominal. |
 | `estado_certificado` | selection | Estado / Tag | valores: `vigente`, `vencido`, `archivado_traslado`, `archivado_manual`, `legacy`; obligatorio |
@@ -71,23 +71,6 @@ erDiagram
 | `ticket_ids` | one2many | Tickets / Reclamos | → `pv.ticket` |
 | `tipo` | selection | Tipo | valores: `cpm`, `fru`, `feu`, `informe_servicio`, `recall`; obligatorio |
 
-### `pv.concesionario` — Concesionario
-| Campo | Tipo | Etiqueta | Detalle |
-|---|---|---|---|
-| `active` | boolean | Active |  |
-| `api_clave_ids` | one2many | Claves de API | → `pv.api.clave` |
-| `city` | char | Ciudad | related `p.a.r.t.n.e.r._.i.d...c.i.t.y` |
-| `codigo_sap` | char | Código de Cliente SAP | Número de cliente del concesionario en SAP. Con este código se filtran sus pedidos y remitos: un código equivocado le mostraría los de otro concesionario. |
-| `contacto_partner_ids` | one2many | Contactos / Personal de la Empresa | → `res.partner`; related `p.a.r.t.n.e.r._.i.d...c.h.i.l.d._.i.d.s` |
-| `email` | char | Email | related `p.a.r.t.n.e.r._.i.d...e.m.a.i.l` |
-| `maquina_count` | integer | Cant. Máquinas | calculado |
-| `maquina_ids` | one2many | Máquinas | → `pv.maquina` |
-| `name` | char | Nombre | obligatorio |
-| `partner_id` | many2one | Empresa Concesionario | → `res.partner`; obligatorio; Empresa vinculada. Sus contactos con acceso al portal operan en nombre del concesionario. |
-| `phone` | char | Teléfono | related `p.a.r.t.n.e.r._.i.d...p.h.o.n.e` |
-| `state_id` | many2one | Provincia | → `res.country.state`; related `p.a.r.t.n.e.r._.i.d...s.t.a.t.e._.i.d` |
-| `ticket_count` | integer | Cant. Tickets | calculado |
-
 ### `pv.maquina` — Máquina Posventa
 | Campo | Tipo | Etiqueta | Detalle |
 |---|---|---|---|
@@ -98,8 +81,10 @@ erDiagram
 | `ciudad_destino` | char | Ciudad Destino |  |
 | `cliente_id` | many2one | Cliente | → `res.partner` |
 | `cliente_nombre` | char | Nombre del Cliente | related `c.l.i.e.n.t.e._.i.d...n.a.m.e` |
-| `concesionario_destino_id` | many2one | Concesionario Destino | → `pv.concesionario` |
-| `concesionario_id` | many2one | Concesionario | → `pv.concesionario`; obligatorio |
+| `concesionario_destino_id` | many2one | Concesionario Destino | → `res.partner` |
+| `concesionario_destino_nombre` | char | Nombre del Concesionario Destino | related `c.o.n.c.e.s.i.o.n.a.r.i.o._.d.e.s.t.i.n.o._.i.d...n.a.m.e` |
+| `concesionario_id` | many2one | Concesionario | → `res.partner`; obligatorio |
+| `concesionario_nombre` | char | Nombre del Concesionario | related `c.o.n.c.e.s.i.o.n.a.r.i.o._.i.d...n.a.m.e` |
 | `es_concesionario_destino` | boolean | Es Concesionario Destino | calculado |
 | `estado` | selection | Estado | valores: `pendiente`, `liberada`, `stock`, `vendida`; obligatorio |
 | `fecha_liberacion` | date | Fecha de Liberación / Inicio Plazo | Fecha en la que la máquina fue liberada o transferida, base para cálculo de vencimientos de certificados. |
@@ -178,7 +163,7 @@ erDiagram
 | `certificado_id` | many2one | Certificado Asociado | → `pv.certificado`; calculado (guardado); Certificado vigente asociado al momento de la creación del ticket. |
 | `cliente_id` | many2one | Cliente | → `res.partner`; related `m.a.q.u.i.n.a._.i.d...c.l.i.e.n.t.e._.i.d` |
 | `color` | integer | Color |  |
-| `concesionario_id` | many2one | Concesionario | → `pv.concesionario`; related `m.a.q.u.i.n.a._.i.d...c.o.n.c.e.s.i.o.n.a.r.i.o._.i.d` |
+| `concesionario_id` | many2one | Concesionario | → `res.partner`; related `m.a.q.u.i.n.a._.i.d...c.o.n.c.e.s.i.o.n.a.r.i.o._.i.d` |
 | `descripcion` | text | Descripción del reclamo |  |
 | `desvio_tipo_id` | many2one | Tipo de Desvío | → `pv.tipo.desvio` |
 | `dias_atraso_carga` | integer | Días de atraso | Días entre el vencimiento del certificado y el envío del reclamo. |
@@ -247,7 +232,7 @@ erDiagram
 | Campo | Tipo | Etiqueta | Detalle |
 |---|---|---|---|
 | `comentario` | text | Comentario |  |
-| `concesionario_id` | many2one | Concesionario | → `pv.concesionario`; related `t.i.c.k.e.t._.i.d...c.o.n.c.e.s.i.o.n.a.r.i.o._.i.d` |
+| `concesionario_id` | many2one | Concesionario | → `res.partner`; related `t.i.c.k.e.t._.i.d...c.o.n.c.e.s.i.o.n.a.r.i.o._.i.d` |
 | `estado` | selection | Estado | valores: `pendiente`, `en_curso`, `completada`, `vencida`; obligatorio |
 | `fecha_completada` | datetime | Fecha completada |  |
 | `fecha_creacion` | datetime | Fecha de creación |  |
@@ -302,18 +287,13 @@ Métodos públicos (invocables por RPC) de modelos y asistentes, y quién los ll
 
 | Modelo | Método | Qué hace | Llamado desde |
 |---|---|---|---|
-| `pv.api.clave` | `action_revocar` |  | botón en vista `pv.concesionario.view.form` |
+| `pv.api.clave` | `action_revocar` |  | botón en vista `res.partner.form.posventa` |
 | `pv.api.clave.wizard` | `action_generar` | Genera la clave y la muestra una única vez (pantalla estándar de Odoo para las claves de API). | botón en vista `pv.api.clave.wizard.view.form` |
 | `pv.cerrar.ticket.wizard` | `action_confirmar` |  | botón en vista `pv.cerrar.ticket.wizard.view.form` |
 | `pv.certificado` | `_archive_expired_certificates` | Cron diario: pasa a Vencido los certificados cuya vigencia para reclamos expiró (no aplica al CPM). | cron «Posventa: Archivar vencimientos de certificados» |
 | `pv.certificado` | `_notify_upcoming_certificate_expiration` | Cron diario: avisa al concesionario 3 días antes de que venza un certificado. | cron «Posventa: Notificar vencimientos próximos de certificados» |
 | `pv.certificado` | `action_view_tickets` |  | botón en vista `pv.certificado.view.form` |
 | `pv.certificado` | `get_portal_list_data` | Certificados visibles por el usuario para el listado del portal. | `controllers/portal.py` |
-| `pv.concesionario` | `action_generar_clave_api` | Asistente para generar una clave de la API de posventa para un usuario del concesionario. | botón en vista `pv.concesionario.view.form` |
-| `pv.concesionario` | `action_gestionar_acceso_portal` | Asistente estándar de acceso al portal para los contactos de la empresa. | botón en vista `pv.concesionario.view.form` |
-| `pv.concesionario` | `action_sumar_usuario_interno` | Asistente para sumar al concesionario a alguien que ya tiene un usuario interno. | botón en vista `pv.concesionario.view.form` |
-| `pv.concesionario` | `action_view_maquinas` |  | botón en vista `pv.concesionario.view.form` |
-| `pv.concesionario` | `action_view_tickets` |  | botón en vista `pv.concesionario.view.form` |
 | `pv.concesionario.usuario.wizard` | `action_agregar` |  | botón en vista `pv.concesionario.usuario.wizard.view.form` |
 | `pv.dashboard` | `action_open_dashboard` |  | acción de servidor «Tablero de Control» |
 | `pv.dashboard` | `action_view_metrics` |  | botón en vista `pv.dashboard.view.form` |
@@ -375,9 +355,6 @@ L = leer (`perm_read`), E = escribir (`perm_write`), C = crear (`perm_create`), 
 | `pv.certificado` | Administrador Posventa | `LECB` |
 | `pv.certificado` | Concesionario | `L-C-` |
 | `pv.certificado` | Staff Call Center | `LE--` |
-| `pv.concesionario` | Administrador Posventa | `LECB` |
-| `pv.concesionario` | Concesionario | `L---` |
-| `pv.concesionario` | Staff Call Center | `L---` |
 | `pv.concesionario.usuario.wizard` | Administrador Posventa | `LECB` |
 | `pv.dashboard` | Staff Call Center | `LECB` |
 | `pv.import.maquinas` | Administrador Posventa | `LECB` |
@@ -424,18 +401,18 @@ Filtran qué registros ve cada grupo. Las reglas de distintos grupos de un mismo
 
 | Modelo | Grupos | Regla | Dominio |
 |---|---|---|---|
-| `mail.message` | Todos | Posventa: un concesionario no lee las notas internas de posventa | `[(1, '=', 1)] if not user.has_group('posventa.group_pv_concesionario') or user.has_group('posventa.group_pv_staff') else [ '\|', ('model', 'not in', ['pv.ticket', 'pv.maquina', 'pv.certificado', 'pv.concesionario']), '&', '&', ('is_internal', '=', False), ('subtype_id', '!=', False), ('subtype_id.internal', '=', False)]` |
-| `pv.certificado` | Concesionario | Certificados: emitidos por el concesionario o de sus máquinas actuales | `['\|', ('concesionario_id.partner_id', 'in', [user.partner_id.id, user.partner_id.commercial_partner_id.id]), ('maquina_id.concesionario_id.partner_id', 'in', [user.partner_id.id, user.partner_id.commercial_partner_id.id])]` |
+| `mail.message` | Todos | Posventa: un concesionario no lee las notas internas de posventa | `[(1, '=', 1)] if not user.has_group('posventa.group_pv_concesionario') or user.has_group('posventa.group_pv_staff') else [ '\|', '&', ('model', 'not in', ['pv.ticket', 'pv.maquina', 'pv.certificado']), '\|', ('model', '!=', 'res.partner'), ('res_id', 'not in', user._concesionarios().ids), '&', '&', ('is_internal', '=', False), ('subtype_id', '!=', False), ('subtype_id.internal', '=', False)]` |
+| `pv.certificado` | Concesionario | Certificados: emitidos por el concesionario o de sus máquinas actuales | `['\|', ('concesionario_id', 'any', [('es_concesionario', '=', True), '\|', ('id', '=', user.partner_id.commercial_partner_id.id), ('concesionario_equipo_ids', 'any', [('active', '=', True), '\|', ('user_id', '=', user.id), ('crm_team_member_ids', 'any', [('active', '=', True), ('user_id', '=', user.id)])])]), ('maquina_id.concesionario_id', 'any', [('es_concesionario', '=', True), '\|', ('id', '=', user.partner_id.commercial_partner_id.id), ('concesionario_equipo_ids', 'any', [('active', '=', True), '\|', ('user_id', '=', user.id), ('crm_team_member_ids', 'any', [('active', '=', True), ('user_id', '=', user.id)])])])]` |
 | `pv.certificado` | Staff Call Center | Certificados: todos (Staff) | `[(1, '=', 1)]` |
-| `pv.maquina` | Concesionario | Máquinas: propias o con traslado pendiente hacia el concesionario | `['\|', ('concesionario_id.partner_id', 'in', [user.partner_id.id, user.partner_id.commercial_partner_id.id]), '&', ('estado', '=', 'pendiente'), ('concesionario_destino_id.partner_id', 'in', [user.partner_id.id, user.partner_id.commercial_partner_id.id])]` |
+| `pv.maquina` | Concesionario | Máquinas: propias o con traslado pendiente hacia el concesionario | `['\|', ('concesionario_id', 'any', [('es_concesionario', '=', True), '\|', ('id', '=', user.partner_id.commercial_partner_id.id), ('concesionario_equipo_ids', 'any', [('active', '=', True), '\|', ('user_id', '=', user.id), ('crm_team_member_ids', 'any', [('active', '=', True), ('user_id', '=', user.id)])])]), '&', ('estado', '=', 'pendiente'), ('concesionario_destino_id', 'any', [('es_concesionario', '=', True), '\|', ('id', '=', user.partner_id.commercial_partner_id.id), ('concesionario_equipo_ids', 'any', [('active', '=', True), '\|', ('user_id', '=', user.id), ('crm_team_member_ids', 'any', [('active', '=', True), ('user_id', '=', user.id)])])])]` |
 | `pv.maquina` | Staff Call Center | Máquinas: todas (Staff) | `[(1, '=', 1)]` |
-| `pv.ticket` | Concesionario | Tickets: solo propios (Concesionario) | `[('concesionario_id.partner_id', 'in', [user.partner_id.id, user.partner_id.commercial_partner_id.id])]` |
+| `pv.ticket` | Concesionario | Tickets: solo propios (Concesionario) | `[('concesionario_id', 'any', [('es_concesionario', '=', True), '\|', ('id', '=', user.partner_id.commercial_partner_id.id), ('concesionario_equipo_ids', 'any', [('active', '=', True), '\|', ('user_id', '=', user.id), ('crm_team_member_ids', 'any', [('active', '=', True), ('user_id', '=', user.id)])])])]` |
 | `pv.ticket` | Staff Call Center | Tickets: todos no borradores (Staff) | `[('estado', '!=', 'borrador')]` |
 | `pv.ticket` | Administrador Posventa | Tickets: todos sin restricción (Admin) | `[(1, '=', 1)]` |
-| `pv.ticket.campo.valor` | Concesionario | Campos adicionales: solo de tickets propios (Concesionario) | `[('ticket_id.concesionario_id.partner_id', 'in', [user.partner_id.id, user.partner_id.commercial_partner_id.id])]` |
+| `pv.ticket.campo.valor` | Concesionario | Campos adicionales: solo de tickets propios (Concesionario) | `[('ticket_id.concesionario_id', 'any', [('es_concesionario', '=', True), '\|', ('id', '=', user.partner_id.commercial_partner_id.id), ('concesionario_equipo_ids', 'any', [('active', '=', True), '\|', ('user_id', '=', user.id), ('crm_team_member_ids', 'any', [('active', '=', True), ('user_id', '=', user.id)])])])]` |
 | `pv.ticket.campo.valor` | Staff Call Center | Campos adicionales: todos (Staff) | `[(1, '=', 1)]` |
-| `pv.ticket.medida` | Concesionario | Medidas: solo de tickets propios (Concesionario) | `[('ticket_id.concesionario_id.partner_id', 'in', [user.partner_id.id, user.partner_id.commercial_partner_id.id])]` |
+| `pv.ticket.medida` | Concesionario | Medidas: solo de tickets propios (Concesionario) | `[('ticket_id.concesionario_id', 'any', [('es_concesionario', '=', True), '\|', ('id', '=', user.partner_id.commercial_partner_id.id), ('concesionario_equipo_ids', 'any', [('active', '=', True), '\|', ('user_id', '=', user.id), ('crm_team_member_ids', 'any', [('active', '=', True), ('user_id', '=', user.id)])])])]` |
 | `pv.ticket.medida` | Staff Call Center | Medidas: todos (Staff) | `[(1, '=', 1)]` |
-| `pv.ticket.multimedia` | Concesionario | Multimedia: solo de tickets propios (Concesionario) | `[('ticket_id.concesionario_id.partner_id', 'in', [user.partner_id.id, user.partner_id.commercial_partner_id.id])]` |
+| `pv.ticket.multimedia` | Concesionario | Multimedia: solo de tickets propios (Concesionario) | `[('ticket_id.concesionario_id', 'any', [('es_concesionario', '=', True), '\|', ('id', '=', user.partner_id.commercial_partner_id.id), ('concesionario_equipo_ids', 'any', [('active', '=', True), '\|', ('user_id', '=', user.id), ('crm_team_member_ids', 'any', [('active', '=', True), ('user_id', '=', user.id)])])])]` |
 | `pv.ticket.multimedia` | Staff Call Center | Multimedia: todos (Staff) | `[(1, '=', 1)]` |
 | `sap.consulta` | Administrador Posventa | Consultas a SAP: las de posventa (Admin de Posventa) | `[('origen', '=', 'posventa')]` |

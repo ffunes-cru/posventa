@@ -46,7 +46,10 @@ class PvMaquina(models.Model):
     cliente_id = fields.Many2one('res.partner', string='Cliente', tracking=True)
     # Los related se leen como superusuario: el portal muestra el nombre sin dar acceso al contacto
     cliente_nombre = fields.Char(related='cliente_id.name', string='Nombre del Cliente')
-    concesionario_id = fields.Many2one('pv.concesionario', string='Concesionario', required=True, tracking=True)
+    concesionario_id = fields.Many2one('res.partner', string='Concesionario', required=True, tracking=True,
+                                       domain=[('es_concesionario', '=', True)])
+    # Un usuario portal solo lee su propia empresa: el nombre de otro concesionario sale de estos campos
+    concesionario_nombre = fields.Char(related='concesionario_id.name', string='Nombre del Concesionario')
     ciudad = fields.Char(string='Ciudad', tracking=True)
     provincia_id = fields.Many2one('res.country.state', string='Provincia', tracking=True)
     estado = fields.Selection(ESTADO_MAQUINA, string='Estado', default='liberada', required=True, tracking=True)
@@ -77,7 +80,10 @@ class PvMaquina(models.Model):
     tiene_feu_vigente = fields.Boolean(string='Tiene FEU Vigente', compute='_compute_tiene_certificados', store=True)
 
     # --- Traslado propuesto (pendiente de aceptación del destino) ---
-    concesionario_destino_id = fields.Many2one('pv.concesionario', string='Concesionario Destino', readonly=True)
+    concesionario_destino_id = fields.Many2one('res.partner', string='Concesionario Destino', readonly=True,
+                                               domain=[('es_concesionario', '=', True)])
+    concesionario_destino_nombre = fields.Char(related='concesionario_destino_id.name',
+                                               string='Nombre del Concesionario Destino')
     provincia_destino_id = fields.Many2one('res.country.state', string='Provincia Destino', readonly=True)
     ciudad_destino = fields.Char(string='Ciudad Destino', readonly=True)
     es_concesionario_destino = fields.Boolean(compute='_compute_es_concesionario_destino')
@@ -126,7 +132,7 @@ class PvMaquina(models.Model):
             rec.ticket_count = len(rec.ticket_ids)
 
     def _compute_es_concesionario_destino(self):
-        mi_concesionario = self.env['pv.concesionario']._get_concesionario_for_user()
+        mi_concesionario = self.env['res.partner']._pv_concesionario_del_usuario()
         for rec in self:
             rec.es_concesionario_destino = bool(mi_concesionario) and rec.concesionario_destino_id == mi_concesionario
 
@@ -149,10 +155,10 @@ class PvMaquina(models.Model):
             raise AccessError(_('Únicamente el Administrador de Posventa puede realizar esta acción.'))
 
     def _check_es_del_concesionario(self, concesionario, mensaje):
-        """Permite la acción al admin o a un usuario que pertenezca al concesionario indicado."""
+        """Permite la acción al admin o a un usuario que opere con el concesionario indicado."""
         if self._is_pv_admin_user():
             return
-        if not concesionario or not concesionario._is_member():
+        if not concesionario or not concesionario._pv_opera():
             raise AccessError(mensaje)
 
     # --- Certificados ---
@@ -191,7 +197,7 @@ class PvMaquina(models.Model):
     def get_portal_detail_data(self):
         """Datos de la máquina para el portal web y sus asistentes OWL."""
         self.ensure_one()
-        mi_concesionario = self.env['pv.concesionario']._get_concesionario_for_user()
+        mi_concesionario = self.env['res.partner']._pv_concesionario_del_usuario()
         es_origen = bool(mi_concesionario) and self.concesionario_id == mi_concesionario
         puede_operar = es_origen or self._is_pv_admin_user()
         sin_tramite = not self.liberacion_solicitada and puede_operar
@@ -226,7 +232,7 @@ class PvMaquina(models.Model):
             'es_pendiente_transferencia': self.estado == 'pendiente',
             'es_concesionario_destino': self.es_concesionario_destino,
             'es_concesionario_origen': es_origen,
-            'concesionario_destino_name': self.concesionario_destino_id.name or '',
+            'concesionario_destino_name': self.concesionario_destino_nombre or '',
         }
 
     def action_view_certificados(self):
@@ -371,7 +377,9 @@ class PvMaquina(models.Model):
     def get_transfer_catalog_data(self):
         """Concesionarios y provincias para el formulario de traslado."""
         return {
-            'concesionarios': self.env['pv.concesionario'].search_read([('active', '=', True)], ['id', 'name']),
+            # Con sudo: un usuario portal solo lee su propia empresa; del resto se publican el id y el nombre
+            'concesionarios': self.env['res.partner'].sudo().search_read(
+                [('es_concesionario', '=', True)], ['id', 'name'], order='name, id'),
             'provincias': self.env['res.country.state'].search_read([('country_id.code', '=', 'AR')], ['id', 'name']),
         }
 
@@ -391,7 +399,7 @@ class PvMaquina(models.Model):
     def action_iniciar_transferencia_portal(self, concesionario_destino_id, provincia_destino_id, ciudad_destino):
         self.ensure_one()
         return self._iniciar_transferencia(
-            self.env['pv.concesionario'].browse(int(concesionario_destino_id or 0)),
+            self.env['res.partner'].browse(int(concesionario_destino_id or 0)),
             self.env['res.country.state'].browse(int(provincia_destino_id or 0)),
             ciudad_destino,
         )
@@ -406,7 +414,7 @@ class PvMaquina(models.Model):
         if self.liberacion_solicitada:
             raise UserError(_("La máquina tiene una solicitud de liberación pendiente."))
         concesionario_destino = concesionario_destino.sudo().exists()
-        if not concesionario_destino or not concesionario_destino.active:
+        if not concesionario_destino.es_concesionario or not concesionario_destino.active:
             raise UserError(_("Debe seleccionar un concesionario destino válido."))
         if concesionario_destino == self.concesionario_id:
             raise UserError(_("La máquina ya pertenece a este concesionario."))

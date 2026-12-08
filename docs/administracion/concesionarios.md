@@ -3,16 +3,21 @@
 Cada persona de un concesionario entra con su propio usuario y ve solo las máquinas, certificados y reclamos de su
 empresa. Lo hace el Administrador de Posventa desde **Posventa ‣ Configuración ‣ Concesionarios**.
 
+Un concesionario es una **empresa** marcada **Es Concesionario**: la misma que usa el cotizador. Para cargar uno
+nuevo, crear la empresa desde esa lista; Odoo arma además su equipo de ventas. Los botones de posventa están en la
+pestaña **Posventa** de la empresa.
+
 :::{important}
-Una persona pertenece a un concesionario cuando su contacto tiene como **Empresa** la del concesionario. Si el
-portal le dice que "no está asociado a un concesionario", corregir la empresa de su contacto.
+Una persona pertenece a un concesionario cuando su contacto tiene como **Empresa** la del concesionario, o cuando
+es líder o miembro de su equipo de ventas. Si el portal le dice que "no está asociado a un concesionario", corregir
+la empresa de su contacto y revisar que la empresa esté marcada **Es Concesionario**.
 :::
 
 ## Invitar a una persona al portal
 
 1. Abrir el concesionario.
-2. Si la persona no figura en **Contactos / Personal de la Empresa**, crearla primero como contacto de esa empresa.
-3. Hacer clic en **Gestionar Acceso al Portal**.
+2. Si la persona no figura entre los contactos de la empresa, crearla primero como contacto de esa empresa.
+3. En la pestaña **Posventa**, hacer clic en **Gestionar Acceso al Portal**.
 4. En la línea del contacto, hacer clic en **Otorgar acceso**.
 
 El contacto recibe un correo de invitación para elegir su contraseña y entra por `/my/posventa`.
@@ -22,8 +27,10 @@ El contacto recibe un correo de invitación para elegir su contraseña y entra p
 Sirve para quien ya usa otra aplicación de Odoo, por ejemplo el cotizador: entra a posventa con el mismo usuario.
 
 1. Abrir el concesionario.
-2. Hacer clic en **Sumar Usuario Interno**.
+2. En la pestaña **Posventa**, hacer clic en **Sumar Usuario Interno**.
 3. Elegir el usuario y confirmar.
+
+A quien ya es líder o miembro del equipo de ventas del concesionario solo se le da el rol.
 
 El usuario ve en Odoo una entrada **Posventa** que lo lleva al portal. No se puede sumar a quien es Staff de
 Posventa, a quien ya pertenece a otro concesionario ni a quien tiene su contacto en otra empresa.

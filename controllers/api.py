@@ -205,7 +205,7 @@ class PosventaApi(http.Controller):
 
     def _concesionario(self):
         """Concesionario del usuario de la clave (la autenticación ya verificó que existe)."""
-        return request.env['pv.concesionario']._get_concesionario_for_user()
+        return request.env['res.partner']._pv_concesionario_del_usuario()
 
     def _error(self, status, codigo, mensaje):
         request.env.cr.rollback()
@@ -442,8 +442,9 @@ class PosventaApi(http.Controller):
     def concesionarios(self, **kw):
         """Concesionarios de la red, para elegir el destino de un traslado."""
         propio = self._concesionario()
-        return respuesta([{'id': rec.id, 'nombre': rec.name, 'propio': rec == propio}
-                          for rec in request.env['pv.concesionario'].search([])])
+        # Con sudo: el usuario de la clave solo lee su propia empresa; del resto se publican el id y el nombre
+        red = request.env['res.partner'].sudo().search([('es_concesionario', '=', True)], order='name, id')
+        return respuesta([{'id': rec.id, 'nombre': rec.name, 'propio': rec == propio} for rec in red])
 
     @http.route(f'{RAIZ}/provincias', methods=['GET'], **RUTA)
     @endpoint
@@ -459,7 +460,7 @@ class PosventaApi(http.Controller):
         datos = cuerpo()
         solo_campos(datos, ('concesionario_id', 'provincia_id', 'ciudad'))
         maquina._iniciar_transferencia(
-            request.env['pv.concesionario'].browse(campo_entero(datos, 'concesionario_id') or []),
+            request.env['res.partner'].browse(campo_entero(datos, 'concesionario_id') or []),
             request.env['res.country.state'].browse(campo_entero(datos, 'provincia_id') or []),
             campo_texto(datos, 'ciudad') or '')
         return respuesta(formato.maquina_detalle(maquina))

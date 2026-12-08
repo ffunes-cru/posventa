@@ -137,7 +137,7 @@ class PvImportMaquinas(models.TransientModel):
     def _validar_filas(self):
         """Valida el Excel completo. Devuelve ([vals de pv.maquina], [(línea, OF, [errores])])."""
         filas = self._leer_excel()
-        concesionarios = _indice(self.env['pv.concesionario'].search([]))
+        concesionarios = _indice(self.env['res.partner'].search([('es_concesionario', '=', True)]))
         clientes = self._clientes({_celda(fila, 'cliente') for _linea, fila in filas})
         estados_ar = self.env['res.country.state'].search([('country_id.code', '=', 'AR')])
         provincias = _indice(estados_ar)
@@ -198,7 +198,7 @@ class PvImportMaquinas(models.TransientModel):
         self.ensure_one()
         validas, errores = self._validar_filas()
         tipos = dict(TIPO_MAQUINA)
-        Concesionario, Cliente = self.env['pv.concesionario'], self.env['res.partner']
+        Concesionario = Cliente = self.env['res.partner']
         preview = _tabla_html(
             _('✅ %s filas válidas', len(validas)), '',
             [_('OF'), _('Tipo'), _('Concesionario'), _('Cliente'), _('Estado')],

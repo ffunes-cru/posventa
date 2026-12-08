@@ -12,7 +12,7 @@ y sin importar mayúsculas.
 |---|---|---|
 | `of` | Sí | Orden de fabricación. No puede existir ya ni repetirse en el archivo. |
 | `tipo` | Sí | `pionera`, `gringa`, `drilor`, `plantor` o `mixia`. |
-| `concesionario` | Sí | Nombre de un concesionario cargado en Posventa. |
+| `concesionario` | Sí | Nombre de una empresa marcada **Es Concesionario** (**Posventa ‣ Configuración ‣ Concesionarios**). |
 | `cliente` | No | Nombre de un contacto de Odoo. |
 | `ciudad` | No | Texto libre. |
 | `provincia` | No | Provincia argentina. También `CABA` o `Capital Federal`. |

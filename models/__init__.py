@@ -1,5 +1,5 @@
 # Part of Crucianelli Posventa Module
-from . import pv_concesionario
+from . import res_partner
 from . import pv_maquina
 from . import pv_certificado
 from . import pv_sistema

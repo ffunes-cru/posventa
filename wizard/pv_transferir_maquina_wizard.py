@@ -5,7 +5,8 @@ class PvTransferirMaquinaWizard(models.TransientModel):
     _description = 'Asistente de Transferencia de Máquina'
 
     maquina_id = fields.Many2one('pv.maquina', string='Máquina', required=True, default=lambda self: self.env.context.get('default_maquina_id') or self.env.context.get('active_id'))
-    concesionario_destino_id = fields.Many2one('pv.concesionario', string='Concesionario Destino', required=True)
+    concesionario_destino_id = fields.Many2one('res.partner', string='Concesionario Destino', required=True,
+                                               domain=[('es_concesionario', '=', True)])
     provincia_destino_id = fields.Many2one('res.country.state', string='Provincia Destino', required=True)
     ciudad_destino_id = fields.Char(string='Ciudad Destino', required=True)
 

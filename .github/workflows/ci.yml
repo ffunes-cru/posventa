@@ -30,6 +30,12 @@ jobs:
         with:
           path: posventa
 
+      # Dependencia: el concesionario es la empresa (módulo concesionarios, repo propio)
+      - uses: actions/checkout@v4
+        with:
+          repository: ffunes-cru/concesionarios
+          path: concesionarios
+
       # Dependencia: conexión con SAP común a los módulos (repo público)
       - uses: actions/checkout@v4
         with:
@@ -47,7 +53,8 @@ jobs:
       - name: Instalar posventa y correr sus tests
         run: |
           docker run --rm --network host --user root -e DB_PORT -e HTTP_PORT -e POSVENTA_EXIGIR_HYPOTHESIS=1 \
-            -v "$GITHUB_WORKSPACE/posventa:/src:ro" -v "$GITHUB_WORKSPACE/sap_conexion:/dep/sap_conexion:ro" \
+            -v "$GITHUB_WORKSPACE/posventa:/src:ro" -v "$GITHUB_WORKSPACE/concesionarios:/dep/concesionarios:ro" \
+            -v "$GITHUB_WORKSPACE/sap_conexion:/dep/sap_conexion:ro" \
             --entrypoint bash odoo:19.0 -ec '
               # Prueba espejos de Ubuntu de a uno: a veces el DNS de los runners no resuelve algún dominio
               for espejo in http://azure.archive.ubuntu.com/ubuntu/ http://mirrors.edge.kernel.org/ubuntu/ \
@@ -62,7 +69,7 @@ jobs:
               # Sin Chrome y websocket-client, Odoo saltea los tests de navegador sin avisar; Hypothesis, para
               # tests/test_propiedades.py (con POSVENTA_EXIGIR_HYPOTHESIS, si falta el test falla)
               apt-get install -y -qq /tmp/chrome.deb python3-websocket python3-hypothesis > /dev/null
-              mkdir -p /ws/addons && cp -r /src /ws/addons/posventa && cp -r /dep/sap_conexion /ws/addons/ \
+              mkdir -p /ws/addons && cp -r /src /ws/addons/posventa && cp -r /dep/sap_conexion /dep/concesionarios /ws/addons/ \
                 && chown -R odoo /ws
               runuser -u odoo -- odoo --addons-path=/ws/addons \
                 --db_host=localhost --db_port="$DB_PORT" --db_user=odoo --db_password=odoo \

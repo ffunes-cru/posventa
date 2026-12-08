@@ -1,7 +1,4 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
-access_pv_concesionario_admin,pv.concesionario admin,model_pv_concesionario,group_pv_admin,1,1,1,1
-access_pv_concesionario_staff,pv.concesionario staff,model_pv_concesionario,group_pv_staff,1,0,0,0
-access_pv_concesionario_user,pv.concesionario concesionario,model_pv_concesionario,group_pv_concesionario,1,0,0,0
 access_pv_maquina_admin,pv.maquina admin,model_pv_maquina,group_pv_admin,1,1,1,1
 access_pv_maquina_staff,pv.maquina staff,model_pv_maquina,group_pv_staff,1,0,0,0
 access_pv_maquina_user,pv.maquina concesionario,model_pv_maquina,group_pv_concesionario,1,0,0,0

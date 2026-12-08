@@ -126,19 +126,19 @@ class TestApiPosventa(TestPosventaCommon, HttpCase):
             generar(self.concesionario_a, self.user_concesionario_a, 'x', 30)
 
     def test_22_asistente_y_ficha_del_concesionario(self):
-        accion = self.concesionario_a.with_user(self.user_admin).action_generar_clave_api()
+        accion = self.concesionario_a.with_user(self.user_admin).action_pv_generar_clave_api()
         asistente = self.env['pv.api.clave.wizard'].with_user(self.user_admin).with_context(accion['context']).create({
             'usuario_id': self.user_concesionario_a.id, 'name': 'Desde el asistente', 'dias': 10,
         })
         resultado = asistente.action_generar()
         clave = resultado['context']['default_key']
         self.assertEqual(self._get(clave).status_code, 200)
-        claves = self.concesionario_a.with_user(self.user_admin).api_clave_ids
+        claves = self.concesionario_a.with_user(self.user_admin).pv_api_clave_ids
         self.assertEqual(set(claves.mapped('name')), {'Sistema de A', 'Desde el asistente'})
         self.assertFalse(any(claves.mapped('vencida')))
         # El Staff lee el concesionario pero no sus claves
         with self.assertRaises(AccessError):
-            self.concesionario_a.with_user(self.user_staff).api_clave_ids.mapped('name')
+            self.concesionario_a.with_user(self.user_staff).pv_api_clave_ids.mapped('name')
 
     def test_23_la_clave_no_queda_guardada(self):
         registro = self._registro(self.clave_a)

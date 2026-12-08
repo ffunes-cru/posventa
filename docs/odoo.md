@@ -54,7 +54,7 @@ Oficial: [Access Rights](https://www.odoo.com/documentation/19.0/developer/refer
 
 Archivo `security/pv_security.xml` (modelo `ir.rule`). Se evalúan **después** de los permisos de acceso y
 deciden **qué registros** del modelo puede tocar el usuario, con un dominio (una condición) como
-`[('concesionario_id.partner_id', 'in', [...])]`.
+`[('concesionario_id', 'any', [...])]`.
 
 - Si ninguna regla aplica, se permite (lo decidieron los permisos de acceso).
 - Las reglas **de grupo** se suman entre sí (alcanza con cumplir una); las reglas **globales** (sin grupo) se
