@@ -6,11 +6,12 @@ class PvApiClaveWizard(models.TransientModel):
     _name = 'pv.api.clave.wizard'
     _description = 'Asistente para Generar una Clave de API'
 
-    concesionario_id = fields.Many2one('pv.concesionario', string='Concesionario', required=True, readonly=True)
-    partner_id = fields.Many2one(related='concesionario_id.partner_id')
+    concesionario_id = fields.Many2one('res.partner', string='Concesionario', required=True, readonly=True,
+                                       domain=[('es_concesionario', '=', True)])
     usuario_id = fields.Many2one(
         'res.users', string='Usuario', required=True,
-        domain="[('partner_id.commercial_partner_id', '=', partner_id)]",
+        domain="['|', ('partner_id.commercial_partner_id', '=', concesionario_id),"
+               "('crm_team_ids.concesionario_id', '=', concesionario_id)]",
         help='Usuario del concesionario con el que corren las llamadas. Conviene uno propio del sistema que se '
              'integra, no el de una persona.')
     name = fields.Char(string='Descripción', required=True)

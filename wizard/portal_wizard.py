@@ -10,7 +10,7 @@ class PortalWizardUser(models.TransientModel):
     def action_grant_access(self):
         """Los contactos de un concesionario reciben también el rol Concesionario de Posventa."""
         res = super().action_grant_access()
-        if self.env['pv.concesionario']._get_by_contact(self.partner_id):
+        if self.partner_id.commercial_partner_id.es_concesionario:
             self.user_id.sudo().write({'group_ids': [(4, self.env.ref('posventa.group_pv_concesionario').id)]})
         return res
 
@@ -44,7 +44,7 @@ class PortalWizardUser(models.TransientModel):
         tipo = (self.env._('interno') if usuario._is_internal() else
                 self.env._('portal') if usuario._is_portal() else self.env._('público'))
         detalles = [tipo, self.env._('activo') if usuario.active else self.env._('archivado')]
-        concesionario = self.env['pv.concesionario']._get_by_contact(usuario.partner_id)
+        concesionario = self.env['res.partner']._pv_concesionario_del_usuario(usuario)
         if concesionario:
             detalles.append(self.env._('concesionario %s', concesionario.sudo().name))
         return self.env._('- %(usuario)s (%(detalles)s), contacto "%(contacto)s"',

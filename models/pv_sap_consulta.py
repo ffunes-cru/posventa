@@ -44,7 +44,8 @@ class PvSapConsulta(models.Model):
     _description = 'Consulta a SAP'
     _order = 'create_date desc, id desc'
 
-    concesionario_id = fields.Many2one('pv.concesionario', string='Concesionario', readonly=True, ondelete='set null',
+    concesionario_id = fields.Many2one('res.partner', string='Concesionario', readonly=True, ondelete='set null',
+                                       domain=[('es_concesionario', '=', True)],
                                        help='Vacío si la consulta la hizo el Staff sin filtrar por concesionario.')
     entidad = fields.Char(string='Consulta', readonly=True)
     criterio = fields.Char(string='Criterio', readonly=True)
@@ -58,11 +59,11 @@ class PvSapConsulta(models.Model):
         @param concesionario solo lo puede elegir el Staff (vacío = todos); al resto se le ignora.
         @return el concesionario (vacío solo para el Staff) y su código de cliente SAP.
         """
-        Concesionario = self.env['pv.concesionario']
+        Concesionario = self.env['res.partner']
         if self.env.su or self.env.user.has_group('posventa.group_pv_staff'):
             concesionario = concesionario or Concesionario
         else:
-            concesionario = Concesionario._get_concesionario_for_user()
+            concesionario = Concesionario._pv_concesionario_del_usuario()
             if not concesionario:
                 raise AccessError(_('Su usuario no pertenece a ningún concesionario.'))
         codigo = concesionario.sudo()._codigo_sap_completo() if concesionario else False

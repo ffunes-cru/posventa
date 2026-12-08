@@ -467,7 +467,7 @@ class PvTicket(models.Model):
     def action_enviar_ticket(self):
         """El concesionario envía el ticket al Staff (BORRADOR -> ABIERTO)."""
         es_admin = self.env.su or self.env.user.has_group('posventa.group_pv_admin')
-        if not es_admin and not all(rec.concesionario_id._is_member() for rec in self):
+        if not es_admin and not all(rec.concesionario_id._pv_opera() for rec in self):
             raise AccessError(_('Solo el concesionario dueño del ticket puede enviarlo.'))
         self._check_estado(('borrador',), _('Solo se pueden enviar tickets en estado Borrador.'))
         for rec in self:
@@ -560,7 +560,7 @@ class PvTicket(models.Model):
                 'default_res_ids': self.ids,
                 'default_composition_mode': 'comment',
                 'default_template_id': template.id if template else False,
-                'default_partner_ids': self.concesionario_id.partner_id.ids,
+                'default_partner_ids': self.concesionario_id.ids,
                 'force_email': True,
             },
         }
@@ -650,8 +650,8 @@ class PvTicket(models.Model):
     def _message_get_default_recipients(self, with_cc=False, all_tos=False):
         res = super()._message_get_default_recipients(with_cc=with_cc, all_tos=all_tos)
         for rec in self:
-            if rec.concesionario_id.partner_id:
-                res[rec.id].update({'partner_ids': [rec.concesionario_id.partner_id.id], 'email_to': ''})
+            if rec.concesionario_id:
+                res[rec.id].update({'partner_ids': [rec.concesionario_id.id], 'email_to': ''})
         return res
 
     # --- Portal y asistentes ---
