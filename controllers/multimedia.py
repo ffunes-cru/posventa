@@ -55,7 +55,7 @@ def recibir_fragmento(ticket, file_uuid, filename, chunk_index, total_chunks, fi
 
     # Verificar pertenencia para concesionarios
     env = ticket.env
-    if not env.user.has_group('posventa.group_pv_staff') and not ticket.concesionario_id._is_member():
+    if not env.user.has_group('posventa.group_pv_staff') and not ticket.concesionario_id._pv_opera():
         raise ErrorDeSubida('Acceso denegado a este reclamo.', status=403)
 
     # Límites validados en el servidor (no solo en el navegador)

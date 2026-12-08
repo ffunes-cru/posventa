@@ -160,7 +160,7 @@
             <t t-set="titulo">Portal de Posventa</t>
 
             <div t-foreach="transferencias" t-as="m" class="alert alert-info d-flex flex-wrap justify-content-between align-items-center gap-2" role="status">
-                <span><i class="fa fa-exchange me-1"/> <strong t-out="m.concesionario_id.name"/> le propone el traslado de la máquina <strong t-out="m.name"/>.</span>
+                <span><i class="fa fa-exchange me-1"/> <strong t-out="m.concesionario_nombre"/> le propone el traslado de la máquina <strong t-out="m.name"/>.</span>
                 <a t-attf-href="/my/posventa/maquina/#{m.id}" class="btn btn-sm btn-primary">Revisar traslado</a>
             </div>
             <div t-foreach="alertas" t-as="a" class="alert alert-warning d-flex flex-wrap justify-content-between align-items-center gap-2" role="alert">
@@ -244,7 +244,7 @@
                             <div class="small text-muted">
                                 <t t-if="m.cliente_id"><i class="fa fa-user me-1"/><t t-out="m.cliente_nombre"/> · </t>
                                 <t t-out="m.ciudad or ''"/>
-                                <t t-if="m.estado == 'pendiente'"> · Traslado a <t t-out="m.concesionario_destino_id.name"/></t>
+                                <t t-if="m.estado == 'pendiente'"> · Traslado a <t t-out="m.concesionario_destino_nombre"/></t>
                             </div>
                         </div>
                         <div class="d-flex align-items-center gap-1">

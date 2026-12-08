@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- El concesionario es la empresa (módulo concesionarios): acá va lo que posventa agrega a su ficha -->
+    <record id="view_partner_form_posventa" model="ir.ui.view">
+        <field name="name">res.partner.form.posventa</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_pv_view_maquinas" type="object" class="oe_stat_button" icon="fa-cubes"
+                        invisible="not es_concesionario" groups="posventa.group_pv_staff">
+                    <field name="pv_maquina_count" widget="statinfo" string="Máquinas"/>
+                </button>
+                <button name="action_pv_view_tickets" type="object" class="oe_stat_button" icon="fa-ticket"
+                        invisible="not es_concesionario" groups="posventa.group_pv_staff">
+                    <field name="pv_ticket_count" widget="statinfo" string="Tickets"/>
+                </button>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Posventa" name="posventa" invisible="not es_concesionario" groups="posventa.group_pv_admin">
+                    <group string="Usuarios del Concesionario" name="pv_usuarios">
+                        <p class="text-muted" colspan="2">
+                            Los contactos de la empresa operan en el portal de posventa en nombre del concesionario.
+                        </p>
+                        <div colspan="2">
+                            <button name="action_pv_gestionar_acceso_portal" string="Gestionar Acceso al Portal"
+                                    type="object" class="btn-primary me-2" icon="fa-key"/>
+                            <button name="action_pv_sumar_usuario_interno" string="Sumar Usuario Interno"
+                                    type="object" class="btn-secondary" icon="fa-user-plus"/>
+                        </div>
+                    </group>
+                    <group string="API" name="pv_api">
+                        <p class="text-muted" colspan="2">
+                            Claves con las que el sistema del concesionario usa la API de posventa. Cada clave opera
+                            con los permisos de su usuario y vence en la fecha indicada.
+                        </p>
+                        <div colspan="2">
+                            <button name="action_pv_generar_clave_api" string="Generar Clave de API" type="object"
+                                    class="btn-secondary" icon="fa-plus"/>
+                        </div>
+                        <field name="pv_api_clave_ids" nolabel="1" colspan="2">
+                            <list create="0" edit="0" delete="0" decoration-muted="vencida">
+                                <field name="name"/>
+                                <field name="usuario_id"/>
+                                <field name="indice"/>
+                                <field name="create_date" string="Generada"/>
+                                <field name="vencimiento"/>
+                                <field name="vencida"/>
+                                <button name="action_revocar" string="Revocar" type="object" icon="fa-trash"
+                                        confirm="La clave deja de funcionar en el momento. ¿Revocarla?"/>
+                            </list>
+                        </field>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Lista de concesionarios de posventa: la del módulo base más las cantidades -->
+    <record id="view_partner_list_posventa" model="ir.ui.view">
+        <field name="name">res.partner.list.posventa</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="concesionarios.view_partner_list_concesionario"/>
+        <field name="mode">primary</field>
+        <field name="priority">60</field>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='phone']" position="after">
+                <field name="pv_maquina_count" string="Máquinas"/>
+                <field name="pv_ticket_count" string="Tickets"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_pv_concesionario" model="ir.actions.act_window">
+        <field name="name">Concesionarios</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_partner_list_posventa"/>
+        <field name="search_view_id" eval="False"/>
+        <field name="domain">[('es_concesionario', '=', True)]</field>
+        <field name="context">{'default_es_concesionario': True, 'default_is_company': True}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Cargue el primer concesionario</p>
+            <p>Un concesionario es una empresa. Sus contactos con acceso al portal operan en su nombre.</p>
+        </field>
+    </record>
+</odoo>
