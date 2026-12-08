@@ -1,0 +1,5 @@
+# Paquetes para generar el sitio de documentación (ver docs/conf.py). No los usa el módulo.
+sphinx>=8,<9
+myst-parser>=4,<5
+furo>=2024.8
+sphinxcontrib-mermaid>=1,<2

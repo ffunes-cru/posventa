@@ -12,23 +12,18 @@ los certificados que el concesionario carga (FRU, FEU, CPM) y los reclamos de ga
 
 ## Documentación
 
-Leer en este orden. Los diagramas son [Mermaid](https://mermaid.js.org/): GitHub, GitLab y VS Code
-(con la extensión *Markdown Preview Mermaid Support*) los dibujan solos.
+Está separada según quién la lee. Las guías de uso y de administración son tutoriales paso a paso; la parte de
+desarrollo explica el diseño y se apoya en el código.
 
-| Documento | Para qué |
+| Para quién | Qué hay |
 |---|---|
-| [Conceptos](docs/conceptos.md) | El negocio en palabras simples y el glosario (OF, FRU, FEU, CPM, T1…). Empezar acá. |
-| [Conceptos de Odoo](docs/odoo.md) | Las piezas de Odoo que usa el módulo (permisos, reglas, campos related, crons…), explicadas con ejemplos y con enlaces a la documentación oficial. |
-| [Arquitectura](docs/arquitectura.md) | Cómo está armado el módulo, qué hace cada archivo y cómo viaja un pedido. |
-| [Flujos](docs/flujos.md) | Estados de ticket, máquina y certificado, y qué acción los cambia. |
-| [Seguridad](docs/seguridad.md) | Quién ve y hace qué, y cómo diagnosticar un error de acceso. |
-| [API](docs/api.md) | La API para los sistemas de los concesionarios: reglas, rutas y errores. |
-| [Operación](docs/operacion.md) | Ajustes, tareas programadas, Google Drive, comandos y problemas comunes. |
-| [Despliegue](docs/despliegue.md) | Flujo de staging y producción, CI/CD con GitHub Actions y checklist de prueba. |
-| [Recetas](docs/recetas.md) | Paso a paso para los cambios más habituales. |
-| [Mantenibilidad](docs/mantenibilidad.md) | Complejidad ciclomática y cobertura de tests función por función, puntos críticos y mejoras priorizadas. La parte de métricas es **generada** con `tools/complejidad.py`. |
-| [Referencia](docs/referencia.md) | **Generada** desde Odoo: todos los modelos y campos, permisos y quién llama a cada método. |
-| Sitio de documentación | **Generado** con MkDocs: estos documentos y la referencia del código (los docstrings de cada archivo Python) en un sitio con buscador. Ver [Operación](docs/operacion.md#sitio-de-documentación-mkdocs). |
+| Quien usa el módulo | [Conceptos](docs/conceptos.md): el negocio y el glosario. Tutoriales del [concesionario](docs/uso/concesionario/index.md) y del [Staff](docs/uso/staff/index.md). |
+| Quien lo administra | [Administración](docs/administracion/index.md): accesos, importación de máquinas, catálogos, ajustes, claves de la API, Google Drive, SAP y problemas comunes. |
+| Quien integra un sistema | [API](docs/api.md): reglas, rutas y errores. |
+| Quien lo mantiene | [Arquitectura](docs/arquitectura.md), [Flujos](docs/flujos.md), [Seguridad](docs/seguridad.md), [Conceptos de Odoo](docs/odoo.md), [Recetas](docs/recetas.md), [Despliegue](docs/despliegue.md), [Herramientas](docs/herramientas.md), [Mantenibilidad](docs/mantenibilidad.md) y [Referencia](docs/referencia.md). |
+
+El [sitio de documentación](https://ffunes-cru.github.io/posventa/) junta todo con buscador y agrega la referencia del código, con un grafo de llamadas por
+función. Se genera con Sphinx: ver [Herramientas](docs/herramientas.md#sitio-de-documentación-sphinx).
 
 ## Inicio rápido
 
@@ -39,10 +34,10 @@ Leer en este orden. Los diagramas son [Mermaid](https://mermaid.js.org/): GitHub
 # Correr los tests del módulo
 ./odoo-bin -d <base> -u posventa --test-tags=/posventa --stop-after-init --http-port=8071
 
-# Ver el sitio de documentación en http://127.0.0.1:8000
-uv run --no-project --with-requirements scripts/mkdocs_requisitos.txt mkdocs serve
+# Generar el sitio de documentación (abrir docs/_build/html/index.html)
+uv run --no-project --with-requirements docs/requirements.txt sphinx-build -W --keep-going docs docs/_build/html
 ```
 
 Requisitos: `openpyxl` (importación de máquinas desde Excel) y, si los videos se guardan en Google Drive, el
 programa `rclone` instalado en el servidor. La conexión con Drive se configura desde Ajustes (ver
-[Operación](docs/operacion.md#google-drive)). Para subirlo a un servidor, ver [Despliegue](docs/despliegue.md).
+[Conectar Google Drive](docs/administracion/google_drive.md)). Para subirlo a un servidor, ver [Despliegue](docs/despliegue.md).
