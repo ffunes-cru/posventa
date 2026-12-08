@@ -139,6 +139,8 @@ puede leer quien administre la base.
 
 - **Portal → Pedidos**: el concesionario busca sus pedidos de posventa por número o por fechas (sin fechas, los
   últimos 90 días) y abre cada uno con sus posiciones y sus remitos. Se lee de SAP en el momento.
+- **Portal → reclamo → Ver piezas a devolver** (junto al número de orden): lista los componentes de la orden de
+  servicio con movimiento 262 en el almacén `GTIA`, que es la regla que definió Posventa.
 - **Reclamo → pestaña Datos SAP → Buscar aviso en SAP** (Staff, con el reclamo en proceso o aceptado): lista los
   avisos de servicio del concesionario del reclamo; **Usar** copia aviso, orden y pedido al reclamo.
 - **Enviar datos al concesionario** (misma pestaña, con el reclamo aceptado): manda un mail con los tres

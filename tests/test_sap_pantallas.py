@@ -196,3 +196,29 @@ class TestSapPantallas(TestPosventaCommon, HttpCase):
         with self._sap([PEDIDO_A]) as get:
             self.assertIn('no tiene cargado el código de cliente SAP', self.url_open('/my/posventa/pedidos').text)
         get.assert_not_called()
+
+    # --- Piezas a devolver de la orden de servicio (issue 16) ---
+    def test_09_piezas_a_devolver(self):
+        self.ticket.with_user(self.user_staff).write({'sap_numero_orden': '4000001'})
+        self.authenticate('concesionario_a', 'concesionario_a')
+        self.assertIn('/my/posventa/orden/4000001', self.url_open(f'/my/posventa/ticket/{self.ticket.id}').text)
+        pieza = {'Orden': '000004000001', 'Posicion': '0001', 'Concesionario': CODIGO_A, 'Almacen': 'GTIA',
+                 'ClaseMovimiento': '262', 'Material': '000000000000123456', 'Descripcion': 'RODAMIENTO PRUEBA',
+                 'Cantidad': 1, 'Unidad': 'UN'}
+        ajena = dict(pieza, Concesionario=CODIGO_B, Descripcion='PIEZA AJENA')
+        with self._sap([pieza, ajena]) as get, self.assertLogs(level='WARNING'):
+            pagina = self.url_open('/my/posventa/orden/4000001').text
+        self.assertEqual(get.call_args.kwargs['params']['$filter'],
+                         "Orden eq '000004000001' and Almacen eq 'GTIA' and ClaseMovimiento eq '262' "
+                         f"and Concesionario eq '{CODIGO_A}'")
+        self.assertIn('RODAMIENTO PRUEBA', pagina)
+        self.assertNotIn('PIEZA AJENA', pagina)
+        # Una orden ajena o inexistente se ve igual que una sin piezas
+        with self._sap([ajena]), self.assertLogs(level='WARNING'):
+            pagina = self.url_open('/my/posventa/orden/4000002').text
+        self.assertIn('no tiene piezas a devolver', pagina)
+        self.assertNotIn('PIEZA AJENA', pagina)
+        with self._sap([pieza]) as get:
+            self.assertIn('no es válido', self.url_open('/my/posventa/orden/abc').text)
+        get.assert_not_called()
+
