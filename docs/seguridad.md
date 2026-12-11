@@ -80,6 +80,20 @@ amplía el mensaje.
 | Reclamos | Los suyos, en cualquier estado | Todos menos los borradores | Todos |
 | Medidas, archivos, campos adicionales | Los de sus reclamos | Todos | Todos |
 
+Dentro de un reclamo que ve, el concesionario:
+
+- **escribe solo lo que carga él** (`CAMPOS_CONCESIONARIO` en `models/pv_ticket.py`): máquina, certificado,
+  clasificación, descripción, información adicional y archivos. Lo que sale de la máquina (concesionario, OF,
+  cliente, tipo, garantía vigente) y el número no se escriben: por RPC eso movía el reclamo a otro concesionario o lo
+  marcaba en garantía. La máquina y el operador tienen que ser registros que puede leer, y la información adicional
+  se carga solo en Borrador;
+- **no lee los datos internos del Staff**: notas SAP, prioridad, observaciones de garantía, el comentario de las
+  medidas y el expediente en PDF tienen `groups` del Staff;
+- **no ve los adjuntos del Staff**: el portal y la API listan `_adjuntos_del_concesionario()`, sin los campos
+  binarios ni lo adjuntado en notas internas escritas por el Staff (el archivo del cierre, las notas del chatter).
+  Un concesionario con usuario interno igual podría leer esos adjuntos por RPC si sabe su id: las reglas de
+  `ir.attachment` siguen a las del reclamo.
+
 ## Consultas a SAP
 
 Los pedidos, remitos y avisos de SAP no están en la base de Odoo, así que no los protegen las reglas de

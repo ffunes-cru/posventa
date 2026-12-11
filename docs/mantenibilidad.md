@@ -189,10 +189,10 @@ python -m coverage report --show-missing
 
 | Área | Funciones | Líneas de código | CCN promedio | CCN máxima | CCN > 10 | A | B | C | D | E | F |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| Servidor | 373 | 3310 | 3.5 | 21 | 16 | 306 | 51 | 15 | 1 | 0 | 0 |
+| Servidor | 378 | 3345 | 3.5 | 21 | 16 | 311 | 51 | 15 | 1 | 0 | 0 |
 | Navegador | 103 | 816 | 2.5 | 17 | 4 | 94 | 5 | 4 | 0 | 0 | 0 |
-| Tests | 329 | 3950 | 1.6 | 15 | 2 | 322 | 5 | 2 | 0 | 0 | 0 |
-| **Total** | 805 | 8076 | 2.6 | 21 | 22 | 722 | 61 | 21 | 1 | 0 | 0 |
+| Tests | 359 | 4208 | 1.7 | 15 | 2 | 350 | 7 | 2 | 0 | 0 | 0 |
+| **Total** | 840 | 8369 | 2.6 | 21 | 22 | 755 | 63 | 21 | 1 | 0 | 0 |
 
 ## Funciones que requieren atención (CCN > 10)
 
@@ -202,23 +202,23 @@ Ordenadas de mayor a menor complejidad.
 |--:|:-:|---|---|--:|--:|
 | 21 | D | `recibir_fragmento` | [controllers/multimedia.py:35](../controllers/multimedia.py#L35) | 67 | 7 |
 | 20 | C | `get_portal_detail_data` | [models/pv_maquina.py:197](../models/pv_maquina.py#L197) | 39 | 1 |
-| 18 | C | `_campos_adicionales` | [controllers/api.py:338](../controllers/api.py#L338) | 26 | 4 |
+| 18 | C | `_campos_adicionales` | [controllers/api.py:342](../controllers/api.py#L342) | 26 | 4 |
 | 17 | C | `_check_secuencia` | [models/pv_certificado.py:154](../models/pv_certificado.py#L154) | 23 | 1 |
 | 17 | C | `stepError` | [static/src/frontend/wizards/ticket_wizard.js:231](../static/src/frontend/wizards/ticket_wizard.js#L231) | 33 | 1 |
 | 16 | C | `uploadFileInChunks` | [static/src/shared/chunk_upload.js:40](../static/src/shared/chunk_upload.js#L40) | 47 | 1 |
 | 16 | C | `describir` | [tools/openapi_pagina.py:31](../tools/openapi_pagina.py#L31) | 22 | 1 |
 | 16 | C | `_leer_excel` | [wizard/pv_import_maquinas.py:89](../wizard/pv_import_maquinas.py#L89) | 22 | 1 |
 | 16 | C | `_validar_filas` | [wizard/pv_import_maquinas.py:137](../wizard/pv_import_maquinas.py#L137) | 54 | 1 |
-| 15 | C | `_check_clasificacion` | [models/pv_ticket.py:316](../models/pv_ticket.py#L316) | 18 | 1 |
+| 15 | C | `_check_clasificacion` | [models/pv_ticket.py:321](../models/pv_ticket.py#L321) | 18 | 1 |
 | 15 | C | `_maquina_de_estados.avanzar` | [tests/test_propiedades.py:250](../tests/test_propiedades.py#L250) | 30 | 4 |
 | 15 | C | `action_confirmar` | [wizard/pv_cerrar_ticket_wizard.py:65](../wizard/pv_cerrar_ticket_wizard.py#L65) | 57 | 1 |
-| 14 | C | `reclamo_fragmento` | [controllers/api.py:507](../controllers/api.py#L507) | 33 | 3 |
+| 14 | C | `reclamo_fragmento` | [controllers/api.py:511](../controllers/api.py#L511) | 33 | 3 |
+| 14 | C | `_check_write_permitido` | [models/pv_ticket.py:430](../models/pv_ticket.py#L430) | 17 | 2 |
 | 14 | C | `_llamadores` | [tools/documentacion.py:140](../tools/documentacion.py#L140) | 19 | 1 |
 | 13 | C | `_presentar` | [models/pv_sap.py:156](../models/pv_sap.py#L156) | 18 | 2 |
 | 13 | C | `get certificateTypes` | [static/src/frontend/wizards/certificado_wizard.js:74](../static/src/frontend/wizards/certificado_wizard.js#L74) | 43 | 0 |
 | 13 | C | `default_get` | [wizard/pv_cerrar_ticket_wizard.py:49](../wizard/pv_cerrar_ticket_wizard.py#L49) | 15 | 2 |
-| 12 | C | `reclamo_crear` | [controllers/api.py:387](../controllers/api.py#L387) | 27 | 3 |
-| 12 | C | `_check_write_permitido` | [models/pv_ticket.py:402](../models/pv_ticket.py#L402) | 15 | 2 |
+| 12 | C | `reclamo_crear` | [controllers/api.py:391](../controllers/api.py#L391) | 27 | 3 |
 | 12 | C | `validateStep` | [static/src/frontend/wizards/certificado_wizard.js:154](../static/src/frontend/wizards/certificado_wizard.js#L154) | 34 | 1 |
 | 12 | C | `_maquina_de_estados.datos_que_exige_cada_estado` | [tests/test_propiedades.py:321](../tests/test_propiedades.py#L321) | 13 | 1 |
 | 11 | C | `create` | [models/pv_certificado.py:195](../models/pv_certificado.py#L195) | 21 | 2 |
@@ -227,18 +227,18 @@ Ordenadas de mayor a menor complejidad.
 
 | Archivo | Funciones | Líneas de código | CCN promedio | CCN máxima | Peor rango | CCN > 10 |
 |---|--:|--:|--:|--:|:-:|--:|
-| [controllers/api.py](../controllers/api.py) | 49 | 391 | 3.3 | 18 | C | 3 |
+| [controllers/api.py](../controllers/api.py) | 49 | 389 | 3.3 | 18 | C | 3 |
 | [controllers/api_doc.py](../controllers/api_doc.py) | 2 | 6 | 1.0 | 1 | A | 0 |
-| [controllers/api_formato.py](../controllers/api_formato.py) | 14 | 142 | 2.7 | 9 | B | 0 |
+| [controllers/api_formato.py](../controllers/api_formato.py) | 14 | 141 | 2.7 | 9 | B | 0 |
 | [controllers/multimedia.py](../controllers/multimedia.py) | 8 | 148 | 5.1 | 21 | D | 1 |
-| [controllers/portal.py](../controllers/portal.py) | 26 | 267 | 2.7 | 6 | B | 0 |
+| [controllers/portal.py](../controllers/portal.py) | 26 | 265 | 2.7 | 6 | B | 0 |
 | [models/pv_api_clave.py](../models/pv_api_clave.py) | 8 | 64 | 3.2 | 7 | B | 0 |
 | [models/pv_certificado.py](../models/pv_certificado.py) | 22 | 214 | 4.5 | 17 | C | 2 |
 | [models/pv_dashboard.py](../models/pv_dashboard.py) | 5 | 36 | 1.6 | 3 | A | 0 |
 | [models/pv_maquina.py](../models/pv_maquina.py) | 36 | 327 | 3.0 | 20 | C | 1 |
 | [models/pv_sap.py](../models/pv_sap.py) | 12 | 73 | 3.7 | 13 | C | 1 |
-| [models/pv_ticket.py](../models/pv_ticket.py) | 59 | 409 | 3.4 | 15 | C | 2 |
-| [models/pv_ticket_campo_valor.py](../models/pv_ticket_campo_valor.py) | 1 | 8 | 8.0 | 8 | B | 0 |
+| [models/pv_ticket.py](../models/pv_ticket.py) | 61 | 435 | 3.5 | 15 | C | 2 |
+| [models/pv_ticket_campo_valor.py](../models/pv_ticket_campo_valor.py) | 4 | 22 | 4.5 | 8 | B | 0 |
 | [models/pv_ticket_medida.py](../models/pv_ticket_medida.py) | 3 | 19 | 2.3 | 3 | A | 0 |
 | [models/pv_ticket_multimedia.py](../models/pv_ticket_multimedia.py) | 21 | 187 | 3.6 | 8 | B | 0 |
 | [models/res_config_settings.py](../models/res_config_settings.py) | 4 | 27 | 2.2 | 4 | A | 0 |
@@ -265,13 +265,15 @@ Ordenadas de mayor a menor complejidad.
 | [tests/test_multimedia_upload.py](../tests/test_multimedia_upload.py) | 14 | 280 | 1.2 | 3 | A | 0 |
 | [tests/test_pertenencia.py](../tests/test_pertenencia.py) | 21 | 241 | 1.5 | 4 | A | 0 |
 | [tests/test_portal.py](../tests/test_portal.py) | 13 | 140 | 1.1 | 2 | A | 0 |
+| [tests/test_prop_api.py](../tests/test_prop_api.py) | 21 | 182 | 2.3 | 9 | B | 0 |
 | [tests/test_propiedades.py](../tests/test_propiedades.py) | 26 | 291 | 3.9 | 15 | C | 2 |
+| [tests/test_revision_seguridad.py](../tests/test_revision_seguridad.py) | 9 | 75 | 1.3 | 2 | A | 0 |
 | [tests/test_sap.py](../tests/test_sap.py) | 13 | 104 | 1.3 | 3 | A | 0 |
 | [tests/test_sap_pantallas.py](../tests/test_sap_pantallas.py) | 13 | 194 | 1.2 | 3 | A | 0 |
 | [tests/test_security_access.py](../tests/test_security_access.py) | 9 | 132 | 1.3 | 2 | A | 0 |
 | [tests/test_security_hardening.py](../tests/test_security_hardening.py) | 18 | 200 | 1.1 | 2 | A | 0 |
 | [tests/test_subida_fragmentos.py](../tests/test_subida_fragmentos.py) | 26 | 161 | 1.2 | 4 | A | 0 |
-| [tests/test_ticket_workflow.py](../tests/test_ticket_workflow.py) | 10 | 255 | 1.0 | 1 | A | 0 |
+| [tests/test_ticket_workflow.py](../tests/test_ticket_workflow.py) | 10 | 256 | 1.0 | 1 | A | 0 |
 | [tests/test_transferencia.py](../tests/test_transferencia.py) | 10 | 131 | 1.6 | 3 | A | 0 |
 | [tests/test_usuario_interno.py](../tests/test_usuario_interno.py) | 12 | 130 | 1.2 | 3 | A | 0 |
 | [tools/complejidad.py](../tools/complejidad.py) | 11 | 100 | 4.0 | 8 | B | 0 |
@@ -297,55 +299,55 @@ Por archivo y en orden de aparición. Las funciones anónimas de JavaScript (cal
 
 | Línea | Función | CCN | Rango | Líneas de código | Parámetros |
 |--:|---|--:|:-:|--:|--:|
-| [59](../controllers/api.py#L59) | `paginacion` | 4 | A | 10 | 2 |
-| [72](../controllers/api.py#L72) | `cuerpo` | 5 | A | 10 | 0 |
-| [86](../controllers/api.py#L86) | `campo_texto` | 7 | B | 8 | 3 |
-| [96](../controllers/api.py#L96) | `campo_fecha` | 4 | A | 10 | 2 |
-| [109](../controllers/api.py#L109) | `campo_archivo` | 7 | B | 17 | 2 |
-| [129](../controllers/api.py#L129) | `solo_campos` | 2 | A | 5 | 2 |
-| [137](../controllers/api.py#L137) | `campo_entero` | 4 | A | 7 | 2 |
-| [147](../controllers/api.py#L147) | `campo_numero` | 4 | A | 7 | 2 |
-| [156](../controllers/api.py#L156) | `campo_si_no` | 2 | A | 5 | 2 |
-| [163](../controllers/api.py#L163) | `parametro_entero` | 3 | A | 8 | 2 |
-| [174](../controllers/api.py#L174) | `respuesta` | 1 | A | 2 | 3 |
-| [178](../controllers/api.py#L178) | `respuesta_lista` | 1 | A | 2 | 4 |
-| [182](../controllers/api.py#L182) | `endpoint` | 1 | A | 4 | 1 |
-| [188](../controllers/api.py#L188) | `endpoint.envoltura` | 5 | A | 13 | 3 |
-| [206](../controllers/api.py#L206) | `_concesionario` | 1 | A | 2 | 1 |
-| [210](../controllers/api.py#L210) | `_error` | 1 | A | 3 | 4 |
-| [216](../controllers/api.py#L216) | `concesionario` | 3 | A | 9 | 2 |
-| [228](../controllers/api.py#L228) | `_buscar` | 2 | A | 5 | 3 |
-| [234](../controllers/api.py#L234) | `_maquina` | 1 | A | 2 | 2 |
-| [237](../controllers/api.py#L237) | `_reclamo` | 1 | A | 2 | 2 |
-| [240](../controllers/api.py#L240) | `_lista` | 2 | A | 5 | 6 |
-| [246](../controllers/api.py#L246) | `_filtro` | 3 | A | 8 | 5 |
-| [258](../controllers/api.py#L258) | `maquinas` | 2 | A | 5 | 2 |
-| [267](../controllers/api.py#L267) | `maquina` | 1 | A | 2 | 3 |
-| [272](../controllers/api.py#L272) | `certificado_cargar` | 3 | A | 17 | 3 |
-| [294](../controllers/api.py#L294) | `certificados` | 2 | A | 7 | 2 |
-| [305](../controllers/api.py#L305) | `certificado` | 1 | A | 2 | 3 |
-| [310](../controllers/api.py#L310) | `certificado_archivo` | 1 | A | 4 | 3 |
-| [316](../controllers/api.py#L316) | `_catalogo` | 3 | A | 5 | 4 |
-| [323](../controllers/api.py#L323) | `_valores_reclamo` | 7 | B | 13 | 2 |
-| [338](../controllers/api.py#L338) | `_campos_adicionales` | 18 | C | 26 | 4 |
-| [367](../controllers/api.py#L367) | `_adjuntar` | 2 | A | 6 | 3 |
-| [375](../controllers/api.py#L375) | `_idempotencia` | 5 | A | 7 | 1 |
-| [387](../controllers/api.py#L387) | `reclamo_crear` | 12 | C | 27 | 3 |
-| [420](../controllers/api.py#L420) | `reclamo_modificar` | 3 | A | 10 | 3 |
-| [434](../controllers/api.py#L434) | `reclamo_adjuntar` | 1 | A | 3 | 3 |
-| [442](../controllers/api.py#L442) | `concesionarios` | 2 | A | 4 | 2 |
-| [451](../controllers/api.py#L451) | `provincias` | 2 | A | 3 | 2 |
-| [457](../controllers/api.py#L457) | `traslado_proponer` | 4 | A | 9 | 3 |
-| [470](../controllers/api.py#L470) | `traslado_resolver` | 3 | A | 10 | 4 |
-| [484](../controllers/api.py#L484) | `liberacion_solicitar` | 2 | A | 6 | 3 |
-| [495](../controllers/api.py#L495) | `limites` | 1 | A | 8 | 2 |
-| [507](../controllers/api.py#L507) | `reclamo_fragmento` | 14 | C | 33 | 3 |
-| [546](../controllers/api.py#L546) | `reclamo_enviar` | 1 | A | 4 | 3 |
-| [554](../controllers/api.py#L554) | `reclamo_mensaje` | 1 | A | 7 | 3 |
-| [565](../controllers/api.py#L565) | `reclamos` | 3 | A | 7 | 2 |
-| [576](../controllers/api.py#L576) | `reclamo` | 1 | A | 2 | 3 |
-| [581](../controllers/api.py#L581) | `reclamo_archivo` | 2 | A | 8 | 4 |
-| [593](../controllers/api.py#L593) | `catalogos` | 3 | A | 12 | 2 |
+| [63](../controllers/api.py#L63) | `paginacion` | 4 | A | 10 | 2 |
+| [76](../controllers/api.py#L76) | `cuerpo` | 5 | A | 10 | 0 |
+| [90](../controllers/api.py#L90) | `campo_texto` | 7 | B | 8 | 3 |
+| [100](../controllers/api.py#L100) | `campo_fecha` | 4 | A | 10 | 2 |
+| [113](../controllers/api.py#L113) | `campo_archivo` | 7 | B | 17 | 2 |
+| [133](../controllers/api.py#L133) | `solo_campos` | 2 | A | 5 | 2 |
+| [141](../controllers/api.py#L141) | `campo_entero` | 4 | A | 7 | 2 |
+| [151](../controllers/api.py#L151) | `campo_numero` | 4 | A | 7 | 2 |
+| [160](../controllers/api.py#L160) | `campo_si_no` | 2 | A | 5 | 2 |
+| [167](../controllers/api.py#L167) | `parametro_entero` | 3 | A | 8 | 2 |
+| [178](../controllers/api.py#L178) | `respuesta` | 1 | A | 2 | 3 |
+| [182](../controllers/api.py#L182) | `respuesta_lista` | 1 | A | 2 | 4 |
+| [186](../controllers/api.py#L186) | `endpoint` | 1 | A | 4 | 1 |
+| [192](../controllers/api.py#L192) | `endpoint.envoltura` | 5 | A | 13 | 3 |
+| [210](../controllers/api.py#L210) | `_concesionario` | 1 | A | 2 | 1 |
+| [214](../controllers/api.py#L214) | `_error` | 1 | A | 3 | 4 |
+| [220](../controllers/api.py#L220) | `concesionario` | 3 | A | 9 | 2 |
+| [232](../controllers/api.py#L232) | `_buscar` | 2 | A | 5 | 3 |
+| [238](../controllers/api.py#L238) | `_maquina` | 1 | A | 2 | 2 |
+| [241](../controllers/api.py#L241) | `_reclamo` | 1 | A | 2 | 2 |
+| [244](../controllers/api.py#L244) | `_lista` | 2 | A | 5 | 6 |
+| [250](../controllers/api.py#L250) | `_filtro` | 3 | A | 8 | 5 |
+| [262](../controllers/api.py#L262) | `maquinas` | 2 | A | 5 | 2 |
+| [271](../controllers/api.py#L271) | `maquina` | 1 | A | 2 | 3 |
+| [276](../controllers/api.py#L276) | `certificado_cargar` | 3 | A | 17 | 3 |
+| [298](../controllers/api.py#L298) | `certificados` | 2 | A | 7 | 2 |
+| [309](../controllers/api.py#L309) | `certificado` | 1 | A | 2 | 3 |
+| [314](../controllers/api.py#L314) | `certificado_archivo` | 1 | A | 4 | 3 |
+| [320](../controllers/api.py#L320) | `_catalogo` | 3 | A | 5 | 4 |
+| [327](../controllers/api.py#L327) | `_valores_reclamo` | 7 | B | 13 | 2 |
+| [342](../controllers/api.py#L342) | `_campos_adicionales` | 18 | C | 26 | 4 |
+| [371](../controllers/api.py#L371) | `_adjuntar` | 2 | A | 6 | 3 |
+| [379](../controllers/api.py#L379) | `_idempotencia` | 5 | A | 7 | 1 |
+| [391](../controllers/api.py#L391) | `reclamo_crear` | 12 | C | 27 | 3 |
+| [424](../controllers/api.py#L424) | `reclamo_modificar` | 3 | A | 10 | 3 |
+| [438](../controllers/api.py#L438) | `reclamo_adjuntar` | 1 | A | 3 | 3 |
+| [446](../controllers/api.py#L446) | `concesionarios` | 2 | A | 4 | 2 |
+| [455](../controllers/api.py#L455) | `provincias` | 2 | A | 3 | 2 |
+| [461](../controllers/api.py#L461) | `traslado_proponer` | 4 | A | 9 | 3 |
+| [474](../controllers/api.py#L474) | `traslado_resolver` | 3 | A | 10 | 4 |
+| [488](../controllers/api.py#L488) | `liberacion_solicitar` | 2 | A | 6 | 3 |
+| [499](../controllers/api.py#L499) | `limites` | 1 | A | 8 | 2 |
+| [511](../controllers/api.py#L511) | `reclamo_fragmento` | 14 | C | 33 | 3 |
+| [550](../controllers/api.py#L550) | `reclamo_enviar` | 1 | A | 4 | 3 |
+| [558](../controllers/api.py#L558) | `reclamo_mensaje` | 1 | A | 7 | 3 |
+| [569](../controllers/api.py#L569) | `reclamos` | 3 | A | 7 | 2 |
+| [580](../controllers/api.py#L580) | `reclamo` | 1 | A | 2 | 3 |
+| [585](../controllers/api.py#L585) | `reclamo_archivo` | 2 | A | 6 | 4 |
+| [595](../controllers/api.py#L595) | `catalogos` | 3 | A | 12 | 2 |
 
 </details>
 
@@ -370,12 +372,12 @@ Por archivo y en orden de aparición. Las funciones anónimas de JavaScript (cal
 | [64](../controllers/api_formato.py#L64) | `maquina_detalle` | 6 | B | 21 | 1 |
 | [88](../controllers/api_formato.py#L88) | `certificado` | 1 | A | 14 | 1 |
 | [106](../controllers/api_formato.py#L106) | `reclamo` | 1 | A | 10 | 1 |
-| [118](../controllers/api_formato.py#L118) | `reclamo_detalle` | 9 | B | 35 | 1 |
-| [155](../controllers/api_formato.py#L155) | `archivo_reclamo` | 1 | A | 3 | 2 |
-| [160](../controllers/api_formato.py#L160) | `archivo_pesado` | 1 | A | 3 | 1 |
-| [166](../controllers/api_formato.py#L166) | `medida` | 1 | A | 9 | 1 |
-| [178](../controllers/api_formato.py#L178) | `campo_adicional` | 4 | A | 8 | 1 |
-| [188](../controllers/api_formato.py#L188) | `sistema` | 4 | A | 7 | 1 |
+| [118](../controllers/api_formato.py#L118) | `reclamo_detalle` | 9 | B | 34 | 1 |
+| [154](../controllers/api_formato.py#L154) | `archivo_reclamo` | 1 | A | 3 | 2 |
+| [159](../controllers/api_formato.py#L159) | `archivo_pesado` | 1 | A | 3 | 1 |
+| [165](../controllers/api_formato.py#L165) | `medida` | 1 | A | 9 | 1 |
+| [177](../controllers/api_formato.py#L177) | `campo_adicional` | 4 | A | 8 | 1 |
+| [187](../controllers/api_formato.py#L187) | `sistema` | 4 | A | 7 | 1 |
 
 </details>
 
@@ -415,15 +417,15 @@ Por archivo y en orden de aparición. Las funciones anónimas de JavaScript (cal
 | [194](../controllers/portal.py#L194) | `portal_posventa_certificado_nuevo` | 2 | A | 9 | 3 |
 | [207](../controllers/portal.py#L207) | `portal_posventa_certificados` | 2 | A | 17 | 6 |
 | [228](../controllers/portal.py#L228) | `portal_posventa_tickets` | 4 | A | 21 | 5 |
-| [251](../controllers/portal.py#L251) | `portal_posventa_ticket` | 2 | A | 17 | 3 |
-| [271](../controllers/portal.py#L271) | `portal_posventa_ticket_enviar` | 1 | A | 4 | 3 |
-| [278](../controllers/portal.py#L278) | `_pv_fecha` | 3 | A | 5 | 2 |
-| [285](../controllers/portal.py#L285) | `portal_posventa_pedidos` | 6 | B | 19 | 5 |
-| [305](../controllers/portal.py#L305) | `_pv_documento_sap` | 5 | A | 13 | 5 |
-| [321](../controllers/portal.py#L321) | `portal_posventa_pedido` | 1 | A | 4 | 3 |
-| [322](../controllers/portal.py#L322) | `portal_posventa_pedido.valores` | 3 | A | 5 | 1 |
-| [331](../controllers/portal.py#L331) | `portal_posventa_remito` | 1 | A | 4 | 3 |
-| [337](../controllers/portal.py#L337) | `portal_posventa_orden` | 6 | B | 15 | 3 |
+| [251](../controllers/portal.py#L251) | `portal_posventa_ticket` | 2 | A | 15 | 3 |
+| [269](../controllers/portal.py#L269) | `portal_posventa_ticket_enviar` | 1 | A | 4 | 3 |
+| [276](../controllers/portal.py#L276) | `_pv_fecha` | 3 | A | 5 | 2 |
+| [283](../controllers/portal.py#L283) | `portal_posventa_pedidos` | 6 | B | 19 | 5 |
+| [303](../controllers/portal.py#L303) | `_pv_documento_sap` | 5 | A | 13 | 5 |
+| [319](../controllers/portal.py#L319) | `portal_posventa_pedido` | 1 | A | 4 | 3 |
+| [320](../controllers/portal.py#L320) | `portal_posventa_pedido.valores` | 3 | A | 5 | 1 |
+| [329](../controllers/portal.py#L329) | `portal_posventa_remito` | 1 | A | 4 | 3 |
+| [335](../controllers/portal.py#L335) | `portal_posventa_orden` | 6 | B | 15 | 3 |
 
 </details>
 
@@ -545,77 +547,82 @@ Por archivo y en orden de aparición. Las funciones anónimas de JavaScript (cal
 
 </details>
 
-<details><summary><code>models/pv_ticket.py</code> — 59 funciones, CCN máxima 15</summary>
+<details><summary><code>models/pv_ticket.py</code> — 61 funciones, CCN máxima 15</summary>
 
 | Línea | Función | CCN | Rango | Líneas de código | Parámetros |
 |--:|---|--:|:-:|--:|--:|
-| [62](../models/pv_ticket.py#L62) | `_campos_cargados` | 3 | A | 3 | 2 |
-| [64](../models/pv_ticket.py#L64) | `_campos_cargados.cargado` | 7 | B | 7 | 1 |
-| [74](../models/pv_ticket.py#L74) | `_horas_entre` | 3 | A | 2 | 2 |
-| [229](../models/pv_ticket.py#L229) | `_compute_access_url` | 2 | A | 4 | 1 |
-| [234](../models/pv_ticket.py#L234) | `_compute_storage_mode` | 1 | A | 2 | 1 |
-| [238](../models/pv_ticket.py#L238) | `_group_expand_estados` | 2 | A | 2 | 3 |
-| [243](../models/pv_ticket.py#L243) | `_compute_multimedia_count` | 2 | A | 3 | 1 |
-| [248](../models/pv_ticket.py#L248) | `_compute_medida_count` | 2 | A | 4 | 1 |
-| [254](../models/pv_ticket.py#L254) | `_compute_kpis` | 2 | A | 5 | 1 |
-| [261](../models/pv_ticket.py#L261) | `_get_kpis_promedio` | 1 | A | 7 | 2 |
-| [263](../models/pv_ticket.py#L263) | `_get_kpis_promedio.promedio` | 2 | A | 4 | 3 |
-| [275](../models/pv_ticket.py#L275) | `_compute_garantia_vigente` | 4 | A | 5 | 1 |
-| [282](../models/pv_ticket.py#L282) | `_compute_tipo_ticket` | 3 | A | 3 | 1 |
-| [288](../models/pv_ticket.py#L288) | `_compute_certificado_id` | 7 | B | 7 | 1 |
-| [299](../models/pv_ticket.py#L299) | `_check_certificado_de_la_maquina` | 4 | A | 7 | 1 |
-| [308](../models/pv_ticket.py#L308) | `_check_rechazo_tags_aplica_a` | 6 | B | 6 | 1 |
-| [316](../models/pv_ticket.py#L316) | `_check_clasificacion` | 15 | C | 18 | 1 |
-| [336](../models/pv_ticket.py#L336) | `_check_multimedia_url` | 4 | A | 4 | 1 |
-| [343](../models/pv_ticket.py#L343) | `_check_campos_extra_obligatorios` | 4 | A | 4 | 1 |
-| [349](../models/pv_ticket.py#L349) | `_check_maquina_admite_tickets` | 4 | A | 6 | 1 |
-| [358](../models/pv_ticket.py#L358) | `_check_responsable_coherence` | 4 | A | 4 | 1 |
-| [363](../models/pv_ticket.py#L363) | `_check_certificado_vigente` | 5 | A | 5 | 1 |
-| [374](../models/pv_ticket.py#L374) | `_atraso_de_carga` | 2 | A | 5 | 1 |
-| [383](../models/pv_ticket.py#L383) | `create` | 9 | B | 13 | 2 |
-| [397](../models/pv_ticket.py#L397) | `write` | 2 | A | 4 | 2 |
-| [402](../models/pv_ticket.py#L402) | `_check_write_permitido` | 12 | C | 15 | 2 |
-| [420](../models/pv_ticket.py#L420) | `_onchange_sistema_id` | 1 | A | 3 | 1 |
-| [425](../models/pv_ticket.py#L425) | `_onchange_problema_id` | 2 | A | 3 | 1 |
-| [430](../models/pv_ticket.py#L430) | `_onchange_problema_no_listado` | 2 | A | 3 | 1 |
-| [435](../models/pv_ticket.py#L435) | `_onchange_subsistema_id` | 2 | A | 5 | 1 |
-| [443](../models/pv_ticket.py#L443) | `_check_pv_group` | 3 | A | 3 | 3 |
-| [447](../models/pv_ticket.py#L447) | `_check_staff` | 1 | A | 2 | 1 |
-| [450](../models/pv_ticket.py#L450) | `_check_admin` | 1 | A | 2 | 1 |
-| [453](../models/pv_ticket.py#L453) | `_check_estado` | 3 | A | 3 | 3 |
-| [458](../models/pv_ticket.py#L458) | `_write_estado` | 1 | A | 2 | 2 |
-| [462](../models/pv_ticket.py#L462) | `_tiene_multimedia` | 3 | A | 4 | 1 |
-| [467](../models/pv_ticket.py#L467) | `action_enviar_ticket` | 8 | B | 19 | 1 |
-| [488](../models/pv_ticket.py#L488) | `action_tomar_ticket` | 3 | A | 10 | 1 |
-| [500](../models/pv_ticket.py#L500) | `action_aceptar_ticket` | 3 | A | 9 | 1 |
-| [511](../models/pv_ticket.py#L511) | `action_buscar_aviso_sap` | 1 | A | 12 | 1 |
-| [525](../models/pv_ticket.py#L525) | `action_enviar_datos_sap` | 3 | A | 10 | 1 |
-| [537](../models/pv_ticket.py#L537) | `_piezas_a_devolver` | 4 | A | 8 | 1 |
-| [551](../models/pv_ticket.py#L551) | `_tiene_datos_sap` | 3 | A | 3 | 1 |
-| [555](../models/pv_ticket.py#L555) | `action_rechazar_ticket` | 3 | A | 25 | 1 |
-| [583](../models/pv_ticket.py#L583) | `action_cerrar_ticket` | 3 | A | 16 | 1 |
-| [601](../models/pv_ticket.py#L601) | `_cerrar` | 1 | A | 4 | 2 |
-| [607](../models/pv_ticket.py#L607) | `_cerrar_por_liberacion` | 2 | A | 13 | 2 |
-| [629](../models/pv_ticket.py#L629) | `_retroceder` | 4 | A | 8 | 4 |
-| [638](../models/pv_ticket.py#L638) | `action_back_to_borrador` | 1 | A | 3 | 1 |
-| [642](../models/pv_ticket.py#L642) | `action_back_to_abierto` | 1 | A | 4 | 1 |
-| [647](../models/pv_ticket.py#L647) | `action_back_to_en_proceso` | 1 | A | 4 | 1 |
-| [652](../models/pv_ticket.py#L652) | `action_back_to_aceptado` | 1 | A | 4 | 1 |
-| [658](../models/pv_ticket.py#L658) | `_send_notification_to_staff` | 2 | A | 6 | 1 |
-| [665](../models/pv_ticket.py#L665) | `_message_get_default_recipients` | 3 | A | 6 | 3 |
-| [673](../models/pv_ticket.py#L673) | `portal_adjuntar_archivo` | 5 | A | 14 | 4 |
-| [690](../models/pv_ticket.py#L690) | `get_wizard_catalog_data` | 8 | B | 20 | 3 |
-| [713](../models/pv_ticket.py#L713) | `action_view_medidas` | 1 | A | 10 | 1 |
-| [724](../models/pv_ticket.py#L724) | `action_abrir_carpeta_drive` | 9 | B | 12 | 1 |
-| [738](../models/pv_ticket.py#L738) | `action_adjuntar_multimedia` | 1 | A | 10 | 1 |
+| [67](../models/pv_ticket.py#L67) | `_campos_cargados` | 3 | A | 3 | 2 |
+| [69](../models/pv_ticket.py#L69) | `_campos_cargados.cargado` | 7 | B | 7 | 1 |
+| [79](../models/pv_ticket.py#L79) | `_horas_entre` | 3 | A | 2 | 2 |
+| [234](../models/pv_ticket.py#L234) | `_compute_access_url` | 2 | A | 4 | 1 |
+| [239](../models/pv_ticket.py#L239) | `_compute_storage_mode` | 1 | A | 2 | 1 |
+| [243](../models/pv_ticket.py#L243) | `_group_expand_estados` | 2 | A | 2 | 3 |
+| [248](../models/pv_ticket.py#L248) | `_compute_multimedia_count` | 2 | A | 3 | 1 |
+| [253](../models/pv_ticket.py#L253) | `_compute_medida_count` | 2 | A | 4 | 1 |
+| [259](../models/pv_ticket.py#L259) | `_compute_kpis` | 2 | A | 5 | 1 |
+| [266](../models/pv_ticket.py#L266) | `_get_kpis_promedio` | 1 | A | 7 | 2 |
+| [268](../models/pv_ticket.py#L268) | `_get_kpis_promedio.promedio` | 2 | A | 4 | 3 |
+| [280](../models/pv_ticket.py#L280) | `_compute_garantia_vigente` | 4 | A | 5 | 1 |
+| [287](../models/pv_ticket.py#L287) | `_compute_tipo_ticket` | 3 | A | 3 | 1 |
+| [293](../models/pv_ticket.py#L293) | `_compute_certificado_id` | 7 | B | 7 | 1 |
+| [304](../models/pv_ticket.py#L304) | `_check_certificado_de_la_maquina` | 4 | A | 7 | 1 |
+| [313](../models/pv_ticket.py#L313) | `_check_rechazo_tags_aplica_a` | 6 | B | 6 | 1 |
+| [321](../models/pv_ticket.py#L321) | `_check_clasificacion` | 15 | C | 18 | 1 |
+| [341](../models/pv_ticket.py#L341) | `_check_multimedia_url` | 4 | A | 4 | 1 |
+| [348](../models/pv_ticket.py#L348) | `_check_campos_extra_obligatorios` | 4 | A | 4 | 1 |
+| [354](../models/pv_ticket.py#L354) | `_check_maquina_admite_tickets` | 4 | A | 6 | 1 |
+| [363](../models/pv_ticket.py#L363) | `_check_responsable_coherence` | 4 | A | 4 | 1 |
+| [368](../models/pv_ticket.py#L368) | `_check_certificado_vigente` | 5 | A | 5 | 1 |
+| [379](../models/pv_ticket.py#L379) | `_atraso_de_carga` | 2 | A | 5 | 1 |
+| [388](../models/pv_ticket.py#L388) | `create` | 10 | B | 16 | 2 |
+| [405](../models/pv_ticket.py#L405) | `write` | 5 | A | 7 | 2 |
+| [415](../models/pv_ticket.py#L415) | `_check_valores_concesionario` | 4 | A | 7 | 2 |
+| [430](../models/pv_ticket.py#L430) | `_check_write_permitido` | 14 | C | 17 | 2 |
+| [451](../models/pv_ticket.py#L451) | `_onchange_sistema_id` | 1 | A | 3 | 1 |
+| [456](../models/pv_ticket.py#L456) | `_onchange_problema_id` | 2 | A | 3 | 1 |
+| [461](../models/pv_ticket.py#L461) | `_onchange_problema_no_listado` | 2 | A | 3 | 1 |
+| [466](../models/pv_ticket.py#L466) | `_onchange_subsistema_id` | 2 | A | 5 | 1 |
+| [474](../models/pv_ticket.py#L474) | `_check_pv_group` | 3 | A | 3 | 3 |
+| [478](../models/pv_ticket.py#L478) | `_check_staff` | 1 | A | 2 | 1 |
+| [481](../models/pv_ticket.py#L481) | `_check_admin` | 1 | A | 2 | 1 |
+| [484](../models/pv_ticket.py#L484) | `_check_estado` | 3 | A | 3 | 3 |
+| [489](../models/pv_ticket.py#L489) | `_write_estado` | 1 | A | 2 | 2 |
+| [493](../models/pv_ticket.py#L493) | `_tiene_multimedia` | 3 | A | 4 | 1 |
+| [498](../models/pv_ticket.py#L498) | `action_enviar_ticket` | 8 | B | 19 | 1 |
+| [519](../models/pv_ticket.py#L519) | `action_tomar_ticket` | 3 | A | 10 | 1 |
+| [531](../models/pv_ticket.py#L531) | `action_aceptar_ticket` | 3 | A | 9 | 1 |
+| [542](../models/pv_ticket.py#L542) | `action_buscar_aviso_sap` | 1 | A | 12 | 1 |
+| [556](../models/pv_ticket.py#L556) | `action_enviar_datos_sap` | 3 | A | 10 | 1 |
+| [568](../models/pv_ticket.py#L568) | `_piezas_a_devolver` | 4 | A | 8 | 1 |
+| [582](../models/pv_ticket.py#L582) | `_tiene_datos_sap` | 3 | A | 3 | 1 |
+| [586](../models/pv_ticket.py#L586) | `action_rechazar_ticket` | 3 | A | 25 | 1 |
+| [614](../models/pv_ticket.py#L614) | `action_cerrar_ticket` | 3 | A | 16 | 1 |
+| [632](../models/pv_ticket.py#L632) | `_cerrar` | 1 | A | 4 | 2 |
+| [638](../models/pv_ticket.py#L638) | `_cerrar_por_liberacion` | 2 | A | 13 | 2 |
+| [660](../models/pv_ticket.py#L660) | `_retroceder` | 4 | A | 8 | 4 |
+| [669](../models/pv_ticket.py#L669) | `action_back_to_borrador` | 1 | A | 3 | 1 |
+| [673](../models/pv_ticket.py#L673) | `action_back_to_abierto` | 1 | A | 4 | 1 |
+| [678](../models/pv_ticket.py#L678) | `action_back_to_en_proceso` | 1 | A | 4 | 1 |
+| [683](../models/pv_ticket.py#L683) | `action_back_to_aceptado` | 1 | A | 4 | 1 |
+| [689](../models/pv_ticket.py#L689) | `_send_notification_to_staff` | 2 | A | 6 | 1 |
+| [696](../models/pv_ticket.py#L696) | `_message_get_default_recipients` | 3 | A | 6 | 3 |
+| [704](../models/pv_ticket.py#L704) | `_adjuntos_del_concesionario` | 2 | A | 11 | 1 |
+| [725](../models/pv_ticket.py#L725) | `portal_adjuntar_archivo` | 5 | A | 14 | 4 |
+| [742](../models/pv_ticket.py#L742) | `get_wizard_catalog_data` | 8 | B | 20 | 3 |
+| [765](../models/pv_ticket.py#L765) | `action_view_medidas` | 1 | A | 10 | 1 |
+| [776](../models/pv_ticket.py#L776) | `action_abrir_carpeta_drive` | 9 | B | 12 | 1 |
+| [790](../models/pv_ticket.py#L790) | `action_adjuntar_multimedia` | 1 | A | 10 | 1 |
 
 </details>
 
-<details><summary><code>models/pv_ticket_campo_valor.py</code> — 1 funciones, CCN máxima 8</summary>
+<details><summary><code>models/pv_ticket_campo_valor.py</code> — 4 funciones, CCN máxima 8</summary>
 
 | Línea | Función | CCN | Rango | Líneas de código | Parámetros |
 |--:|---|--:|:-:|--:|--:|
 | [46](../models/pv_ticket_campo_valor.py#L46) | `_check_valor_es_una_opcion` | 8 | B | 8 | 1 |
+| [57](../models/pv_ticket_campo_valor.py#L57) | `create` | 3 | A | 4 | 2 |
+| [67](../models/pv_ticket_campo_valor.py#L67) | `write` | 2 | A | 4 | 2 |
+| [77](../models/pv_ticket_campo_valor.py#L77) | `_check_ticket_editable` | 5 | A | 6 | 2 |
 
 </details>
 
@@ -623,9 +630,9 @@ Por archivo y en orden de aparición. Las funciones anónimas de JavaScript (cal
 
 | Línea | Función | CCN | Rango | Líneas de código | Parámetros |
 |--:|---|--:|:-:|--:|--:|
-| [93](../models/pv_ticket_medida.py#L93) | `action_completar` | 2 | A | 6 | 1 |
-| [100](../models/pv_ticket_medida.py#L100) | `action_en_curso` | 2 | A | 3 | 1 |
-| [105](../models/pv_ticket_medida.py#L105) | `_cron_check_vencimientos` | 3 | A | 10 | 1 |
+| [94](../models/pv_ticket_medida.py#L94) | `action_completar` | 2 | A | 6 | 1 |
+| [101](../models/pv_ticket_medida.py#L101) | `action_en_curso` | 2 | A | 3 | 1 |
+| [106](../models/pv_ticket_medida.py#L106) | `_cron_check_vencimientos` | 3 | A | 10 | 1 |
 
 </details>
 
@@ -1134,6 +1141,34 @@ Por archivo y en orden de aparición. Las funciones anónimas de JavaScript (cal
 
 </details>
 
+<details><summary><code>tests/test_prop_api.py</code> — 21 funciones, CCN máxima 9</summary>
+
+| Línea | Función | CCN | Rango | Líneas de código | Parámetros |
+|--:|---|--:|:-:|--:|--:|
+| [52](../tests/test_prop_api.py#L52) | `_maquina_de_estados` | 1 | A | 41 | 2 |
+| [62](../tests/test_prop_api.py#L62) | `_maquina_de_estados.__init__` | 1 | A | 5 | 1 |
+| [68](../tests/test_prop_api.py#L68) | `_maquina_de_estados.teardown` | 1 | A | 3 | 1 |
+| [72](../tests/test_prop_api.py#L72) | `_maquina_de_estados._respuesta` | 4 | A | 13 | 3 |
+| [87](../tests/test_prop_api.py#L87) | `_maquina_de_estados._ticket` | 1 | A | 2 | 2 |
+| [94](../tests/test_prop_api.py#L94) | `_maquina_de_estados.crear` | 9 | B | 25 | 7 |
+| [120](../tests/test_prop_api.py#L120) | `_maquina_de_estados._congelar` | 1 | A | 3 | 2 |
+| [126](../tests/test_prop_api.py#L126) | `_maquina_de_estados.editar` | 2 | A | 6 | 4 |
+| [134](../tests/test_prop_api.py#L134) | `_maquina_de_estados.enviar` | 2 | A | 4 | 3 |
+| [140](../tests/test_prop_api.py#L140) | `_maquina_de_estados.mensaje` | 1 | A | 2 | 4 |
+| [144](../tests/test_prop_api.py#L144) | `_maquina_de_estados.ver` | 2 | A | 6 | 3 |
+| [152](../tests/test_prop_api.py#L152) | `_maquina_de_estados.listar` | 2 | A | 5 | 5 |
+| [161](../tests/test_prop_api.py#L161) | `_maquina_de_estados.staff_tomar` | 1 | A | 2 | 2 |
+| [165](../tests/test_prop_api.py#L165) | `_maquina_de_estados.staff_aceptar` | 1 | A | 2 | 2 |
+| [169](../tests/test_prop_api.py#L169) | `_maquina_de_estados.staff_nota` | 1 | A | 2 | 2 |
+| [173](../tests/test_prop_api.py#L173) | `_maquina_de_estados.staff_sap` | 1 | A | 2 | 2 |
+| [176](../tests/test_prop_api.py#L176) | `_maquina_de_estados._staff` | 5 | A | 20 | 3 |
+| [200](../tests/test_prop_api.py#L200) | `_maquina_de_estados.cada_clave_ve_lo_suyo` | 6 | B | 15 | 1 |
+| [217](../tests/test_prop_api.py#L217) | `_maquina_de_estados.lo_enviado_no_cambia` | 2 | A | 5 | 1 |
+| [231](../tests/test_prop_api.py#L231) | `setUpClass` | 1 | A | 5 | 1 |
+| [237](../tests/test_prop_api.py#L237) | `test_api_en_secuencias_al_azar` | 4 | A | 14 | 1 |
+
+</details>
+
 <details><summary><code>tests/test_propiedades.py</code> — 26 funciones, CCN máxima 15</summary>
 
 | Línea | Función | CCN | Rango | Líneas de código | Parámetros |
@@ -1164,6 +1199,22 @@ Por archivo y en orden de aparición. Las funciones anónimas de JavaScript (cal
 | [362](../tests/test_propiedades.py#L362) | `_maquina_de_estados.cada_uno_ve_solo_lo_suyo` | 4 | A | 14 | 1 |
 | [385](../tests/test_propiedades.py#L385) | `setUpClass` | 1 | A | 3 | 1 |
 | [389](../tests/test_propiedades.py#L389) | `test_invariantes_en_secuencias_al_azar` | 5 | A | 23 | 1 |
+
+</details>
+
+<details><summary><code>tests/test_revision_seguridad.py</code> — 9 funciones, CCN máxima 2</summary>
+
+| Línea | Función | CCN | Rango | Líneas de código | Parámetros |
+|--:|---|--:|:-:|--:|--:|
+| [21](../tests/test_revision_seguridad.py#L21) | `setUp` | 1 | A | 11 | 1 |
+| [25](../tests/test_revision_seguridad.py#L25) | `setUp.maquina` | 1 | A | 5 | 2 |
+| [40](../tests/test_revision_seguridad.py#L40) | `test_01_no_escribe_campos_calculados_del_borrador` | 2 | A | 8 | 1 |
+| [49](../tests/test_revision_seguridad.py#L49) | `test_01b_no_elige_el_numero_al_crear` | 1 | A | 5 | 1 |
+| [56](../tests/test_revision_seguridad.py#L56) | `test_04_informacion_adicional_congelada_y_de_su_ticket` | 1 | A | 15 | 1 |
+| [73](../tests/test_revision_seguridad.py#L73) | `test_05_no_lee_contactos_ajenos_por_el_operador` | 1 | A | 5 | 1 |
+| [80](../tests/test_revision_seguridad.py#L80) | `test_07_no_sube_archivos_a_un_reclamo_cerrado` | 2 | A | 8 | 1 |
+| [93](../tests/test_revision_seguridad.py#L93) | `test_02_adjuntos_del_staff_no_se_listan` | 2 | A | 14 | 1 |
+| [111](../tests/test_revision_seguridad.py#L111) | `test_09_desde_enorme_es_un_error_json` | 1 | A | 4 | 1 |
 
 </details>
 
@@ -1288,13 +1339,13 @@ Por archivo y en orden de aparición. Las funciones anónimas de JavaScript (cal
 | [9](../tests/test_ticket_workflow.py#L9) | `setUp` | 1 | A | 31 | 1 |
 | [44](../tests/test_ticket_workflow.py#L44) | `test_01_pre_pm_ticket_creation_and_lifecycle` | 1 | A | 43 | 1 |
 | [105](../tests/test_ticket_workflow.py#L105) | `test_02_post_pm_ticket_reject` | 1 | A | 19 | 1 |
-| [129](../tests/test_ticket_workflow.py#L129) | `test_03_accept_and_close_with_sap_order_wizard` | 1 | A | 60 | 1 |
-| [202](../tests/test_ticket_workflow.py#L202) | `test_04_tipo_desvio_and_rechazo_tags` | 1 | A | 23 | 1 |
-| [230](../tests/test_ticket_workflow.py#L230) | `_ticket_en_proceso` | 1 | A | 10 | 2 |
-| [241](../tests/test_ticket_workflow.py#L241) | `test_05_rechazo_requiere_tags_de_reclamo` | 1 | A | 8 | 1 |
-| [252](../tests/test_ticket_workflow.py#L252) | `test_06_cierre_sin_garantia_requiere_motivos_y_solucion` | 1 | A | 21 | 1 |
-| [280](../tests/test_ticket_workflow.py#L280) | `test_07_clasificacion_post_pm_obligatoria` | 1 | A | 25 | 1 |
-| [310](../tests/test_ticket_workflow.py#L310) | `test_08_kpis_promedian_solo_etapas_alcanzadas` | 1 | A | 15 | 1 |
+| [129](../tests/test_ticket_workflow.py#L129) | `test_03_accept_and_close_with_sap_order_wizard` | 1 | A | 61 | 1 |
+| [204](../tests/test_ticket_workflow.py#L204) | `test_04_tipo_desvio_and_rechazo_tags` | 1 | A | 23 | 1 |
+| [232](../tests/test_ticket_workflow.py#L232) | `_ticket_en_proceso` | 1 | A | 10 | 2 |
+| [243](../tests/test_ticket_workflow.py#L243) | `test_05_rechazo_requiere_tags_de_reclamo` | 1 | A | 8 | 1 |
+| [254](../tests/test_ticket_workflow.py#L254) | `test_06_cierre_sin_garantia_requiere_motivos_y_solucion` | 1 | A | 21 | 1 |
+| [282](../tests/test_ticket_workflow.py#L282) | `test_07_clasificacion_post_pm_obligatoria` | 1 | A | 25 | 1 |
+| [312](../tests/test_ticket_workflow.py#L312) | `test_08_kpis_promedian_solo_etapas_alcanzadas` | 1 | A | 15 | 1 |
 
 </details>
 
