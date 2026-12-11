@@ -9,6 +9,8 @@
         <field name="print_report_name">'Ticket_%s' % (object.name)</field>
         <field name="binding_model_id" ref="model_pv_ticket"/>
         <field name="binding_type">report</field>
+        <!-- Expediente interno (prioridad, KPIs, SAP): solo el Staff -->
+        <field name="group_ids" eval="[(4, ref('posventa.group_pv_staff'))]"/>
     </record>
 
     <template id="report_pv_ticket_template">

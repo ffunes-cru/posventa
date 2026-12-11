@@ -194,7 +194,9 @@ class TestTicketWorkflow(TestPosventaCommon):
         self.assertEqual(ticket.tipo_garantia, 'tecnica')
         self.assertTrue(ticket.fecha_cierre)
         self.assertTrue(ticket.garantia_aceptada)
-        self.assertEqual(ticket.garantia_observaciones, 'Pieza defectuosa devuelta a planta y validada.')
+        # Las observaciones son del Staff: el concesionario no las lee (revisión de seguridad 12/2026)
+        self.assertEqual(ticket.with_user(self.user_staff).garantia_observaciones,
+                         'Pieza defectuosa devuelta a planta y validada.')
         # Attachment created
         att = self.env['ir.attachment'].search([('res_model', '=', 'pv.ticket'), ('res_id', '=', ticket.id)])
         self.assertTrue(att.exists())

@@ -24,3 +24,5 @@ from . import test_api_openapi
 from . import test_api_doc
 from . import test_sap
 from . import test_sap_pantallas
+from . import test_revision_seguridad
+from . import test_prop_api

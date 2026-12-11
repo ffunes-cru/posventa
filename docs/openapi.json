@@ -536,6 +536,24 @@
                 "type": "string",
                 "nullable": true
               },
+              "sap": {
+                "type": "object",
+                "properties": {
+                  "aviso": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "orden": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "pedido": {
+                    "type": "string",
+                    "nullable": true
+                  }
+                },
+                "description": "Números de SAP que carga el Staff: los mismos que el portal muestra en el reclamo."
+              },
               "archivos": {
                 "type": "array",
                 "items": {
@@ -929,6 +947,7 @@
             "schema": {
               "type": "integer",
               "minimum": 0,
+              "maximum": 1000000000,
               "default": 0
             }
           }
@@ -1622,6 +1641,7 @@
             "schema": {
               "type": "integer",
               "minimum": 0,
+              "maximum": 1000000000,
               "default": 0
             }
           }
@@ -1859,6 +1879,7 @@
             "schema": {
               "type": "integer",
               "minimum": 0,
+              "maximum": 1000000000,
               "default": 0
             }
           }

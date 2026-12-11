@@ -45,7 +45,7 @@ Para tener en cuenta:
 - **Identificadores:** la máquina por su **OF** y el reclamo por su **número** (`TK-000123`). Certificados,
   archivos y elementos de catálogo llevan un `id` numérico propio de la API.
 - **Fechas** en ISO 8601: `2026-12-04` y, con hora, `2026-12-04T14:30:00Z` (UTC).
-- **Listas:** parámetros `limite` (1 a 200, por defecto 50) y `desde` (por defecto 0). La respuesta trae
+- **Listas:** parámetros `limite` (1 a 200, por defecto 50) y `desde` (0 a 1.000.000.000, por defecto 0). La respuesta trae
   `paginacion` con `total`, `limite` y `desde`.
 
 Respuesta correcta:
@@ -86,8 +86,9 @@ Error:
 | `/provincias` | Provincias de Argentina. | — |
 | `/limites` | Tamaño máximo de un archivo común, de un fragmento y de un archivo pesado, y dónde se guardan. | — |
 
-Se publica lo mismo que el concesionario ve en el portal. No salen los datos internos del Staff (números de SAP,
-prioridad, notas internas, comentarios de las medidas) ni, del cliente final, más que el nombre.
+Se publica lo mismo que el concesionario ve en el portal, también los números de aviso, orden y pedido de SAP del
+reclamo (`sap`). No salen los datos internos del Staff (notas SAP, prioridad, notas internas, comentarios de las
+medidas) ni, del cliente final, más que el nombre.
 
 ## Escritura
 

@@ -254,9 +254,7 @@ class PosventaPortal(CustomerPortal):
         except (AccessError, MissingError):
             return request.redirect('/my/posventa/tickets')
         # Los usuarios portal no leen ir.attachment: se listan con sudo y se descargan con token de acceso
-        adjuntos = request.env['ir.attachment'].sudo().search([
-            ('res_model', '=', 'pv.ticket'), ('res_id', '=', ticket.id), ('type', '=', 'binary'),
-        ])
+        adjuntos = ticket._adjuntos_del_concesionario()
         adjuntos = list(zip(adjuntos, adjuntos.generate_access_token()))
         return self._pv_render('posventa.portal_posventa_ticket', {
             'page_name': 'pv_ticket',

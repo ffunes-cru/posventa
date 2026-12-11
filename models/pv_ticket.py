@@ -49,6 +49,11 @@ CAMPOS_POST_ENVIO_CONCESIONARIO = {
     'multimedia_ids', 'multimedia_url', 'drive_folder_url',
 }
 
+# Lo único que escribe un concesionario en un ticket (en Borrador, lo que carga; después, adjuntos y chatter). Los
+# campos calculados (concesionario, OF, cliente, tipo, garantía vigente) salen de la máquina: escribirlos por RPC
+# movía el ticket a otro concesionario o lo marcaba en garantía.
+CAMPOS_CONCESIONARIO = CAMPOS_CARGA_CONCESIONARIO | CAMPOS_POST_ENVIO_CONCESIONARIO | {'color'}
+
 # Datos que solo carga el Staff (resolución, garantía, SAP, KPIs)
 CAMPOS_SOLO_STAFF = {
     'responsable_id', 'rechazo_tag_ids', 'tipo_garantia', 'prioridad',
@@ -172,7 +177,7 @@ class PvTicket(models.Model):
     )
     tipo_garantia = fields.Selection([('tecnica', 'Técnica'), ('comercial', 'Comercial')],
                                      string='Tipo de Garantía', tracking=True)
-    prioridad = fields.Selection(PRIORIDAD, string='Prioridad', default='alta', tracking=True)
+    prioridad = fields.Selection(PRIORIDAD, groups='posventa.group_pv_staff', string='Prioridad', default='alta', tracking=True)
 
     # --- SAP (se carga una vez aceptado) ---
     sap_numero_aviso = fields.Char(string='Nro. Aviso SAP', tracking=True)
@@ -181,7 +186,7 @@ class PvTicket(models.Model):
                                     help='Número de pedido registrado en SAP para repuestos o insumos.')
     sap_centro = fields.Char(string='Centro SAP')
     sap_material = fields.Char(string='Material SAP')
-    sap_notas = fields.Text(string='Notas SAP')
+    sap_notas = fields.Text(groups='posventa.group_pv_staff', string='Notas SAP')
 
     # --- Garantía (se carga al cerrar) ---
     garantia_aceptada = fields.Boolean(string='Garantía Aceptada', tracking=True)
@@ -195,7 +200,7 @@ class PvTicket(models.Model):
         tracking=True,
         help='Motivos por los que la garantía no cubre la pieza (la abona el concesionario/cliente).',
     )
-    garantia_observaciones = fields.Text(string='Observaciones de Garantía', tracking=True)
+    garantia_observaciones = fields.Text(groups='posventa.group_pv_staff', string='Observaciones de Garantía', tracking=True)
     solucion_aplicada = fields.Text(
         string='Solución Aplicada',
         tracking=True,
@@ -388,6 +393,9 @@ class PvTicket(models.Model):
             if not es_staff and _campos_cargados(vals, CAMPOS_SOLO_STAFF):
                 raise UserError(_('Acción denegada: hay datos del ticket que solo puede cargar el Staff de Posventa.'))
             vals.pop('tipo_ticket', None)  # siempre se deduce de la máquina
+            if not es_staff:
+                vals.pop('name', None)  # el número lo pone la secuencia: un concesionario no copia el de otro
+                self._check_valores_concesionario(vals)
             if vals.get('name', _('Nuevo')) == _('Nuevo'):
                 vals['name'] = self.env['ir.sequence'].sudo().next_by_code('pv.ticket') or _('Nuevo')
         tickets = super().create(vals_list)
@@ -397,7 +405,27 @@ class PvTicket(models.Model):
     def write(self, vals):
         if not self.env.su:
             self._check_write_permitido(vals)
-        return super().write(vals)
+        res = super().write(vals)
+        if 'maquina_id' in vals and not self.env.su and not self.env.user.has_group('posventa.group_pv_staff'):
+            # Odoo controla las reglas antes de escribir, no después: cambiarle la máquina por una que ve pero no es
+            # suya (la de un traslado pendiente hacia él) dejaba el ticket en otro concesionario
+            self.check_access('write')
+        return res
+
+    def _check_valores_concesionario(self, vals):
+        """Lo que escribe un concesionario: solo sus campos, y contactos y máquinas que puede ver.
+
+        @param vals Valores de create() o write().
+        @throws UserError Si escribe un campo que no le corresponde.
+        @throws AccessError Si pone un operador o una máquina que no puede leer (el nombre de un many2one se lee con
+                sudo: sin esto leía el de cualquier contacto).
+        """
+        if ajenos := set(vals) - CAMPOS_CONCESIONARIO:
+            raise UserError(_("Acción denegada: un concesionario no modifica %s del ticket.", ', '.join(sorted(ajenos))))
+        if vals.get('operador_id'):
+            self.env['res.partner'].browse(vals['operador_id']).check_access('read')
+        if vals.get('maquina_id'):
+            self.env['pv.maquina'].browse(vals['maquina_id']).check_access('read')
 
     def _check_write_permitido(self, vals):
         if 'estado' in vals and not self.env.context.get('pv_transicion_estado'):
@@ -408,6 +436,9 @@ class PvTicket(models.Model):
         es_staff = user.has_group('posventa.group_pv_staff')
         if not es_staff and _campos_cargados(vals, CAMPOS_SOLO_STAFF):
             raise UserError(_("Acción denegada: hay datos del ticket que solo puede cargar el Staff de Posventa."))
+        if not es_staff and not self.env.context.get('pv_transicion_estado'):
+            # Las transiciones (enviar, etc.) escriben el estado y sus datos con el usuario que las hace
+            self._check_valores_concesionario(vals)
         if all(rec.estado == 'borrador' for rec in self):
             return
         if es_staff and CAMPOS_CARGA_CONCESIONARIO.intersection(vals):
@@ -670,6 +701,27 @@ class PvTicket(models.Model):
         return res
 
     # --- Portal y asistentes ---
+    def _adjuntos_del_concesionario(self):
+        """Adjuntos del ticket que ve el concesionario (portal y API): los archivos del reclamo, no los del Staff.
+
+        Quedan afuera los campos binarios (el adjunto de garantía) y lo adjuntado en notas internas escritas por el
+        Staff: el archivo del cierre (pv.cerrar.ticket.wizard lo deja en una nota) y lo que el Staff sube en una nota
+        del chatter. Lo que sube el concesionario también queda en una nota (la subida de archivos pesados), pero a
+        su nombre. Con sudo, como el portal, que no lee ir.attachment.
+
+        @return ir.attachment (sudo).
+        """
+        self.ensure_one()
+        notas = self.env['mail.message'].sudo().search([
+            ('model', '=', self._name), ('res_id', '=', self.id),
+            '|', ('is_internal', '=', True), ('subtype_id.internal', '=', True),
+        ])
+        del_staff = notas.filtered(lambda m: any(u.has_group('posventa.group_pv_staff') for u in m.author_id.user_ids))
+        internos = del_staff.attachment_ids
+        return self.env['ir.attachment'].sudo().search([
+            ('res_model', '=', self._name), ('res_id', '=', self.id), ('type', '=', 'binary'), ('res_field', '=', False),
+        ]) - internos
+
     def portal_adjuntar_archivo(self, nombre, datas, mimetype=None):
         """Adjunta una foto/archivo chico al ticket (los usuarios portal no crean ir.attachment directamente)."""
         self.ensure_one()

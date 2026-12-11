@@ -87,9 +87,10 @@ class TestSecurityAccess(TestPosventaCommon):
     def test_04_menu_visibility_restrictions(self):
         """El backend de Posventa es solo para Crucianelli: el concesionario (portal) no ve la app."""
         m_config = self.env.ref('posventa.menu_pv_config').id
-        self.assertTrue(self.user_concesionario_a.share)
+        portal = self._crear_usuario_concesionario_portal('portal_menu_a', self.concesionario_a)
+        self.assertTrue(portal.share)
         with self.assertRaises(AccessError):
-            self.env['ir.ui.menu'].with_user(self.user_concesionario_a).load_menus(False)
+            self.env['ir.ui.menu'].with_user(portal).load_menus(False)
 
         menus_staff = self.env['ir.ui.menu'].with_user(self.user_staff).load_menus(False)
         for xmlid in ('menu_pv_dashboard', 'menu_pv_ticket', 'menu_pv_maquina', 'menu_pv_certificado', 'menu_pv_ticket_medida'):
