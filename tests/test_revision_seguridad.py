@@ -71,10 +71,15 @@ class TestRevisionSeguridad(TestPosventaCommon):
 
     # --- 5. Nombre de cualquier contacto por su id ---
     def test_05_no_lee_contactos_ajenos_por_el_operador(self):
+        """Con un usuario portal, que no lee cualquier contacto (uno interno lee contactos según las reglas de Odoo;
+        con el cotizador, según las de usuarios externos)."""
+        portal = self._crear_usuario_concesionario_portal('portal_operador', self.concesionario_a)
+        ticket = self.env['pv.ticket'].with_user(portal).create({
+            'maquina_id': self.maquina_a.id, 'desvio_tipo_id': self.desvio_faltante.id, 'descripcion': 'Portal'})
         ajeno = self.env['res.partner'].create({'name': 'Persona ajena'})
         with self.assertRaises(RECHAZO):
-            self.como_a.write({'operador_id': ajeno.id})
-        self.assertNotEqual(self.ticket_a.operador_id, ajeno)
+            ticket.write({'operador_id': ajeno.id})
+        self.assertNotEqual(ticket.operador_id, ajeno)
 
     # --- 7. Archivos pesados en un reclamo cerrado ---
     def test_07_no_sube_archivos_a_un_reclamo_cerrado(self):

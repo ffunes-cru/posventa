@@ -233,14 +233,18 @@ class TestPertenencia(TestPosventaCommon, HttpCase):
         self.assertEqual(self._concesionarios_segun_reglas(self.doble), self.concesionario_a)
 
     def test_22_contacto_que_cambia_de_empresa(self):
-        """Al pasar el contacto a otra empresa, las reglas dejan de mostrar lo de la anterior en el momento."""
-        Maquina = self.env['pv.maquina'].with_user(self.user_concesionario_a)
+        """Al pasar el contacto a otra empresa, las reglas dejan de mostrar lo de la anterior en el momento.
+
+        Con un usuario portal, que pertenece solo por su contacto (uno interno pertenece además por el equipo de
+        ventas del concesionario)."""
+        portal = self._crear_usuario_concesionario_portal('portal_cambia', self.concesionario_a)
+        Maquina = self.env['pv.maquina'].with_user(portal)
         self.assertEqual(Maquina.search([]), self.maquina_a)
-        self.user_concesionario_a.partner_id.parent_id = self.concesionario_b
+        portal.partner_id.parent_id = self.concesionario_b
         self.assertEqual(Maquina.search([]), self.maquina_b)
         with self.assertRaises(AccessError):
-            self.maquina_a.with_user(self.user_concesionario_a).read(['of'])
-        self.user_concesionario_a.partner_id.parent_id = False
+            self.maquina_a.with_user(portal).read(['of'])
+        portal.partner_id.parent_id = False
         self.assertFalse(Maquina.search([]))
 
     # --- El concesionario es una empresa marcada como tal ---
@@ -257,16 +261,19 @@ class TestPertenencia(TestPosventaCommon, HttpCase):
         self.assertNotIn(empresa.id, ids)
 
     def test_33_nombre_de_otro_concesionario(self):
-        """Un usuario portal no lee la empresa de otro concesionario: ve solo su nombre, donde corresponde."""
+        """Un usuario portal no lee la empresa de otro concesionario: ve solo su nombre, donde corresponde. (Uno
+        interno lee contactos según las reglas de Odoo; con el cotizador, según las de usuarios externos.)"""
+        portal_a = self._crear_usuario_concesionario_portal('portal_nombre_a', self.concesionario_a)
+        portal_b = self._crear_usuario_concesionario_portal('portal_nombre_b', self.concesionario_b)
         estado = self.env['res.country.state'].search([('country_id.code', '=', 'AR')], limit=1)
         self.maquina_b.estado = 'stock'
-        self.maquina_b.with_user(self.user_concesionario_b)._iniciar_transferencia(self.concesionario_a, estado, 'Rosario')
+        self.maquina_b.with_user(portal_b)._iniciar_transferencia(self.concesionario_a, estado, 'Rosario')
         with self.assertRaises(AccessError):
-            self.concesionario_b.with_user(self.user_concesionario_a).read(['name'])
+            self.concesionario_b.with_user(portal_a).read(['name'])
         # El destino ve quién le propone el traslado; el origen, a quién
-        self.authenticate('concesionario_a', 'concesionario_a')
+        self.authenticate('portal_nombre_a', 'portal_nombre_a')
         self.assertIn('Concesionario B (Córdoba)', self.url_open('/my/posventa').text)
-        self.authenticate('concesionario_b', 'concesionario_b')
+        self.authenticate('portal_nombre_b', 'portal_nombre_b')
         self.assertIn('Concesionario A (Rosario)', self.url_open('/my/posventa/maquinas?estado=pendiente').text)
         self.assertIn('Concesionario A (Rosario)', self.url_open(f'/my/posventa/maquina/{self.maquina_b.id}').text)
         self.logout()

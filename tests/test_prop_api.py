@@ -43,10 +43,18 @@ SECRETOS = ('SECRETO-SAP-', 'NOTA-INTERNA-', 'interno-')
 
 if st:
     CLAVE = st.sampled_from(['A', 'A', 'A2', 'B'])
+    ## Quién opera sobre un reclamo: casi siempre una clave de su dueño, a veces la del otro concesionario. Con claves
+    ## al azar casi nunca se edita o envía un borrador propio y los invariantes se cumplirían sin probar nada.
+    QUIEN = st.sampled_from(['dueño', 'dueño', 'dueño', 'otro'])
     ## Parámetros de lista: válidos, en el borde y basura.
     NUMERO_RARO = st.sampled_from(['0', '1', '7', '200', '201', '-1', '10' * 12, 'abc', '1.5', '', '%00'])
     ## Campos que el alta no admite, o que son del Staff.
     CAMPO_AJENO = st.sampled_from([None, None, None, 'concesionario_id', 'prioridad', 'numero', 'estado', 'xyz'])
+
+
+def st_azar_a(numero):
+    """Una de las dos claves de A, fija para cada reclamo (alterna según el número)."""
+    return 'A2' if sum(map(ord, numero)) % 2 else 'A'
 
 
 def _maquina_de_estados(caso, estadisticas):
@@ -87,6 +95,13 @@ def _maquina_de_estados(caso, estadisticas):
         def _ticket(self, numero):
             return env['pv.ticket'].search([('name', '=', numero)], limit=1)
 
+        def _clave(self, numero, quien):
+            """@return Clave (A, A2 o B) del dueño del reclamo o del otro concesionario."""
+            del_dueno = 'B' if self._ticket(numero).concesionario_id == concesionario['B'] else 'A'
+            if quien == 'otro':
+                return 'A' if del_dueno == 'B' else 'B'
+            return del_dueno if del_dueno == 'B' else st_azar_a(numero)
+
         # --- Reclamos ---
 
         @rule(target=reclamos, clave=CLAVE, of=st.sampled_from(ofs), enviar=st.booleans(), con_enlace=st.booleans(),
@@ -121,27 +136,32 @@ def _maquina_de_estados(caso, estadisticas):
             self.congelados.setdefault(ticket.name, (ticket.descripcion, ticket.acciones_realizadas,
                                                      ticket.desvio_tipo_id.id, ticket.maquina_id.id))
 
-        @rule(numero=reclamos, clave=CLAVE, campo=st.sampled_from(
-            ['descripcion', 'acciones_realizadas', 'tipo_desvio_id', 'concesionario_id', 'prioridad', 'estado']))
-        def editar(self, numero, clave, campo):
+        @rule(numero=reclamos, quien=QUIEN, campo=st.sampled_from(
+            ['descripcion', 'descripcion', 'acciones_realizadas', 'tipo_desvio_id', 'concesionario_id', 'prioridad',
+             'estado']))
+        def editar(self, numero, quien, campo):
+            clave = self._clave(numero, quien)
             valor = {'descripcion': 'Cambiada', 'acciones_realizadas': 'Otra', 'tipo_desvio_id': caso.desvio_rotura.id,
                      'concesionario_id': concesionario['B'].id, 'prioridad': 'critica', 'estado': 'cerrado'}[campo]
             estado, _ = self._respuesta('editar', caso._patch(f'/reclamos/{numero}', {campo: valor}, claves[clave]))
             if estado == 200:
                 assert campo in ('descripcion', 'acciones_realizadas', 'tipo_desvio_id'), f'se aceptó {campo}'
 
-        @rule(numero=reclamos, clave=CLAVE)
-        def enviar(self, numero, clave):
+        @rule(numero=reclamos, quien=QUIEN)
+        def enviar(self, numero, quien):
+            clave = self._clave(numero, quien)
             estado, _ = self._respuesta('enviar', caso._post(f'/reclamos/{numero}/enviar', {}, claves[clave]))
             if estado == 200:
                 self._congelar(self._ticket(numero))
 
-        @rule(numero=reclamos, clave=CLAVE, texto=st.sampled_from(['Hola', '', '<b>x</b>', 'ñ' * 50]))
-        def mensaje(self, numero, clave, texto):
+        @rule(numero=reclamos, quien=QUIEN, texto=st.sampled_from(['Hola', '', '<b>x</b>', 'ñ' * 50]))
+        def mensaje(self, numero, quien, texto):
+            clave = self._clave(numero, quien)
             self._respuesta('mensaje', caso._post(f'/reclamos/{numero}/mensajes', {'texto': texto}, claves[clave]))
 
-        @rule(numero=reclamos, clave=CLAVE)
-        def ver(self, numero, clave):
+        @rule(numero=reclamos, quien=QUIEN)
+        def ver(self, numero, quien):
+            clave = self._clave(numero, quien)
             estado, _ = self._respuesta('ver', caso._get(f'/reclamos/{numero}', claves[clave]))
             ticket = self._ticket(numero)
             assert (estado == 200) == (ticket.concesionario_id == concesionario[clave]), \

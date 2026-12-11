@@ -77,5 +77,14 @@ class TestPosventaCommon(TransactionCase):
 
     @classmethod
     def _crear_usuario_concesionario(cls, login, empresa):
+        """Usuario de un concesionario: interno, como en producción (el mismo usuario del cotizador), sumado al
+        concesionario como lo hace el Administrador de Posventa (res.partner._pv_agregar_usuario_interno())."""
+        usuario = cls._crear_usuario(login, [cls.group_internal])
+        empresa._pv_agregar_usuario_interno(usuario)
+        return usuario
+
+    @classmethod
+    def _crear_usuario_concesionario_portal(cls, login, empresa):
+        """Usuario portal de un concesionario (*Gestionar acceso al portal*): el camino anterior, que sigue andando."""
         contacto = cls.env['res.partner'].create({'name': login.title(), 'parent_id': empresa.id})
         return cls._crear_usuario(login, [cls.group_portal, cls.group_concesionario], partner_id=contacto.id)
