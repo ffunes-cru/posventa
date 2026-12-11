@@ -116,8 +116,7 @@ def reclamo(rec):
 
 
 def reclamo_detalle(rec):
-    adjuntos = rec.env['ir.attachment'].sudo().search(
-        [('res_model', '=', 'pv.ticket'), ('res_id', '=', rec.id), ('type', '=', 'binary'), ('res_field', '=', False)])
+    adjuntos = rec._adjuntos_del_concesionario()
     mensajes = rec.env['mail.message'].search(
         [('model', '=', 'pv.ticket'), ('res_id', '=', rec.id), ('message_type', '=', 'comment'),
          ('is_internal', '=', False), ('subtype_id.internal', '=', False)], order='date, id')

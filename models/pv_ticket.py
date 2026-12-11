@@ -701,6 +701,27 @@ class PvTicket(models.Model):
         return res
 
     # --- Portal y asistentes ---
+    def _adjuntos_del_concesionario(self):
+        """Adjuntos del ticket que ve el concesionario (portal y API): los archivos del reclamo, no los del Staff.
+
+        Quedan afuera los campos binarios (el adjunto de garantía) y lo adjuntado en notas internas escritas por el
+        Staff: el archivo del cierre (pv.cerrar.ticket.wizard lo deja en una nota) y lo que el Staff sube en una nota
+        del chatter. Lo que sube el concesionario también queda en una nota (la subida de archivos pesados), pero a
+        su nombre. Con sudo, como el portal, que no lee ir.attachment.
+
+        @return ir.attachment (sudo).
+        """
+        self.ensure_one()
+        notas = self.env['mail.message'].sudo().search([
+            ('model', '=', self._name), ('res_id', '=', self.id),
+            '|', ('is_internal', '=', True), ('subtype_id.internal', '=', True),
+        ])
+        del_staff = notas.filtered(lambda m: any(u.has_group('posventa.group_pv_staff') for u in m.author_id.user_ids))
+        internos = del_staff.attachment_ids
+        return self.env['ir.attachment'].sudo().search([
+            ('res_model', '=', self._name), ('res_id', '=', self.id), ('type', '=', 'binary'), ('res_field', '=', False),
+        ]) - internos
+
     def portal_adjuntar_archivo(self, nombre, datas, mimetype=None):
         """Adjunta una foto/archivo chico al ticket (los usuarios portal no crean ir.attachment directamente)."""
         self.ensure_one()

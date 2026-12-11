@@ -581,9 +581,7 @@ class PosventaApi(http.Controller):
     def reclamo_archivo(self, numero, archivo_id, **kw):
         """Descarga un adjunto del reclamo. Con sudo, como el portal: el adjunto tiene que ser de ese reclamo."""
         reclamo = self._reclamo(numero)
-        adjunto = request.env['ir.attachment'].sudo().search([
-            ('id', '=', archivo_id), ('res_model', '=', 'pv.ticket'), ('res_id', '=', reclamo.id), ('type', '=', 'binary'),
-            ('res_field', '=', False)])
+        adjunto = reclamo._adjuntos_del_concesionario().filtered(lambda a: a.id == archivo_id)
         if not adjunto:
             raise MissingError(_('El recurso no existe.'))
         return request.env['ir.binary']._get_stream_from(adjunto).get_response(as_attachment=True)
