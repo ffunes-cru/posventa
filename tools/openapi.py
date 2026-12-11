@@ -145,7 +145,7 @@ PARAMETROS = {
 }
 PAGINA = [
     {'name': 'limite', 'in': 'query', 'schema': dict(ENTERO, minimum=1, maximum=200, default=50)},
-    {'name': 'desde', 'in': 'query', 'schema': dict(ENTERO, minimum=0, default=0)},
+    {'name': 'desde', 'in': 'query', 'schema': dict(ENTERO, minimum=0, maximum=10 ** 9, default=0)},
 ]
 
 

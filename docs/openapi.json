@@ -929,6 +929,7 @@
             "schema": {
               "type": "integer",
               "minimum": 0,
+              "maximum": 1000000000,
               "default": 0
             }
           }
@@ -1622,6 +1623,7 @@
             "schema": {
               "type": "integer",
               "minimum": 0,
+              "maximum": 1000000000,
               "default": 0
             }
           }
@@ -1859,6 +1861,7 @@
             "schema": {
               "type": "integer",
               "minimum": 0,
+              "maximum": 1000000000,
               "default": 0
             }
           }

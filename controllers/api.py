@@ -56,6 +56,10 @@ CAMPOS_MODIFICAR_RECLAMO = CAMPOS_CREAR_RECLAMO - {'sistema_id', 'subsistema_id'
 RUTA = {'type': 'http', 'auth': 'posventa_api', 'csrf': False, 'save_session': False}
 
 
+## Tope de `desde`: más allá, PostgreSQL no lo acepta como OFFSET y el error no llegaba como JSON.
+DESDE_MAXIMO = 10 ** 9
+
+
 def paginacion(env, parametros):
     """Límite y desplazamiento de una lista, de los parámetros `limite` y `desde`."""
     try:
@@ -63,9 +67,9 @@ def paginacion(env, parametros):
         desde = int(parametros.get('desde', 0))
     except (TypeError, ValueError):
         raise ValidationError(env._('Los parámetros "limite" y "desde" deben ser números enteros.'))
-    if not 1 <= limite <= LIMITE_MAXIMO or desde < 0:
+    if not 1 <= limite <= LIMITE_MAXIMO or not 0 <= desde <= DESDE_MAXIMO:
         raise ValidationError(env._(
-            '"limite" va de 1 a %(maximo)s y "desde" no puede ser negativo.', maximo=LIMITE_MAXIMO))
+            '"limite" va de 1 a %(maximo)s y "desde" de 0 a %(desde)s.', maximo=LIMITE_MAXIMO, desde=DESDE_MAXIMO))
     return limite, desde
 
 
