@@ -158,7 +158,8 @@ class TestApiLectura(ApiCase):
     def test_21_detalle_de_reclamo(self):
         self.ticket_a.with_user(self.user_concesionario_a).action_enviar_ticket()
         self.ticket_a.with_user(self.user_staff).action_tomar_ticket()
-        self.ticket_a.with_user(self.user_staff).write({'sap_numero_aviso': 'SAP-SECRETO', 'prioridad': 'critica'})
+        self.ticket_a.with_user(self.user_staff).write({'sap_numero_aviso': '400123', 'sap_notas': 'SAP-SECRETO',
+                                                        'prioridad': 'critica'})
         self.env['pv.ticket.medida'].with_user(self.user_staff).create({
             'ticket_id': self.ticket_a.id, 'name': 'Enviar repuesto', 'tipo': 'accion',
             'fecha_vencimiento': fields.Date.today(), 'comentario': 'COMENTARIO-STAFF',
@@ -176,6 +177,8 @@ class TestApiLectura(ApiCase):
         self.assertEqual(reclamo['enlace_multimedia'], 'https://drive.google.com/test-a')
         self.assertEqual([m['titulo'] for m in reclamo['medidas']], ['Enviar repuesto'])
         self.assertEqual([m['texto'] for m in reclamo['mensajes']], ['Mandamos el repuesto'])
+        # Los números de SAP los ve, como en el portal
+        self.assertEqual(reclamo['sap'], {'aviso': '400123', 'orden': None, 'pedido': None})
         # Lo interno del Staff no sale
         for interno in ('SAP-SECRETO', 'critica', 'NOTA-INTERNA', 'COMENTARIO-STAFF'):
             self.assertNotIn(interno, respuesta.text)

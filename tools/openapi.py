@@ -103,6 +103,8 @@ ESQUEMAS = {
         en_garantia_al_reclamar=SI_NO, cargado_con_plazo_vencido=SI_NO, dias_atraso_carga=ENTERO,
         motivos_rechazo=lista(TEXTO), garantia_aceptada=opcional(SI_NO), motivos_sin_cobertura=lista(TEXTO),
         solucion_aplicada=opcional(TEXTO), cerrado_por_liberacion=SI_NO, enlace_multimedia=opcional(TEXTO),
+        sap=dict(objeto(aviso=opcional(TEXTO), orden=opcional(TEXTO), pedido=opcional(TEXTO)),
+                 description='Números de SAP que carga el Staff: los mismos que el portal muestra en el reclamo.'),
         archivos=lista(ref('Archivo')), archivos_pesados=lista(ref('ArchivoPesado')),
         medidas=lista(objeto(titulo=TEXTO, tipo=TEXTO, estado=TEXTO, fecha_vencimiento=opcional(FECHA),
                              fecha_creacion=opcional(FECHA_HORA), fecha_completada=opcional(FECHA_HORA))),

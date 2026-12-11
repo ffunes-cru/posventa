@@ -536,6 +536,24 @@
                 "type": "string",
                 "nullable": true
               },
+              "sap": {
+                "type": "object",
+                "properties": {
+                  "aviso": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "orden": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "pedido": {
+                    "type": "string",
+                    "nullable": true
+                  }
+                },
+                "description": "Números de SAP que carga el Staff: los mismos que el portal muestra en el reclamo."
+              },
               "archivos": {
                 "type": "array",
                 "items": {

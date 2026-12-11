@@ -2,7 +2,8 @@
 """Formato JSON de la API de posventa: qué campos de cada registro se publican y con qué nombre.
 
 Estos nombres son el contrato con los sistemas de los concesionarios: no cambian aunque cambie el modelo. Se
-publica lo mismo que el concesionario ve en el portal, nunca los datos internos del Staff (SAP, prioridad, KPIs).
+publica lo mismo que el concesionario ve en el portal, nunca los datos internos del Staff (notas SAP, prioridad,
+KPIs, notas internas). Los números de aviso, orden y pedido de SAP sí: el portal también se los muestra.
 
 Los registros llegan leídos como el usuario de la clave. Los `sudo()` que quedan son los mismos del portal: datos
 de otro modelo que el usuario no lee directamente (nombre del autor de un mensaje, adjuntos, OF de una máquina
@@ -143,6 +144,8 @@ def reclamo_detalle(rec):
         solucion_aplicada=texto(rec.solucion_aplicada),
         cerrado_por_liberacion=rec.cerrado_por_liberacion,
         enlace_multimedia=texto(rec.multimedia_url),
+        sap={'aviso': texto(rec.sap_numero_aviso), 'orden': texto(rec.sap_numero_orden),
+             'pedido': texto(rec.sap_numero_pedido)},
         archivos=[archivo_reclamo(rec, a) for a in adjuntos],
         archivos_pesados=[archivo_pesado(m) for m in rec.multimedia_ids],
         medidas=[medida(m) for m in rec.medida_ids],
