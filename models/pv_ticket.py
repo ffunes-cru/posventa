@@ -49,6 +49,11 @@ CAMPOS_POST_ENVIO_CONCESIONARIO = {
     'multimedia_ids', 'multimedia_url', 'drive_folder_url',
 }
 
+# Lo único que escribe un concesionario en un ticket (en Borrador, lo que carga; después, adjuntos y chatter). Los
+# campos calculados (concesionario, OF, cliente, tipo, garantía vigente) salen de la máquina: escribirlos por RPC
+# movía el ticket a otro concesionario o lo marcaba en garantía.
+CAMPOS_CONCESIONARIO = CAMPOS_CARGA_CONCESIONARIO | CAMPOS_POST_ENVIO_CONCESIONARIO | {'color'}
+
 # Datos que solo carga el Staff (resolución, garantía, SAP, KPIs)
 CAMPOS_SOLO_STAFF = {
     'responsable_id', 'rechazo_tag_ids', 'tipo_garantia', 'prioridad',
@@ -388,6 +393,9 @@ class PvTicket(models.Model):
             if not es_staff and _campos_cargados(vals, CAMPOS_SOLO_STAFF):
                 raise UserError(_('Acción denegada: hay datos del ticket que solo puede cargar el Staff de Posventa.'))
             vals.pop('tipo_ticket', None)  # siempre se deduce de la máquina
+            if not es_staff:
+                vals.pop('name', None)  # el número lo pone la secuencia: un concesionario no copia el de otro
+                self._check_valores_concesionario(vals)
             if vals.get('name', _('Nuevo')) == _('Nuevo'):
                 vals['name'] = self.env['ir.sequence'].sudo().next_by_code('pv.ticket') or _('Nuevo')
         tickets = super().create(vals_list)
@@ -397,7 +405,27 @@ class PvTicket(models.Model):
     def write(self, vals):
         if not self.env.su:
             self._check_write_permitido(vals)
-        return super().write(vals)
+        res = super().write(vals)
+        if 'maquina_id' in vals and not self.env.su and not self.env.user.has_group('posventa.group_pv_staff'):
+            # Odoo controla las reglas antes de escribir, no después: cambiarle la máquina por una que ve pero no es
+            # suya (la de un traslado pendiente hacia él) dejaba el ticket en otro concesionario
+            self.check_access('write')
+        return res
+
+    def _check_valores_concesionario(self, vals):
+        """Lo que escribe un concesionario: solo sus campos, y contactos y máquinas que puede ver.
+
+        @param vals Valores de create() o write().
+        @throws UserError Si escribe un campo que no le corresponde.
+        @throws AccessError Si pone un operador o una máquina que no puede leer (el nombre de un many2one se lee con
+                sudo: sin esto leía el de cualquier contacto).
+        """
+        if ajenos := set(vals) - CAMPOS_CONCESIONARIO:
+            raise UserError(_("Acción denegada: un concesionario no modifica %s del ticket.", ', '.join(sorted(ajenos))))
+        if vals.get('operador_id'):
+            self.env['res.partner'].browse(vals['operador_id']).check_access('read')
+        if vals.get('maquina_id'):
+            self.env['pv.maquina'].browse(vals['maquina_id']).check_access('read')
 
     def _check_write_permitido(self, vals):
         if 'estado' in vals and not self.env.context.get('pv_transicion_estado'):
@@ -408,6 +436,9 @@ class PvTicket(models.Model):
         es_staff = user.has_group('posventa.group_pv_staff')
         if not es_staff and _campos_cargados(vals, CAMPOS_SOLO_STAFF):
             raise UserError(_("Acción denegada: hay datos del ticket que solo puede cargar el Staff de Posventa."))
+        if not es_staff and not self.env.context.get('pv_transicion_estado'):
+            # Las transiciones (enviar, etc.) escriben el estado y sus datos con el usuario que las hace
+            self._check_valores_concesionario(vals)
         if all(rec.estado == 'borrador' for rec in self):
             return
         if es_staff and CAMPOS_CARGA_CONCESIONARIO.intersection(vals):
