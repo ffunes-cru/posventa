@@ -55,6 +55,7 @@ class PvTicketMedida(models.Model):
     )
     comentario = fields.Text(
         string='Comentario',
+        groups='posventa.group_pv_staff',
         tracking=True,
     )
     fecha_vencimiento = fields.Date(

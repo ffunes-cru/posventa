@@ -177,7 +177,7 @@ class PvTicket(models.Model):
     )
     tipo_garantia = fields.Selection([('tecnica', 'Técnica'), ('comercial', 'Comercial')],
                                      string='Tipo de Garantía', tracking=True)
-    prioridad = fields.Selection(PRIORIDAD, string='Prioridad', default='alta', tracking=True)
+    prioridad = fields.Selection(PRIORIDAD, groups='posventa.group_pv_staff', string='Prioridad', default='alta', tracking=True)
 
     # --- SAP (se carga una vez aceptado) ---
     sap_numero_aviso = fields.Char(string='Nro. Aviso SAP', tracking=True)
@@ -186,7 +186,7 @@ class PvTicket(models.Model):
                                     help='Número de pedido registrado en SAP para repuestos o insumos.')
     sap_centro = fields.Char(string='Centro SAP')
     sap_material = fields.Char(string='Material SAP')
-    sap_notas = fields.Text(string='Notas SAP')
+    sap_notas = fields.Text(groups='posventa.group_pv_staff', string='Notas SAP')
 
     # --- Garantía (se carga al cerrar) ---
     garantia_aceptada = fields.Boolean(string='Garantía Aceptada', tracking=True)
@@ -200,7 +200,7 @@ class PvTicket(models.Model):
         tracking=True,
         help='Motivos por los que la garantía no cubre la pieza (la abona el concesionario/cliente).',
     )
-    garantia_observaciones = fields.Text(string='Observaciones de Garantía', tracking=True)
+    garantia_observaciones = fields.Text(groups='posventa.group_pv_staff', string='Observaciones de Garantía', tracking=True)
     solucion_aplicada = fields.Text(
         string='Solución Aplicada',
         tracking=True,
