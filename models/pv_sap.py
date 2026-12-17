@@ -132,8 +132,22 @@ class PvSap(models.AbstractModel):
 
     @api.model
     def _buscar_avisos(self, desde=None, hasta=None, numero=None, concesionario=None):
-        """Avisos de servicio con su orden y su pedido: ayuda de búsqueda de los números SAP de un reclamo."""
-        condiciones = [('Aviso', 'eq', self._numero('Aviso', numero))] if numero else self._rango(desde, hasta)
+        """Avisos de servicio con su orden y su pedido: ayuda de búsqueda de los números SAP de un reclamo.
+
+        - Con `numero`: los avisos cuyo número lo contiene (alcanza con una parte); las fechas se ignoran.
+        - Con alguna fecha: los creados en ese rango.
+        - Sin nada: todos los del concesionario, los más nuevos primero (hasta el tope de filas de sap.consulta).
+          El Staff que consulta sin concesionario recibe los de los últimos días (DIAS_POR_DEFECTO).
+        """
+        numero = (numero or '').strip()
+        if numero:
+            if not numero.isdigit() or len(numero) > LARGO_NUMERO['Aviso']:
+                raise UserError(_('El número %s no es válido.', numero))
+            condiciones = [('Aviso', 'contains', numero.lstrip('0') or '0')]
+        elif desde or hasta or not self._concesionario_de_la_consulta(concesionario)[0]:
+            condiciones = self._rango(desde, hasta)
+        else:
+            condiciones = []
         return self._consultar('Aviso', condiciones, concesionario, orden='FechaCreacion desc,Aviso desc')
 
     @api.model

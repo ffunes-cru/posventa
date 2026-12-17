@@ -189,10 +189,10 @@ python -m coverage report --show-missing
 
 | Área | Funciones | Líneas de código | CCN promedio | CCN máxima | CCN > 10 | A | B | C | D | E | F |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| Servidor | 378 | 3345 | 3.5 | 21 | 16 | 311 | 51 | 15 | 1 | 0 | 0 |
+| Servidor | 378 | 3355 | 3.6 | 21 | 16 | 310 | 52 | 15 | 1 | 0 | 0 |
 | Navegador | 103 | 816 | 2.5 | 17 | 4 | 94 | 5 | 4 | 0 | 0 | 0 |
-| Tests | 359 | 4208 | 1.7 | 15 | 2 | 350 | 7 | 2 | 0 | 0 | 0 |
-| **Total** | 840 | 8369 | 2.6 | 21 | 22 | 755 | 63 | 21 | 1 | 0 | 0 |
+| Tests | 364 | 4273 | 1.7 | 15 | 2 | 355 | 7 | 2 | 0 | 0 | 0 |
+| **Total** | 845 | 8444 | 2.6 | 21 | 22 | 759 | 64 | 21 | 1 | 0 | 0 |
 
 ## Funciones que requieren atención (CCN > 10)
 
@@ -215,7 +215,7 @@ Ordenadas de mayor a menor complejidad.
 | 14 | C | `reclamo_fragmento` | [controllers/api.py:511](../controllers/api.py#L511) | 33 | 3 |
 | 14 | C | `_check_write_permitido` | [models/pv_ticket.py:430](../models/pv_ticket.py#L430) | 17 | 2 |
 | 14 | C | `_llamadores` | [tools/documentacion.py:140](../tools/documentacion.py#L140) | 19 | 1 |
-| 13 | C | `_presentar` | [models/pv_sap.py:156](../models/pv_sap.py#L156) | 18 | 2 |
+| 13 | C | `_presentar` | [models/pv_sap.py:170](../models/pv_sap.py#L170) | 18 | 2 |
 | 13 | C | `get certificateTypes` | [static/src/frontend/wizards/certificado_wizard.js:74](../static/src/frontend/wizards/certificado_wizard.js#L74) | 43 | 0 |
 | 13 | C | `default_get` | [wizard/pv_cerrar_ticket_wizard.py:49](../wizard/pv_cerrar_ticket_wizard.py#L49) | 15 | 2 |
 | 12 | C | `reclamo_crear` | [controllers/api.py:391](../controllers/api.py#L391) | 27 | 3 |
@@ -229,14 +229,14 @@ Ordenadas de mayor a menor complejidad.
 |---|--:|--:|--:|--:|:-:|--:|
 | [controllers/api.py](../controllers/api.py) | 49 | 389 | 3.3 | 18 | C | 3 |
 | [controllers/api_doc.py](../controllers/api_doc.py) | 2 | 6 | 1.0 | 1 | A | 0 |
-| [controllers/api_formato.py](../controllers/api_formato.py) | 14 | 141 | 2.7 | 9 | B | 0 |
+| [controllers/api_formato.py](../controllers/api_formato.py) | 14 | 143 | 2.7 | 9 | B | 0 |
 | [controllers/multimedia.py](../controllers/multimedia.py) | 8 | 148 | 5.1 | 21 | D | 1 |
 | [controllers/portal.py](../controllers/portal.py) | 26 | 265 | 2.7 | 6 | B | 0 |
 | [models/pv_api_clave.py](../models/pv_api_clave.py) | 8 | 64 | 3.2 | 7 | B | 0 |
 | [models/pv_certificado.py](../models/pv_certificado.py) | 22 | 214 | 4.5 | 17 | C | 2 |
 | [models/pv_dashboard.py](../models/pv_dashboard.py) | 5 | 36 | 1.6 | 3 | A | 0 |
 | [models/pv_maquina.py](../models/pv_maquina.py) | 36 | 327 | 3.0 | 20 | C | 1 |
-| [models/pv_sap.py](../models/pv_sap.py) | 12 | 73 | 3.7 | 13 | C | 1 |
+| [models/pv_sap.py](../models/pv_sap.py) | 12 | 81 | 4.2 | 13 | C | 1 |
 | [models/pv_ticket.py](../models/pv_ticket.py) | 61 | 435 | 3.5 | 15 | C | 2 |
 | [models/pv_ticket_campo_valor.py](../models/pv_ticket_campo_valor.py) | 4 | 22 | 4.5 | 8 | B | 0 |
 | [models/pv_ticket_medida.py](../models/pv_ticket_medida.py) | 3 | 19 | 2.3 | 3 | A | 0 |
@@ -249,12 +249,12 @@ Ordenadas de mayor a menor complejidad.
 | [static/src/frontend/wizards/ticket_wizard.js](../static/src/frontend/wizards/ticket_wizard.js) | 46 | 370 | 2.5 | 17 | C | 1 |
 | [static/src/shared/chunk_upload.js](../static/src/shared/chunk_upload.js) | 9 | 78 | 3.2 | 16 | C | 1 |
 | [static/tests/tours/portal_posventa_tour.js](../static/tests/tours/portal_posventa_tour.js) | 11 | 176 | 1.0 | 1 | A | 0 |
-| [tests/common.py](../tests/common.py) | 3 | 52 | 1.3 | 2 | A | 0 |
+| [tests/common.py](../tests/common.py) | 4 | 56 | 1.2 | 2 | A | 0 |
 | [tests/test_api.py](../tests/test_api.py) | 19 | 108 | 1.3 | 2 | A | 0 |
 | [tests/test_api_archivos_pesados.py](../tests/test_api_archivos_pesados.py) | 10 | 87 | 1.8 | 5 | A | 0 |
 | [tests/test_api_certificados.py](../tests/test_api_certificados.py) | 9 | 65 | 1.6 | 3 | A | 0 |
 | [tests/test_api_doc.py](../tests/test_api_doc.py) | 6 | 55 | 3.3 | 10 | B | 0 |
-| [tests/test_api_lectura.py](../tests/test_api_lectura.py) | 22 | 181 | 2.0 | 5 | A | 0 |
+| [tests/test_api_lectura.py](../tests/test_api_lectura.py) | 22 | 183 | 2.0 | 5 | A | 0 |
 | [tests/test_api_openapi.py](../tests/test_api_openapi.py) | 5 | 43 | 2.6 | 6 | B | 0 |
 | [tests/test_api_reclamos.py](../tests/test_api_reclamos.py) | 20 | 167 | 1.6 | 3 | A | 0 |
 | [tests/test_api_traslados.py](../tests/test_api_traslados.py) | 11 | 84 | 1.7 | 3 | A | 0 |
@@ -263,14 +263,14 @@ Ordenadas de mayor a menor complejidad.
 | [tests/test_import_maquinas.py](../tests/test_import_maquinas.py) | 6 | 89 | 1.7 | 2 | A | 0 |
 | [tests/test_maquina_certificados.py](../tests/test_maquina_certificados.py) | 15 | 538 | 1.5 | 3 | A | 0 |
 | [tests/test_multimedia_upload.py](../tests/test_multimedia_upload.py) | 14 | 280 | 1.2 | 3 | A | 0 |
-| [tests/test_pertenencia.py](../tests/test_pertenencia.py) | 21 | 241 | 1.5 | 4 | A | 0 |
+| [tests/test_pertenencia.py](../tests/test_pertenencia.py) | 21 | 244 | 1.5 | 4 | A | 0 |
 | [tests/test_portal.py](../tests/test_portal.py) | 13 | 140 | 1.1 | 2 | A | 0 |
-| [tests/test_prop_api.py](../tests/test_prop_api.py) | 21 | 182 | 2.3 | 9 | B | 0 |
+| [tests/test_prop_api.py](../tests/test_prop_api.py) | 23 | 195 | 2.4 | 9 | B | 0 |
 | [tests/test_propiedades.py](../tests/test_propiedades.py) | 26 | 291 | 3.9 | 15 | C | 2 |
-| [tests/test_revision_seguridad.py](../tests/test_revision_seguridad.py) | 9 | 75 | 1.3 | 2 | A | 0 |
-| [tests/test_sap.py](../tests/test_sap.py) | 13 | 104 | 1.3 | 3 | A | 0 |
-| [tests/test_sap_pantallas.py](../tests/test_sap_pantallas.py) | 13 | 194 | 1.2 | 3 | A | 0 |
-| [tests/test_security_access.py](../tests/test_security_access.py) | 9 | 132 | 1.3 | 2 | A | 0 |
+| [tests/test_revision_seguridad.py](../tests/test_revision_seguridad.py) | 9 | 78 | 1.3 | 2 | A | 0 |
+| [tests/test_sap.py](../tests/test_sap.py) | 14 | 125 | 1.4 | 3 | A | 0 |
+| [tests/test_sap_pantallas.py](../tests/test_sap_pantallas.py) | 14 | 212 | 1.2 | 3 | A | 0 |
+| [tests/test_security_access.py](../tests/test_security_access.py) | 9 | 133 | 1.3 | 2 | A | 0 |
 | [tests/test_security_hardening.py](../tests/test_security_hardening.py) | 18 | 200 | 1.1 | 2 | A | 0 |
 | [tests/test_subida_fragmentos.py](../tests/test_subida_fragmentos.py) | 26 | 161 | 1.2 | 4 | A | 0 |
 | [tests/test_ticket_workflow.py](../tests/test_ticket_workflow.py) | 10 | 256 | 1.0 | 1 | A | 0 |
@@ -364,20 +364,20 @@ Por archivo y en orden de aparición. Las funciones anónimas de JavaScript (cal
 
 | Línea | Función | CCN | Rango | Líneas de código | Parámetros |
 |--:|---|--:|:-:|--:|--:|
-| [18](../controllers/api_formato.py#L18) | `fecha` | 2 | A | 2 | 1 |
-| [23](../controllers/api_formato.py#L23) | `fecha_hora` | 2 | A | 2 | 1 |
-| [28](../controllers/api_formato.py#L28) | `texto` | 2 | A | 2 | 1 |
-| [32](../controllers/api_formato.py#L32) | `codigo_nombre` | 2 | A | 2 | 1 |
-| [38](../controllers/api_formato.py#L38) | `maquina` | 2 | A | 24 | 1 |
-| [64](../controllers/api_formato.py#L64) | `maquina_detalle` | 6 | B | 21 | 1 |
-| [88](../controllers/api_formato.py#L88) | `certificado` | 1 | A | 14 | 1 |
-| [106](../controllers/api_formato.py#L106) | `reclamo` | 1 | A | 10 | 1 |
-| [118](../controllers/api_formato.py#L118) | `reclamo_detalle` | 9 | B | 34 | 1 |
-| [154](../controllers/api_formato.py#L154) | `archivo_reclamo` | 1 | A | 3 | 2 |
-| [159](../controllers/api_formato.py#L159) | `archivo_pesado` | 1 | A | 3 | 1 |
-| [165](../controllers/api_formato.py#L165) | `medida` | 1 | A | 9 | 1 |
-| [177](../controllers/api_formato.py#L177) | `campo_adicional` | 4 | A | 8 | 1 |
-| [187](../controllers/api_formato.py#L187) | `sistema` | 4 | A | 7 | 1 |
+| [19](../controllers/api_formato.py#L19) | `fecha` | 2 | A | 2 | 1 |
+| [24](../controllers/api_formato.py#L24) | `fecha_hora` | 2 | A | 2 | 1 |
+| [29](../controllers/api_formato.py#L29) | `texto` | 2 | A | 2 | 1 |
+| [33](../controllers/api_formato.py#L33) | `codigo_nombre` | 2 | A | 2 | 1 |
+| [39](../controllers/api_formato.py#L39) | `maquina` | 2 | A | 24 | 1 |
+| [65](../controllers/api_formato.py#L65) | `maquina_detalle` | 6 | B | 21 | 1 |
+| [89](../controllers/api_formato.py#L89) | `certificado` | 1 | A | 14 | 1 |
+| [107](../controllers/api_formato.py#L107) | `reclamo` | 1 | A | 10 | 1 |
+| [119](../controllers/api_formato.py#L119) | `reclamo_detalle` | 9 | B | 36 | 1 |
+| [157](../controllers/api_formato.py#L157) | `archivo_reclamo` | 1 | A | 3 | 2 |
+| [162](../controllers/api_formato.py#L162) | `archivo_pesado` | 1 | A | 3 | 1 |
+| [168](../controllers/api_formato.py#L168) | `medida` | 1 | A | 9 | 1 |
+| [180](../controllers/api_formato.py#L180) | `campo_adicional` | 4 | A | 8 | 1 |
+| [190](../controllers/api_formato.py#L190) | `sistema` | 4 | A | 7 | 1 |
 
 </details>
 
@@ -540,10 +540,10 @@ Por archivo y en orden de aparición. Las funciones anónimas de JavaScript (cal
 | [111](../models/pv_sap.py#L111) | `_buscar_pedidos` | 2 | A | 3 | 5 |
 | [117](../models/pv_sap.py#L117) | `_leer_pedido` | 2 | A | 4 | 3 |
 | [127](../models/pv_sap.py#L127) | `_leer_remito` | 2 | A | 4 | 3 |
-| [134](../models/pv_sap.py#L134) | `_buscar_avisos` | 2 | A | 3 | 5 |
-| [140](../models/pv_sap.py#L140) | `_leer_componentes` | 1 | A | 2 | 3 |
-| [145](../models/pv_sap.py#L145) | `_leer_piezas_a_devolver` | 1 | A | 4 | 3 |
-| [156](../models/pv_sap.py#L156) | `_presentar` | 13 | C | 18 | 2 |
+| [134](../models/pv_sap.py#L134) | `_buscar_avisos` | 9 | B | 11 | 5 |
+| [154](../models/pv_sap.py#L154) | `_leer_componentes` | 1 | A | 2 | 3 |
+| [159](../models/pv_sap.py#L159) | `_leer_piezas_a_devolver` | 1 | A | 4 | 3 |
+| [170](../models/pv_sap.py#L170) | `_presentar` | 13 | C | 18 | 2 |
 
 </details>
 
@@ -848,13 +848,14 @@ Por archivo y en orden de aparición. Las funciones anónimas de JavaScript (cal
 
 </details>
 
-<details><summary><code>tests/common.py</code> — 3 funciones, CCN máxima 2</summary>
+<details><summary><code>tests/common.py</code> — 4 funciones, CCN máxima 2</summary>
 
 | Línea | Función | CCN | Rango | Líneas de código | Parámetros |
 |--:|---|--:|:-:|--:|--:|
 | [11](../tests/common.py#L11) | `setUpClass` | 1 | A | 41 | 1 |
 | [69](../tests/common.py#L69) | `_crear_usuario` | 2 | A | 8 | 4 |
-| [79](../tests/common.py#L79) | `_crear_usuario_concesionario` | 1 | A | 3 | 3 |
+| [79](../tests/common.py#L79) | `_crear_usuario_concesionario` | 1 | A | 4 | 3 |
+| [87](../tests/common.py#L87) | `_crear_usuario_concesionario_portal` | 1 | A | 3 | 3 |
 
 </details>
 
@@ -951,11 +952,11 @@ Por archivo y en orden de aparición. Las funciones anónimas de JavaScript (cal
 | [132](../tests/test_api_lectura.py#L132) | `test_11_descarga_del_archivo` | 1 | A | 7 | 1 |
 | [140](../tests/test_api_lectura.py#L140) | `test_12_certificado_ajeno` | 1 | A | 6 | 1 |
 | [148](../tests/test_api_lectura.py#L148) | `test_20_reclamos` | 2 | A | 9 | 1 |
-| [158](../tests/test_api_lectura.py#L158) | `test_21_detalle_de_reclamo` | 4 | A | 22 | 1 |
-| [183](../tests/test_api_lectura.py#L183) | `test_22_archivos_del_reclamo` | 1 | A | 21 | 1 |
-| [208](../tests/test_api_lectura.py#L208) | `test_23_reclamo_ajeno_o_inexistente` | 1 | A | 3 | 1 |
-| [213](../tests/test_api_lectura.py#L213) | `test_30_catalogos` | 5 | A | 18 | 1 |
-| [232](../tests/test_api_lectura.py#L232) | `test_40_todas_las_rutas_piden_clave` | 2 | A | 5 | 1 |
+| [158](../tests/test_api_lectura.py#L158) | `test_21_detalle_de_reclamo` | 4 | A | 24 | 1 |
+| [186](../tests/test_api_lectura.py#L186) | `test_22_archivos_del_reclamo` | 1 | A | 21 | 1 |
+| [211](../tests/test_api_lectura.py#L211) | `test_23_reclamo_ajeno_o_inexistente` | 1 | A | 3 | 1 |
+| [216](../tests/test_api_lectura.py#L216) | `test_30_catalogos` | 5 | A | 18 | 1 |
+| [235](../tests/test_api_lectura.py#L235) | `test_40_todas_las_rutas_piden_clave` | 2 | A | 5 | 1 |
 
 </details>
 
@@ -1113,11 +1114,11 @@ Por archivo y en orden de aparición. Las funciones anónimas de JavaScript (cal
 | [183](../tests/test_pertenencia.py#L183) | `test_12_usuario_de_dos_concesionarios_en_el_portal` | 1 | A | 9 | 1 |
 | [194](../tests/test_pertenencia.py#L194) | `test_20_reglas_iguales_a_la_pertenencia_base` | 4 | A | 27 | 1 |
 | [226](../tests/test_pertenencia.py#L226) | `test_21_empresa_que_deja_de_ser_concesionario` | 2 | A | 8 | 1 |
-| [235](../tests/test_pertenencia.py#L235) | `test_22_contacto_que_cambia_de_empresa` | 1 | A | 9 | 1 |
-| [247](../tests/test_pertenencia.py#L247) | `test_30_no_se_traslada_a_una_empresa_que_no_es_concesionario` | 3 | A | 11 | 1 |
-| [259](../tests/test_pertenencia.py#L259) | `test_33_nombre_de_otro_concesionario` | 2 | A | 18 | 1 |
-| [281](../tests/test_pertenencia.py#L281) | `test_31_el_admin_de_posventa_administra_concesionarios` | 1 | A | 10 | 1 |
-| [292](../tests/test_pertenencia.py#L292) | `test_32_contadores_y_ficha` | 2 | A | 13 | 1 |
+| [235](../tests/test_pertenencia.py#L235) | `test_22_contacto_que_cambia_de_empresa` | 1 | A | 10 | 1 |
+| [251](../tests/test_pertenencia.py#L251) | `test_30_no_se_traslada_a_una_empresa_que_no_es_concesionario` | 3 | A | 11 | 1 |
+| [263](../tests/test_pertenencia.py#L263) | `test_33_nombre_de_otro_concesionario` | 2 | A | 20 | 1 |
+| [288](../tests/test_pertenencia.py#L288) | `test_31_el_admin_de_posventa_administra_concesionarios` | 1 | A | 10 | 1 |
+| [299](../tests/test_pertenencia.py#L299) | `test_32_contadores_y_ficha` | 2 | A | 13 | 1 |
 
 </details>
 
@@ -1141,31 +1142,33 @@ Por archivo y en orden de aparición. Las funciones anónimas de JavaScript (cal
 
 </details>
 
-<details><summary><code>tests/test_prop_api.py</code> — 21 funciones, CCN máxima 9</summary>
+<details><summary><code>tests/test_prop_api.py</code> — 23 funciones, CCN máxima 9</summary>
 
 | Línea | Función | CCN | Rango | Líneas de código | Parámetros |
 |--:|---|--:|:-:|--:|--:|
-| [52](../tests/test_prop_api.py#L52) | `_maquina_de_estados` | 1 | A | 41 | 2 |
-| [62](../tests/test_prop_api.py#L62) | `_maquina_de_estados.__init__` | 1 | A | 5 | 1 |
-| [68](../tests/test_prop_api.py#L68) | `_maquina_de_estados.teardown` | 1 | A | 3 | 1 |
-| [72](../tests/test_prop_api.py#L72) | `_maquina_de_estados._respuesta` | 4 | A | 13 | 3 |
-| [87](../tests/test_prop_api.py#L87) | `_maquina_de_estados._ticket` | 1 | A | 2 | 2 |
-| [94](../tests/test_prop_api.py#L94) | `_maquina_de_estados.crear` | 9 | B | 25 | 7 |
-| [120](../tests/test_prop_api.py#L120) | `_maquina_de_estados._congelar` | 1 | A | 3 | 2 |
-| [126](../tests/test_prop_api.py#L126) | `_maquina_de_estados.editar` | 2 | A | 6 | 4 |
-| [134](../tests/test_prop_api.py#L134) | `_maquina_de_estados.enviar` | 2 | A | 4 | 3 |
-| [140](../tests/test_prop_api.py#L140) | `_maquina_de_estados.mensaje` | 1 | A | 2 | 4 |
-| [144](../tests/test_prop_api.py#L144) | `_maquina_de_estados.ver` | 2 | A | 6 | 3 |
-| [152](../tests/test_prop_api.py#L152) | `_maquina_de_estados.listar` | 2 | A | 5 | 5 |
-| [161](../tests/test_prop_api.py#L161) | `_maquina_de_estados.staff_tomar` | 1 | A | 2 | 2 |
-| [165](../tests/test_prop_api.py#L165) | `_maquina_de_estados.staff_aceptar` | 1 | A | 2 | 2 |
-| [169](../tests/test_prop_api.py#L169) | `_maquina_de_estados.staff_nota` | 1 | A | 2 | 2 |
-| [173](../tests/test_prop_api.py#L173) | `_maquina_de_estados.staff_sap` | 1 | A | 2 | 2 |
-| [176](../tests/test_prop_api.py#L176) | `_maquina_de_estados._staff` | 5 | A | 20 | 3 |
-| [200](../tests/test_prop_api.py#L200) | `_maquina_de_estados.cada_clave_ve_lo_suyo` | 6 | B | 15 | 1 |
-| [217](../tests/test_prop_api.py#L217) | `_maquina_de_estados.lo_enviado_no_cambia` | 2 | A | 5 | 1 |
-| [231](../tests/test_prop_api.py#L231) | `setUpClass` | 1 | A | 5 | 1 |
-| [237](../tests/test_prop_api.py#L237) | `test_api_en_secuencias_al_azar` | 4 | A | 14 | 1 |
+| [55](../tests/test_prop_api.py#L55) | `st_azar_a` | 2 | A | 2 | 1 |
+| [60](../tests/test_prop_api.py#L60) | `_maquina_de_estados` | 1 | A | 43 | 2 |
+| [70](../tests/test_prop_api.py#L70) | `_maquina_de_estados.__init__` | 1 | A | 5 | 1 |
+| [76](../tests/test_prop_api.py#L76) | `_maquina_de_estados.teardown` | 1 | A | 3 | 1 |
+| [80](../tests/test_prop_api.py#L80) | `_maquina_de_estados._respuesta` | 4 | A | 13 | 3 |
+| [95](../tests/test_prop_api.py#L95) | `_maquina_de_estados._ticket` | 1 | A | 2 | 2 |
+| [98](../tests/test_prop_api.py#L98) | `_maquina_de_estados._clave` | 5 | A | 5 | 3 |
+| [109](../tests/test_prop_api.py#L109) | `_maquina_de_estados.crear` | 9 | B | 25 | 7 |
+| [135](../tests/test_prop_api.py#L135) | `_maquina_de_estados._congelar` | 1 | A | 3 | 2 |
+| [142](../tests/test_prop_api.py#L142) | `_maquina_de_estados.editar` | 2 | A | 7 | 4 |
+| [151](../tests/test_prop_api.py#L151) | `_maquina_de_estados.enviar` | 2 | A | 5 | 3 |
+| [158](../tests/test_prop_api.py#L158) | `_maquina_de_estados.mensaje` | 1 | A | 3 | 4 |
+| [163](../tests/test_prop_api.py#L163) | `_maquina_de_estados.ver` | 2 | A | 7 | 3 |
+| [172](../tests/test_prop_api.py#L172) | `_maquina_de_estados.listar` | 2 | A | 5 | 5 |
+| [181](../tests/test_prop_api.py#L181) | `_maquina_de_estados.staff_tomar` | 1 | A | 2 | 2 |
+| [185](../tests/test_prop_api.py#L185) | `_maquina_de_estados.staff_aceptar` | 1 | A | 2 | 2 |
+| [189](../tests/test_prop_api.py#L189) | `_maquina_de_estados.staff_nota` | 1 | A | 2 | 2 |
+| [193](../tests/test_prop_api.py#L193) | `_maquina_de_estados.staff_sap` | 1 | A | 2 | 2 |
+| [196](../tests/test_prop_api.py#L196) | `_maquina_de_estados._staff` | 5 | A | 20 | 3 |
+| [220](../tests/test_prop_api.py#L220) | `_maquina_de_estados.cada_clave_ve_lo_suyo` | 6 | B | 15 | 1 |
+| [237](../tests/test_prop_api.py#L237) | `_maquina_de_estados.lo_enviado_no_cambia` | 2 | A | 5 | 1 |
+| [251](../tests/test_prop_api.py#L251) | `setUpClass` | 1 | A | 5 | 1 |
+| [257](../tests/test_prop_api.py#L257) | `test_api_en_secuencias_al_azar` | 4 | A | 14 | 1 |
 
 </details>
 
@@ -1211,14 +1214,14 @@ Por archivo y en orden de aparición. Las funciones anónimas de JavaScript (cal
 | [40](../tests/test_revision_seguridad.py#L40) | `test_01_no_escribe_campos_calculados_del_borrador` | 2 | A | 8 | 1 |
 | [49](../tests/test_revision_seguridad.py#L49) | `test_01b_no_elige_el_numero_al_crear` | 1 | A | 5 | 1 |
 | [56](../tests/test_revision_seguridad.py#L56) | `test_04_informacion_adicional_congelada_y_de_su_ticket` | 1 | A | 15 | 1 |
-| [73](../tests/test_revision_seguridad.py#L73) | `test_05_no_lee_contactos_ajenos_por_el_operador` | 1 | A | 5 | 1 |
-| [80](../tests/test_revision_seguridad.py#L80) | `test_07_no_sube_archivos_a_un_reclamo_cerrado` | 2 | A | 8 | 1 |
-| [93](../tests/test_revision_seguridad.py#L93) | `test_02_adjuntos_del_staff_no_se_listan` | 2 | A | 14 | 1 |
-| [111](../tests/test_revision_seguridad.py#L111) | `test_09_desde_enorme_es_un_error_json` | 1 | A | 4 | 1 |
+| [73](../tests/test_revision_seguridad.py#L73) | `test_05_no_lee_contactos_ajenos_por_el_operador` | 1 | A | 8 | 1 |
+| [85](../tests/test_revision_seguridad.py#L85) | `test_07_no_sube_archivos_a_un_reclamo_cerrado` | 2 | A | 8 | 1 |
+| [98](../tests/test_revision_seguridad.py#L98) | `test_02_adjuntos_del_staff_no_se_listan` | 2 | A | 14 | 1 |
+| [116](../tests/test_revision_seguridad.py#L116) | `test_09_desde_enorme_es_un_error_json` | 1 | A | 4 | 1 |
 
 </details>
 
-<details><summary><code>tests/test_sap.py</code> — 13 funciones, CCN máxima 3</summary>
+<details><summary><code>tests/test_sap.py</code> — 14 funciones, CCN máxima 3</summary>
 
 | Línea | Función | CCN | Rango | Líneas de código | Parámetros |
 |--:|---|--:|:-:|--:|--:|
@@ -1229,16 +1232,17 @@ Por archivo y en orden de aparición. Las funciones anónimas de JavaScript (cal
 | [49](../tests/test_sap.py#L49) | `test_02_las_filas_ajenas_se_descartan` | 3 | A | 11 | 1 |
 | [61](../tests/test_sap.py#L61) | `test_03_pedido_ajeno_igual_que_inexistente` | 1 | A | 10 | 1 |
 | [72](../tests/test_sap.py#L72) | `test_04_staff_consulta_sin_filtro_o_por_concesionario` | 1 | A | 8 | 1 |
-| [81](../tests/test_sap.py#L81) | `test_05_sin_concesionario_o_sin_codigo` | 1 | A | 9 | 1 |
-| [91](../tests/test_sap.py#L91) | `test_06_criterios_invalidos` | 2 | A | 13 | 1 |
-| [105](../tests/test_sap.py#L105) | `test_07_registro_de_consultas` | 1 | A | 13 | 1 |
-| [119](../tests/test_sap.py#L119) | `test_08b_un_error_de_sap_se_muestra_al_usuario` | 1 | A | 5 | 1 |
-| [125](../tests/test_sap.py#L125) | `test_09_codigo_sap_valido_y_unico` | 1 | A | 6 | 1 |
-| [132](../tests/test_sap.py#L132) | `test_10_el_admin_de_posventa_ve_solo_el_registro_de_posventa` | 1 | A | 4 | 1 |
+| [81](../tests/test_sap.py#L81) | `test_04b_criterios_de_la_busqueda_de_avisos` | 2 | A | 21 | 1 |
+| [107](../tests/test_sap.py#L107) | `test_05_sin_concesionario_o_sin_codigo` | 1 | A | 9 | 1 |
+| [117](../tests/test_sap.py#L117) | `test_06_criterios_invalidos` | 2 | A | 13 | 1 |
+| [131](../tests/test_sap.py#L131) | `test_07_registro_de_consultas` | 1 | A | 13 | 1 |
+| [145](../tests/test_sap.py#L145) | `test_08b_un_error_de_sap_se_muestra_al_usuario` | 1 | A | 5 | 1 |
+| [151](../tests/test_sap.py#L151) | `test_09_codigo_sap_valido_y_unico` | 1 | A | 6 | 1 |
+| [158](../tests/test_sap.py#L158) | `test_10_el_admin_de_posventa_ve_solo_el_registro_de_posventa` | 1 | A | 4 | 1 |
 
 </details>
 
-<details><summary><code>tests/test_sap_pantallas.py</code> — 13 funciones, CCN máxima 3</summary>
+<details><summary><code>tests/test_sap_pantallas.py</code> — 14 funciones, CCN máxima 3</summary>
 
 | Línea | Función | CCN | Rango | Líneas de código | Parámetros |
 |--:|---|--:|:-:|--:|--:|
@@ -1247,14 +1251,15 @@ Por archivo y en orden de aparición. Las funciones anónimas de JavaScript (cal
 | [53](../tests/test_sap_pantallas.py#L53) | `_asistente` | 1 | A | 3 | 3 |
 | [58](../tests/test_sap_pantallas.py#L58) | `test_01_presentar` | 1 | A | 11 | 1 |
 | [71](../tests/test_sap_pantallas.py#L71) | `test_02_el_staff_busca_avisos_del_concesionario_del_ticket` | 1 | A | 22 | 1 |
-| [95](../tests/test_sap_pantallas.py#L95) | `test_03_la_busqueda_de_avisos_es_solo_del_staff_y_con_el_ticket_en_curso` | 1 | A | 12 | 1 |
-| [109](../tests/test_sap_pantallas.py#L109) | `test_04_mail_de_aceptacion_y_mail_de_datos_de_sap` | 1 | A | 23 | 1 |
-| [134](../tests/test_sap_pantallas.py#L134) | `test_05_el_concesionario_ve_los_numeros_en_el_portal` | 1 | A | 7 | 1 |
-| [143](../tests/test_sap_pantallas.py#L143) | `test_06_pedidos_y_remitos_del_portal` | 1 | A | 22 | 1 |
-| [169](../tests/test_sap_pantallas.py#L169) | `test_07_documento_ajeno_igual_que_inexistente` | 3 | A | 14 | 1 |
-| [185](../tests/test_sap_pantallas.py#L185) | `test_08_errores_de_sap_en_el_portal` | 1 | A | 11 | 1 |
-| [198](../tests/test_sap_pantallas.py#L198) | `test_09_piezas_a_devolver` | 1 | A | 22 | 1 |
-| [222](../tests/test_sap_pantallas.py#L222) | `test_10_el_mail_de_datos_de_sap_lleva_las_piezas_a_devolver` | 1 | A | 26 | 1 |
+| [95](../tests/test_sap_pantallas.py#L95) | `test_02b_sin_criterio_trae_todos_los_avisos_del_concesionario` | 2 | A | 18 | 1 |
+| [116](../tests/test_sap_pantallas.py#L116) | `test_03_la_busqueda_de_avisos_es_solo_del_staff_y_con_el_ticket_en_curso` | 1 | A | 12 | 1 |
+| [130](../tests/test_sap_pantallas.py#L130) | `test_04_mail_de_aceptacion_y_mail_de_datos_de_sap` | 1 | A | 23 | 1 |
+| [155](../tests/test_sap_pantallas.py#L155) | `test_05_el_concesionario_ve_los_numeros_en_el_portal` | 1 | A | 7 | 1 |
+| [164](../tests/test_sap_pantallas.py#L164) | `test_06_pedidos_y_remitos_del_portal` | 1 | A | 22 | 1 |
+| [190](../tests/test_sap_pantallas.py#L190) | `test_07_documento_ajeno_igual_que_inexistente` | 3 | A | 14 | 1 |
+| [206](../tests/test_sap_pantallas.py#L206) | `test_08_errores_de_sap_en_el_portal` | 1 | A | 11 | 1 |
+| [219](../tests/test_sap_pantallas.py#L219) | `test_09_piezas_a_devolver` | 1 | A | 22 | 1 |
+| [243](../tests/test_sap_pantallas.py#L243) | `test_10_el_mail_de_datos_de_sap_lleva_las_piezas_a_devolver` | 1 | A | 26 | 1 |
 
 </details>
 
@@ -1266,11 +1271,11 @@ Por archivo y en orden de aparición. Las funciones anónimas de JavaScript (cal
 | [43](../tests/test_security_access.py#L43) | `test_01_concesionario_isolation` | 1 | A | 7 | 1 |
 | [53](../tests/test_security_access.py#L53) | `test_02_staff_access` | 1 | A | 13 | 1 |
 | [77](../tests/test_security_access.py#L77) | `test_03_admin_unrestricted_access` | 1 | A | 7 | 1 |
-| [87](../tests/test_security_access.py#L87) | `test_04_menu_visibility_restrictions` | 2 | A | 10 | 1 |
-| [100](../tests/test_security_access.py#L100) | `test_05_portal_certificados_view_and_isolation` | 2 | A | 6 | 1 |
-| [110](../tests/test_security_access.py#L110) | `test_06_concesionario_contact_user_access` | 1 | A | 22 | 1 |
-| [144](../tests/test_security_access.py#L144) | `test_07_alta_por_asistente_de_portal` | 1 | A | 16 | 1 |
-| [165](../tests/test_security_access.py#L165) | `test_08_correo_ya_usado_dice_por_quien` | 2 | A | 21 | 1 |
+| [87](../tests/test_security_access.py#L87) | `test_04_menu_visibility_restrictions` | 2 | A | 11 | 1 |
+| [101](../tests/test_security_access.py#L101) | `test_05_portal_certificados_view_and_isolation` | 2 | A | 6 | 1 |
+| [111](../tests/test_security_access.py#L111) | `test_06_concesionario_contact_user_access` | 1 | A | 22 | 1 |
+| [145](../tests/test_security_access.py#L145) | `test_07_alta_por_asistente_de_portal` | 1 | A | 16 | 1 |
+| [166](../tests/test_security_access.py#L166) | `test_08_correo_ya_usado_dice_por_quien` | 2 | A | 21 | 1 |
 
 </details>
 
@@ -1456,19 +1461,19 @@ Por archivo y en orden de aparición. Las funciones anónimas de JavaScript (cal
 | [37](../tools/openapi.py#L37) | `lista` | 1 | A | 2 | 1 |
 | [41](../tools/openapi.py#L41) | `ref` | 1 | A | 2 | 1 |
 | [45](../tools/openapi.py#L45) | `extiende` | 1 | A | 2 | 2 |
-| [152](../tools/openapi.py#L152) | `filtro` | 2 | A | 2 | 2 |
-| [156](../tools/openapi.py#L156) | `consulta` | 1 | A | 2 | 3 |
-| [160](../tools/openapi.py#L160) | `datos` | 1 | A | 2 | 2 |
-| [164](../tools/openapi.py#L164) | `pagina` | 1 | A | 3 | 1 |
-| [169](../tools/openapi.py#L169) | `cuerpo` | 1 | A | 2 | 2 |
-| [280](../tools/openapi.py#L280) | `grupo` | 6 | B | 8 | 1 |
-| [291](../tools/openapi.py#L291) | `_error` | 1 | A | 2 | 1 |
-| [295](../tools/openapi.py#L295) | `_operacion` | 8 | B | 15 | 3 |
-| [312](../tools/openapi.py#L312) | `generar` | 4 | A | 22 | 0 |
-| [337](../tools/openapi.py#L337) | `texto` | 1 | A | 2 | 0 |
-| [341](../tools/openapi.py#L341) | `escribir` | 1 | A | 3 | 0 |
-| [346](../tools/openapi.py#L346) | `rutas_del_codigo` | 5 | A | 9 | 0 |
-| [358](../tools/openapi.py#L358) | `propiedades` | 3 | A | 6 | 1 |
+| [154](../tools/openapi.py#L154) | `filtro` | 2 | A | 2 | 2 |
+| [158](../tools/openapi.py#L158) | `consulta` | 1 | A | 2 | 3 |
+| [162](../tools/openapi.py#L162) | `datos` | 1 | A | 2 | 2 |
+| [166](../tools/openapi.py#L166) | `pagina` | 1 | A | 3 | 1 |
+| [171](../tools/openapi.py#L171) | `cuerpo` | 1 | A | 2 | 2 |
+| [282](../tools/openapi.py#L282) | `grupo` | 6 | B | 8 | 1 |
+| [293](../tools/openapi.py#L293) | `_error` | 1 | A | 2 | 1 |
+| [297](../tools/openapi.py#L297) | `_operacion` | 8 | B | 15 | 3 |
+| [314](../tools/openapi.py#L314) | `generar` | 4 | A | 22 | 0 |
+| [339](../tools/openapi.py#L339) | `texto` | 1 | A | 2 | 0 |
+| [343](../tools/openapi.py#L343) | `escribir` | 1 | A | 3 | 0 |
+| [348](../tools/openapi.py#L348) | `rutas_del_codigo` | 5 | A | 9 | 0 |
+| [360](../tools/openapi.py#L360) | `propiedades` | 3 | A | 6 | 1 |
 
 </details>
 
@@ -1563,8 +1568,8 @@ Por archivo y en orden de aparición. Las funciones anónimas de JavaScript (cal
 
 | Línea | Función | CCN | Rango | Líneas de código | Parámetros |
 |--:|---|--:|:-:|--:|--:|
-| [25](../wizard/pv_sap_aviso_wizard.py#L25) | `action_buscar` | 2 | A | 22 | 1 |
-| [63](../wizard/pv_sap_aviso_wizard.py#L63) | `action_usar` | 4 | A | 12 | 1 |
+| [29](../wizard/pv_sap_aviso_wizard.py#L29) | `action_buscar` | 2 | A | 22 | 1 |
+| [67](../wizard/pv_sap_aviso_wizard.py#L67) | `action_usar` | 4 | A | 12 | 1 |
 
 </details>
 
