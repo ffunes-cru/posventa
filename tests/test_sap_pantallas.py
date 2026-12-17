@@ -92,6 +92,27 @@ class TestSapPantallas(TestPosventaCommon, HttpCase):
         asistente.linea_ids.action_usar()
         self.assertEqual((self.ticket.sap_numero_aviso, self.ticket.sap_numero_orden), ('300000002', False))
 
+    def test_02b_sin_criterio_trae_todos_los_avisos_del_concesionario(self):
+        asistente = self._asistente(self.user_staff)
+        with self._sap([{'Aviso': '000300000001', 'Concesionario': CODIGO_A, 'FechaCreacion': '2025-01-10'}]) as get:
+            asistente.action_buscar()
+        self.assertEqual(get.call_args.kwargs['params']['$filter'], f"Concesionario eq '{CODIGO_A}'",
+                         'sin fechas no se limita a los últimos días: los avisos viejos también aparecen')
+        self.assertEqual(asistente.linea_ids.mapped('aviso'), ['300000001'])
+        self.assertFalse(asistente.incompleto)
+        # Con parte del número
+        asistente.numero = '0000'
+        with self._sap([{'Aviso': '000300000001', 'Concesionario': CODIGO_A}]) as get:
+            asistente.action_buscar()
+        self.assertEqual(get.call_args.kwargs['params']['$filter'],
+                         f"contains(Aviso,'0') and Concesionario eq '{CODIGO_A}'")
+        # SAP devuelve el tope de filas: se avisa que puede haber más
+        asistente.numero = False
+        tope = [{'Aviso': str(300000000 + i).zfill(12), 'Concesionario': CODIGO_A} for i in range(200)]
+        with self._sap(tope):
+            asistente.action_buscar()
+        self.assertTrue(asistente.incompleto)
+
     def test_03_la_busqueda_de_avisos_es_solo_del_staff_y_con_el_ticket_en_curso(self):
         with self.assertRaises(UserError):
             self.ticket.with_user(self.user_concesionario_a).action_buscar_aviso_sap()

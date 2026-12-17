@@ -12,16 +12,17 @@ Call Center o el Administrador de Posventa. El concesionario los ve en el portal
 
 1. Abrir el reclamo y entrar a la pestaña **Datos SAP (IT / PV)**.
 2. Hacer clic en **Buscar aviso en SAP**.
-3. Completar un criterio:
-   - **Nro. de aviso**, para buscar un aviso puntual.
+3. Si hace falta acotar, completar un criterio:
+   - **Nro. de aviso**, completo o una parte.
    - **Creado desde** y **Creado hasta**, para buscar por fecha.
+   - Sin nada, se traen todos los avisos del concesionario.
 4. Hacer clic en **Buscar**.
 5. En la fila del aviso correcto, hacer clic en **Usar**.
 
 El reclamo queda con el aviso, la orden y el pedido de esa fila.
 
 :::{note}
-La búsqueda trae solo avisos del concesionario del reclamo. Sin fechas, busca los de los últimos 90 días.
+La búsqueda trae solo avisos del concesionario del reclamo: los que en SAP tienen como cliente el **código SAP** cargado en la ficha del concesionario. Sin número ni fechas, trae todos (hasta 200, los más nuevos primero). En el número alcanza con una parte.
 :::
 
 ## Cargar los datos a mano
