@@ -73,10 +73,36 @@ class TestSap(TestPosventaCommon):
         with self._sap([{'Aviso': '000300000001', 'Concesionario': CODIGO_B}]) as get:
             filas = self._como(self.user_staff)._buscar_avisos(numero='300000001')
         self.assertEqual(len(filas), 1)
-        self.assertEqual(get.call_args.kwargs['params']['$filter'], "Aviso eq '000300000001'")
+        self.assertEqual(get.call_args.kwargs['params']['$filter'], "contains(Aviso,'300000001')")
         with self._sap([]) as get:
             self._como(self.user_staff)._buscar_avisos(numero='300000001', concesionario=self.concesionario_b)
         self.assertIn(f"Concesionario eq '{CODIGO_B}'", get.call_args.kwargs['params']['$filter'])
+
+    def test_04b_criterios_de_la_busqueda_de_avisos(self):
+        staff = self._como(self.user_staff)
+        # Parte del número: alcanza, sin ceros a la izquierda y sin fechas
+        with self._sap([]) as get:
+            staff._buscar_avisos(numero=' 0001234 ', desde=date(2026, 1, 1), concesionario=self.concesionario_b)
+        self.assertEqual(get.call_args.kwargs['params']['$filter'],
+                         f"contains(Aviso,'1234') and Concesionario eq '{CODIGO_B}'")
+        # Sin nada: todos los del concesionario, los más nuevos primero
+        with self._sap([]) as get:
+            staff._buscar_avisos(concesionario=self.concesionario_b)
+        self.assertEqual(get.call_args.kwargs['params']['$filter'], f"Concesionario eq '{CODIGO_B}'")
+        self.assertEqual(get.call_args.kwargs['params']['$orderby'], 'FechaCreacion desc,Aviso desc')
+        # Con una fecha: el rango, como siempre
+        with self._sap([]) as get:
+            staff._buscar_avisos(desde=date(2026, 11, 1), hasta=date(2026, 11, 30), concesionario=self.concesionario_b)
+        self.assertEqual(get.call_args.kwargs['params']['$filter'],
+                         f"FechaCreacion ge 2026-11-01 and FechaCreacion le 2026-11-30 and Concesionario eq '{CODIGO_B}'")
+        # El Staff sin concesionario no trae todo SAP: los últimos días
+        with self._sap([]) as get:
+            staff._buscar_avisos()
+        self.assertIn('FechaCreacion ge ', get.call_args.kwargs['params']['$filter'])
+        for invalido in ('12a', "1' or '1' eq '1", '1234567890123'):
+            with self._sap([]) as get, self.assertRaises(UserError):
+                staff._buscar_avisos(numero=invalido, concesionario=self.concesionario_b)
+            get.assert_not_called()
 
     def test_05_sin_concesionario_o_sin_codigo(self):
         self.concesionario_b.codigo_sap = False

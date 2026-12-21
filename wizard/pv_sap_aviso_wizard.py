@@ -2,6 +2,8 @@
 from odoo import Command, fields, models, _
 from odoo.exceptions import UserError
 
+from odoo.addons.sap_conexion.models.sap_consulta import MAX_FILAS
+
 from ..models.pv_ticket import ESTADOS_CARGA_SAP
 
 
@@ -16,10 +18,12 @@ class PvSapAvisoWizard(models.TransientModel):
 
     ticket_id = fields.Many2one('pv.ticket', string='Ticket', required=True, readonly=True, ondelete='cascade')
     concesionario_id = fields.Many2one(related='ticket_id.concesionario_id')
-    numero = fields.Char(string='Nro. de aviso', help='Si se completa, se busca ese aviso y se ignoran las fechas.')
+    numero = fields.Char(string='Nro. de aviso',
+                         help='Alcanza con una parte del número. Si se completa, se ignoran las fechas.')
     desde = fields.Date(string='Creado desde')
     hasta = fields.Date(string='Creado hasta')
     buscado = fields.Boolean()
+    incompleto = fields.Boolean(help='SAP devolvió el máximo de avisos por consulta: puede haber más.')
     linea_ids = fields.One2many('pv.sap.aviso.wizard.linea', 'wizard_id', string='Avisos')
 
     def action_buscar(self):
@@ -36,7 +40,7 @@ class PvSapAvisoWizard(models.TransientModel):
                 'material': fila.get('Material'), 'numero_serie': fila.get('NumeroSerie'),
                 'fecha': fila.get('FechaCreacion'),
             }))
-        self.write({'linea_ids': lineas, 'buscado': True})
+        self.write({'linea_ids': lineas, 'buscado': True, 'incompleto': len(filas) >= MAX_FILAS})
         return {
             'type': 'ir.actions.act_window',
             'name': _('Buscar aviso en SAP'),
