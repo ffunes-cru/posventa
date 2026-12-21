@@ -15,7 +15,8 @@ LARGO_NUMERO = {'Pedido': 10, 'Entrega': 10, 'Aviso': 12, 'Orden': 12}
 # Piezas a devolver de una orden de servicio: componentes con este almacén y esta clase de movimiento
 ALMACEN_DEVOLUCION = 'GTIA'
 MOVIMIENTO_DEVOLUCION = '262'
-# Campos que SAP devuelve con ceros a la izquierda y se muestran sin ellos
+# Campos que SAP guarda con ceros a la izquierda (el servicio los puede devolver con o sin ellos) y se muestran
+# sin ellos
 CAMPOS_NUMERO = {'Pedido', 'Entrega', 'Aviso', 'Orden', 'Concesionario', 'Cliente', 'Posicion', 'PedidoPosicion',
                  'Material'}
 # Estados de SAP (A, B, C) de cada campo de estado, en palabras

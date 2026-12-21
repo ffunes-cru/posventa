@@ -7,6 +7,7 @@ from odoo.tests import HttpCase, tagged
 
 from odoo.addons.sap_conexion.tests.common import configurar, simular
 
+from ..models.pv_sap import CAMPOS_NUMERO
 from .common import DUMMY_PDF_BASE64, TestPosventaCommon
 from .test_sap import CODIGO_A, CODIGO_B
 
@@ -112,6 +113,38 @@ class TestSapPantallas(TestPosventaCommon, HttpCase):
         with self._sap(tope):
             asistente.action_buscar()
         self.assertTrue(asistente.incompleto)
+
+    def test_02c_sap_puede_devolver_los_numeros_sin_ceros(self):
+        """El servicio OData puede devolver los números sin los ceros con los que SAP los guarda: es lo mismo."""
+        def sin_ceros(fila):
+            return {campo: [sin_ceros(hija) for hija in valor] if isinstance(valor, list)
+                    else valor.lstrip('0') if campo in CAMPOS_NUMERO and isinstance(valor, str) else valor
+                    for campo, valor in fila.items()}
+
+        asistente = self._asistente(self.user_staff, numero='300000001')
+        avisos = [sin_ceros(aviso) for aviso in (
+            {'Aviso': '000300000001', 'Concesionario': CODIGO_A, 'Orden': '000004000001', 'Pedido': '0000000005',
+             'FechaCreacion': '2025-01-10'},
+            {'Aviso': '000300000009', 'Concesionario': CODIGO_B, 'FechaCreacion': '2025-01-10'},
+        )]
+        self.assertEqual(avisos[0]['Concesionario'], '30000111')
+        with self._sap(avisos) as get, self.assertLogs(level='WARNING'):
+            asistente.action_buscar()
+        self.assertEqual(get.call_args.kwargs['params']['$filter'],
+                         f"contains(Aviso,'300000001') and Concesionario eq '{CODIGO_A}'")
+        self.assertEqual(asistente.linea_ids.mapped('aviso'), ['300000001'],
+                         'el aviso propio aparece y el de otro concesionario no')
+        asistente.linea_ids.action_usar()
+        self.assertEqual(
+            (self.ticket.sap_numero_aviso, self.ticket.sap_numero_orden, self.ticket.sap_numero_pedido),
+            ('300000001', '4000001', '5'))
+
+        # El portal del concesionario: el pedido con sus posiciones y sus remitos
+        self.authenticate('concesionario_a', 'concesionario_a')
+        with self._sap([sin_ceros(PEDIDO_A)]):
+            pedido = self.url_open('/my/posventa/pedido/5').text
+        self.assertIn('RODAMIENTO PRUEBA', pedido)
+        self.assertIn('/my/posventa/remito/80000007', pedido)
 
     def test_03_la_busqueda_de_avisos_es_solo_del_staff_y_con_el_ticket_en_curso(self):
         with self.assertRaises(UserError):
