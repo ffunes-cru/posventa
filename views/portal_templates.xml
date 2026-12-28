@@ -618,6 +618,9 @@
             <div t-elif="not pedidos" class="alert alert-info" role="status">
                 No hay pedidos con ese criterio. Sin fechas, se muestran los de los últimos 90 días.
             </div>
+            <div t-if="incompleto" class="alert alert-warning" role="status">
+                Se muestran los pedidos más nuevos. Para ver anteriores, elija un rango de fechas o busque por número.
+            </div>
             <div class="list-group">
                 <a t-foreach="pedidos" t-as="p" t-attf-href="/my/posventa/pedido/#{p.get('Pedido')}" class="list-group-item list-group-item-action">
                     <div class="d-flex justify-content-between align-items-center gap-2">
@@ -632,6 +635,7 @@
                     </div>
                 </a>
             </div>
+            <t t-call="portal.pager"/>
         </t>
     </template>
 

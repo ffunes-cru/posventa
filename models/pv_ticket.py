@@ -553,6 +553,14 @@ class PvTicket(models.Model):
             'context': {'default_ticket_id': self.id},
         }
 
+    def action_ver_pedido_sap(self):
+        """Muestra el pedido del reclamo, con sus posiciones y remitos, leído de SAP en el momento."""
+        self.ensure_one()
+        self._check_staff()
+        if not self.sap_numero_pedido:
+            raise UserError(_('El ticket %s no tiene cargado el número de pedido.', self.name))
+        return self.env['pv.sap.pedido.wizard']._abrir(self)
+
     def action_enviar_datos_sap(self):
         """Envía al concesionario el mail con los números de SAP del reclamo y las piezas a devolver de la orden."""
         self._check_staff()

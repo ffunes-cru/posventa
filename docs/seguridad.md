@@ -112,15 +112,16 @@ los módulos que leen de SAP.
   nueva tiene que pasar por ellos y no llamar al cliente de `sap_conexion` directamente.
 - Límite de 200 filas y de 366 días por consulta; cada consulta con datos queda registrada.
 
-Las pantallas que consultan son dos, y ninguna arma filtros por su cuenta:
+Las pantallas que consultan son tres, y ninguna arma filtros por su cuenta:
 
 | Pantalla | Quién | Concesionario de la consulta |
 |---|---|---|
 | Portal → **Pedidos** (`/my/posventa/pedidos`, `/pedido/<n>`, `/remito/<n>`) | Concesionario | El del usuario |
 | Reclamo → **Buscar aviso en SAP** (`pv.sap.aviso.wizard`) | Staff | El del reclamo, no se elige |
+| Reclamo → **Ver pedido** (`pv.sap.pedido.wizard`) | Staff | El del reclamo, no se elige |
 
-Los resultados no se guardan en Odoo: el portal los muestra desde la respuesta de SAP y el asistente del Staff
-los tiene en un modelo transitorio. Lo único que queda en el reclamo son los tres números (aviso, orden y
+Los resultados no se guardan en Odoo: el portal los muestra desde la respuesta de SAP y los asistentes del Staff
+los tienen en modelos transitorios. Lo único que queda en el reclamo son los tres números (aviso, orden y
 pedido), que el concesionario ve en el portal, en los mails y en la impresión.
 
 ## Mostrar datos que el usuario no puede leer

@@ -178,7 +178,11 @@
                                 <group>
                                     <field name="sap_numero_aviso" readonly="estado not in ('aceptado', 'en_proceso')"/>
                                     <field name="sap_numero_orden" readonly="estado not in ('aceptado', 'en_proceso')"/>
-                                    <field name="sap_numero_pedido" readonly="estado not in ('aceptado', 'en_proceso')"/>
+                                    <label for="sap_numero_pedido"/>
+                                    <div class="o_row">
+                                        <field name="sap_numero_pedido" readonly="estado not in ('aceptado', 'en_proceso')" class="oe_inline"/>
+                                        <button name="action_ver_pedido_sap" string="Ver pedido" type="object" class="btn-link" icon="fa-truck" invisible="not sap_numero_pedido"/>
+                                    </div>
                                 </group>
                                 <group>
                                     <field name="sap_centro" readonly="estado not in ('aceptado', 'en_proceso')"/>

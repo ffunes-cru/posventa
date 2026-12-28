@@ -330,6 +330,7 @@ Métodos públicos (invocables por RPC) de modelos y asistentes, y quién los ll
 | `pv.ticket` | `action_enviar_ticket` | El concesionario envía el ticket al Staff (BORRADOR -> ABIERTO). | JS `static/src/frontend/wizards/ticket_wizard.js`; `controllers/api.py`; botón en vista `pv.ticket.view.form` |
 | `pv.ticket` | `action_rechazar_ticket` | Rechaza el reclamo por error de carga (EN PROCESO -> RECHAZADO) y abre el correo al concesionario. | botón en vista `pv.ticket.view.form` |
 | `pv.ticket` | `action_tomar_ticket` | El Staff toma el ticket (ABIERTO -> EN PROCESO) y queda como responsable. | botón en vista `pv.ticket.view.form` |
+| `pv.ticket` | `action_ver_pedido_sap` | Muestra el pedido del reclamo, con sus posiciones y remitos, leído de SAP en el momento. | botón en vista `pv.ticket.view.form` |
 | `pv.ticket` | `action_view_medidas` |  | botón en vista `pv.ticket.view.form` |
 | `pv.ticket` | `get_wizard_catalog_data` | Catálogo para el asistente de reclamo: desplegables en cascada, campos adicionales y límites de subida. | JS `static/src/frontend/wizards/ticket_wizard.js` |
 | `pv.ticket` | `portal_adjuntar_archivo` | Adjunta una foto/archivo chico al ticket (los usuarios portal no crean ir.attachment directamente). | JS `static/src/shared/chunk_upload.js`; `controllers/api.py` |
@@ -367,6 +368,8 @@ L = leer (`perm_read`), E = escribir (`perm_write`), C = crear (`perm_create`), 
 | `pv.problema` | Staff Call Center | `L---` |
 | `pv.sap.aviso.wizard` | Staff Call Center | `LECB` |
 | `pv.sap.aviso.wizard.linea` | Staff Call Center | `LECB` |
+| `pv.sap.pedido.wizard` | Staff Call Center | `LECB` |
+| `pv.sap.pedido.wizard.linea` | Staff Call Center | `LECB` |
 | `pv.sistema` | Administrador Posventa | `LECB` |
 | `pv.sistema` | Concesionario | `L---` |
 | `pv.sistema` | Staff Call Center | `L---` |

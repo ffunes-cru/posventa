@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="pv_sap_pedido_wizard_view_form" model="ir.ui.view">
+        <field name="name">pv.sap.pedido.wizard.view.form</field>
+        <field name="model">pv.sap.pedido.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Pedido de SAP" create="0" edit="0">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="pedido"/>
+                            <field name="fecha"/>
+                            <field name="estado_entrega"/>
+                        </group>
+                        <group>
+                            <field name="ticket_id"/>
+                            <field name="concesionario_id"/>
+                            <field name="aviso"/>
+                        </group>
+                    </group>
+                    <separator string="Posiciones"/>
+                    <field name="posicion_ids">
+                        <list create="0" delete="0" edit="0" no_open="1">
+                            <field name="posicion"/>
+                            <field name="material"/>
+                            <field name="descripcion"/>
+                            <field name="cantidad"/>
+                            <field name="unidad"/>
+                            <field name="estado"/>
+                        </list>
+                    </field>
+                    <separator string="Remitos"/>
+                    <div class="text-muted" invisible="remito_ids">El pedido todavía no tiene remitos.</div>
+                    <field name="remito_ids" invisible="not remito_ids">
+                        <list create="0" delete="0" edit="0" no_open="1">
+                            <field name="entrega"/>
+                            <field name="posicion"/>
+                            <field name="material"/>
+                            <field name="descripcion"/>
+                            <field name="cantidad"/>
+                            <field name="unidad"/>
+                        </list>
+                    </field>
+                </sheet>
+                <footer>
+                    <button string="Cerrar" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>
