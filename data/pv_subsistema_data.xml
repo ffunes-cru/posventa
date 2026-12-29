@@ -1,0 +1,1351 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Subsistemas del catálogo de avisos de SAP. El código es el de SAP y se repite entre sistemas:
+         un subsistema se identifica por el código de su sistema más el suyo. -->
+    <data noupdate="1">
+        <record id="subsistema_01_001" model="pv.subsistema">
+            <field name="name">Bastidor principal</field>
+            <field name="codigo">1</field>
+            <field name="sequence">1</field>
+            <field name="sistema_id" ref="sistema_chasis"/>
+        </record>
+        <record id="subsistema_01_002" model="pv.subsistema">
+            <field name="name">Kit de uniones articuladas</field>
+            <field name="codigo">2</field>
+            <field name="sequence">2</field>
+            <field name="sistema_id" ref="sistema_chasis"/>
+        </record>
+        <record id="subsistema_01_003" model="pv.subsistema">
+            <field name="name">Barral portacuerpos / portaherramientas</field>
+            <field name="codigo">3</field>
+            <field name="sequence">3</field>
+            <field name="sistema_id" ref="sistema_chasis"/>
+        </record>
+        <record id="subsistema_01_004" model="pv.subsistema">
+            <field name="name">Soportes de barral de chasis</field>
+            <field name="codigo">4</field>
+            <field name="sequence">4</field>
+            <field name="sistema_id" ref="sistema_chasis"/>
+        </record>
+        <record id="subsistema_01_005" model="pv.subsistema">
+            <field name="name">Portalanzas de transporte</field>
+            <field name="codigo">5</field>
+            <field name="sequence">5</field>
+            <field name="sistema_id" ref="sistema_chasis"/>
+        </record>
+        <record id="subsistema_01_006" model="pv.subsistema">
+            <field name="name">Adicionales</field>
+            <field name="codigo">6</field>
+            <field name="sequence">6</field>
+            <field name="sistema_id" ref="sistema_chasis"/>
+        </record>
+        <record id="subsistema_02_007" model="pv.subsistema">
+            <field name="name">Lanza de trabajo</field>
+            <field name="codigo">7</field>
+            <field name="sequence">7</field>
+            <field name="sistema_id" ref="sistema_lanza"/>
+        </record>
+        <record id="subsistema_02_008" model="pv.subsistema">
+            <field name="name">Lanza de trabajo tándem</field>
+            <field name="codigo">8</field>
+            <field name="sequence">8</field>
+            <field name="sistema_id" ref="sistema_lanza"/>
+        </record>
+        <record id="subsistema_02_009" model="pv.subsistema">
+            <field name="name">Lanza de transporte</field>
+            <field name="codigo">9</field>
+            <field name="sequence">9</field>
+            <field name="sistema_id" ref="sistema_lanza"/>
+        </record>
+        <record id="subsistema_02_010" model="pv.subsistema">
+            <field name="name">Gato de lanza</field>
+            <field name="codigo">10</field>
+            <field name="sequence">10</field>
+            <field name="sistema_id" ref="sistema_lanza"/>
+        </record>
+        <record id="subsistema_03_011" model="pv.subsistema">
+            <field name="name">Cubierta 26" o 30" (o similar)</field>
+            <field name="codigo">11</field>
+            <field name="sequence">11</field>
+            <field name="sistema_id" ref="sistema_sustentacion"/>
+        </record>
+        <record id="subsistema_03_012" model="pv.subsistema">
+            <field name="name">Cubierta 22.5"</field>
+            <field name="codigo">12</field>
+            <field name="sequence">12</field>
+            <field name="sistema_id" ref="sistema_sustentacion"/>
+        </record>
+        <record id="subsistema_03_013" model="pv.subsistema">
+            <field name="name">Cubierta 15.5"</field>
+            <field name="codigo">13</field>
+            <field name="sequence">13</field>
+            <field name="sistema_id" ref="sistema_sustentacion"/>
+        </record>
+        <record id="subsistema_03_014" model="pv.subsistema">
+            <field name="name">Cubierta 18"</field>
+            <field name="codigo">14</field>
+            <field name="sequence">14</field>
+            <field name="sistema_id" ref="sistema_sustentacion"/>
+        </record>
+        <record id="subsistema_03_015" model="pv.subsistema">
+            <field name="name">Llanta para cubierta 26" o 30" (o similar)</field>
+            <field name="codigo">15</field>
+            <field name="sequence">15</field>
+            <field name="sistema_id" ref="sistema_sustentacion"/>
+        </record>
+        <record id="subsistema_03_016" model="pv.subsistema">
+            <field name="name">Llanta para cubierta 22.5"</field>
+            <field name="codigo">16</field>
+            <field name="sequence">16</field>
+            <field name="sistema_id" ref="sistema_sustentacion"/>
+        </record>
+        <record id="subsistema_03_017" model="pv.subsistema">
+            <field name="name">Llanta para cubierta 15.5"</field>
+            <field name="codigo">17</field>
+            <field name="sequence">17</field>
+            <field name="sistema_id" ref="sistema_sustentacion"/>
+        </record>
+        <record id="subsistema_03_018" model="pv.subsistema">
+            <field name="name">Llanta para cubierta 18"</field>
+            <field name="codigo">18</field>
+            <field name="sequence">18</field>
+            <field name="sistema_id" ref="sistema_sustentacion"/>
+        </record>
+        <record id="subsistema_03_019" model="pv.subsistema">
+            <field name="name">Maza para cubierta 26" o 30" (o similar)</field>
+            <field name="codigo">19</field>
+            <field name="sequence">19</field>
+            <field name="sistema_id" ref="sistema_sustentacion"/>
+        </record>
+        <record id="subsistema_03_020" model="pv.subsistema">
+            <field name="name">Maza para cubierta 22.5" y 18"</field>
+            <field name="codigo">20</field>
+            <field name="sequence">20</field>
+            <field name="sistema_id" ref="sistema_sustentacion"/>
+        </record>
+        <record id="subsistema_03_021" model="pv.subsistema">
+            <field name="name">Maza para cubierta 15.5"</field>
+            <field name="codigo">21</field>
+            <field name="sequence">21</field>
+            <field name="sistema_id" ref="sistema_sustentacion"/>
+        </record>
+        <record id="subsistema_03_022" model="pv.subsistema">
+            <field name="name">Horquilla de transporte 22.5" con buje</field>
+            <field name="codigo">22</field>
+            <field name="sequence">22</field>
+            <field name="sistema_id" ref="sistema_sustentacion"/>
+        </record>
+        <record id="subsistema_03_024" model="pv.subsistema">
+            <field name="name">Horquilla de transporte 15.5" con buje</field>
+            <field name="codigo">24</field>
+            <field name="sequence">24</field>
+            <field name="sistema_id" ref="sistema_sustentacion"/>
+        </record>
+        <record id="subsistema_03_025" model="pv.subsistema">
+            <field name="name">Horquilla de transporte 15.5" con rodamiento</field>
+            <field name="codigo">25</field>
+            <field name="sequence">25</field>
+            <field name="sistema_id" ref="sistema_sustentacion"/>
+        </record>
+        <record id="subsistema_03_026" model="pv.subsistema">
+            <field name="name">Extremo giratorio con rodamiento</field>
+            <field name="codigo">26</field>
+            <field name="sequence">26</field>
+            <field name="sistema_id" ref="sistema_sustentacion"/>
+        </record>
+        <record id="subsistema_03_027" model="pv.subsistema">
+            <field name="name">Extremo giratorio con bujes 15.5"</field>
+            <field name="codigo">27</field>
+            <field name="sequence">27</field>
+            <field name="sistema_id" ref="sistema_sustentacion"/>
+        </record>
+        <record id="subsistema_03_028" model="pv.subsistema">
+            <field name="name">Extremo giratorio con bujes 22.5"</field>
+            <field name="codigo">28</field>
+            <field name="sequence">28</field>
+            <field name="sistema_id" ref="sistema_sustentacion"/>
+        </record>
+        <record id="subsistema_03_029" model="pv.subsistema">
+            <field name="name">Paralelogramos de chasis</field>
+            <field name="codigo">29</field>
+            <field name="sequence">29</field>
+            <field name="sistema_id" ref="sistema_sustentacion"/>
+        </record>
+        <record id="subsistema_03_030" model="pv.subsistema">
+            <field name="name">Zafe de ruedas de transporte</field>
+            <field name="codigo">30</field>
+            <field name="sequence">30</field>
+            <field name="sistema_id" ref="sistema_sustentacion"/>
+        </record>
+        <record id="subsistema_03_171" model="pv.subsistema">
+            <field name="name">Cabezal pivotante de ruedas de ala</field>
+            <field name="codigo">171</field>
+            <field name="sequence">171</field>
+            <field name="sistema_id" ref="sistema_sustentacion"/>
+        </record>
+        <record id="subsistema_03_181" model="pv.subsistema">
+            <field name="name">Bastidor portarruedas de chasis central</field>
+            <field name="codigo">181</field>
+            <field name="sequence">181</field>
+            <field name="sistema_id" ref="sistema_sustentacion"/>
+        </record>
+        <record id="subsistema_03_182" model="pv.subsistema">
+            <field name="name">Horquilla de transporte 18" con rodamiento</field>
+            <field name="codigo">182</field>
+            <field name="sequence">182</field>
+            <field name="sistema_id" ref="sistema_sustentacion"/>
+        </record>
+        <record id="subsistema_03_194" model="pv.subsistema">
+            <field name="name">Brazo de rueda de apoyo adicional</field>
+            <field name="codigo">194</field>
+            <field name="sequence">194</field>
+            <field name="sistema_id" ref="sistema_sustentacion"/>
+        </record>
+        <record id="subsistema_04_031" model="pv.subsistema">
+            <field name="name">Cilindro de chasis</field>
+            <field name="codigo">31</field>
+            <field name="sequence">31</field>
+            <field name="sistema_id" ref="sistema_hidraulico"/>
+        </record>
+        <record id="subsistema_04_032" model="pv.subsistema">
+            <field name="name">Cilindro de marcador</field>
+            <field name="codigo">32</field>
+            <field name="sequence">32</field>
+            <field name="sistema_id" ref="sistema_hidraulico"/>
+        </record>
+        <record id="subsistema_04_033" model="pv.subsistema">
+            <field name="name">Cilindro de apertura y cierre de chasis</field>
+            <field name="codigo">33</field>
+            <field name="sequence">33</field>
+            <field name="sistema_id" ref="sistema_hidraulico"/>
+        </record>
+        <record id="subsistema_04_034" model="pv.subsistema">
+            <field name="name">Cilindro de lanza</field>
+            <field name="codigo">34</field>
+            <field name="sequence">34</field>
+            <field name="sistema_id" ref="sistema_hidraulico"/>
+        </record>
+        <record id="subsistema_04_035" model="pv.subsistema">
+            <field name="name">Descanso de cilindro</field>
+            <field name="codigo">35</field>
+            <field name="sequence">35</field>
+            <field name="sistema_id" ref="sistema_hidraulico"/>
+        </record>
+        <record id="subsistema_04_036" model="pv.subsistema">
+            <field name="name">Tope de purgado</field>
+            <field name="codigo">36</field>
+            <field name="sequence">36</field>
+            <field name="sistema_id" ref="sistema_hidraulico"/>
+        </record>
+        <record id="subsistema_04_037" model="pv.subsistema">
+            <field name="name">Válvula secuencial</field>
+            <field name="codigo">37</field>
+            <field name="sequence">37</field>
+            <field name="sistema_id" ref="sistema_hidraulico"/>
+        </record>
+        <record id="subsistema_04_038" model="pv.subsistema">
+            <field name="name">Válvula limitadora de presión</field>
+            <field name="codigo">38</field>
+            <field name="sequence">38</field>
+            <field name="sistema_id" ref="sistema_hidraulico"/>
+        </record>
+        <record id="subsistema_04_039" model="pv.subsistema">
+            <field name="name">Válvula compensadora simple</field>
+            <field name="codigo">39</field>
+            <field name="sequence">39</field>
+            <field name="sistema_id" ref="sistema_hidraulico"/>
+        </record>
+        <record id="subsistema_04_040" model="pv.subsistema">
+            <field name="name">Válvula compensadora doble</field>
+            <field name="codigo">40</field>
+            <field name="sequence">40</field>
+            <field name="sistema_id" ref="sistema_hidraulico"/>
+        </record>
+        <record id="subsistema_04_041" model="pv.subsistema">
+            <field name="name">Válvula rotativa cuádruple</field>
+            <field name="codigo">41</field>
+            <field name="sequence">41</field>
+            <field name="sistema_id" ref="sistema_hidraulico"/>
+        </record>
+        <record id="subsistema_04_042" model="pv.subsistema">
+            <field name="name">Válvula rotativa triple</field>
+            <field name="codigo">42</field>
+            <field name="sequence">42</field>
+            <field name="sistema_id" ref="sistema_hidraulico"/>
+        </record>
+        <record id="subsistema_04_043" model="pv.subsistema">
+            <field name="name">Válvula rotativa doble</field>
+            <field name="codigo">43</field>
+            <field name="sequence">43</field>
+            <field name="sistema_id" ref="sistema_hidraulico"/>
+        </record>
+        <record id="subsistema_04_044" model="pv.subsistema">
+            <field name="name">Manifold</field>
+            <field name="codigo">44</field>
+            <field name="sequence">44</field>
+            <field name="sistema_id" ref="sistema_hidraulico"/>
+        </record>
+        <record id="subsistema_04_045" model="pv.subsistema">
+            <field name="name">Motor orbital 80 cc</field>
+            <field name="codigo">45</field>
+            <field name="sequence">45</field>
+            <field name="sistema_id" ref="sistema_hidraulico"/>
+        </record>
+        <record id="subsistema_04_046" model="pv.subsistema">
+            <field name="name">Motor a engranajes 14 cc</field>
+            <field name="codigo">46</field>
+            <field name="sequence">46</field>
+            <field name="sistema_id" ref="sistema_hidraulico"/>
+        </record>
+        <record id="subsistema_04_047" model="pv.subsistema">
+            <field name="name">Motor a engranajes 8 cc</field>
+            <field name="codigo">47</field>
+            <field name="sequence">47</field>
+            <field name="sistema_id" ref="sistema_hidraulico"/>
+        </record>
+        <record id="subsistema_04_048" model="pv.subsistema">
+            <field name="name">Motor a engranajes 6 cc</field>
+            <field name="codigo">48</field>
+            <field name="sequence">48</field>
+            <field name="sistema_id" ref="sistema_hidraulico"/>
+        </record>
+        <record id="subsistema_04_049" model="pv.subsistema">
+            <field name="name">Motor hidráulico para mando</field>
+            <field name="codigo">49</field>
+            <field name="sequence">49</field>
+            <field name="sistema_id" ref="sistema_hidraulico"/>
+        </record>
+        <record id="subsistema_04_050" model="pv.subsistema">
+            <field name="name">Conductos</field>
+            <field name="codigo">50</field>
+            <field name="sequence">50</field>
+            <field name="sistema_id" ref="sistema_hidraulico"/>
+        </record>
+        <record id="subsistema_04_051" model="pv.subsistema">
+            <field name="name">Radiador</field>
+            <field name="codigo">51</field>
+            <field name="sequence">51</field>
+            <field name="sistema_id" ref="sistema_hidraulico"/>
+        </record>
+        <record id="subsistema_04_052" model="pv.subsistema">
+            <field name="name">Restrictor</field>
+            <field name="codigo">52</field>
+            <field name="sequence">52</field>
+            <field name="sistema_id" ref="sistema_hidraulico"/>
+        </record>
+        <record id="subsistema_04_053" model="pv.subsistema">
+            <field name="name">Acople rápido (M-H)</field>
+            <field name="codigo">53</field>
+            <field name="sequence">53</field>
+            <field name="sistema_id" ref="sistema_hidraulico"/>
+        </record>
+        <record id="subsistema_04_054" model="pv.subsistema">
+            <field name="name">Bomba central independiente</field>
+            <field name="codigo">54</field>
+            <field name="sequence">54</field>
+            <field name="sistema_id" ref="sistema_hidraulico"/>
+        </record>
+        <record id="subsistema_04_055" model="pv.subsistema">
+            <field name="name">Accesorios</field>
+            <field name="codigo">55</field>
+            <field name="sequence">55</field>
+            <field name="sistema_id" ref="sistema_hidraulico"/>
+        </record>
+        <record id="subsistema_04_056" model="pv.subsistema">
+            <field name="name">Multiplicador de bomba central independiente</field>
+            <field name="codigo">56</field>
+            <field name="sequence">56</field>
+            <field name="sistema_id" ref="sistema_hidraulico"/>
+        </record>
+        <record id="subsistema_04_172" model="pv.subsistema">
+            <field name="name">Válvula de bloqueo</field>
+            <field name="codigo">172</field>
+            <field name="sequence">172</field>
+            <field name="sistema_id" ref="sistema_hidraulico"/>
+        </record>
+        <record id="subsistema_04_183" model="pv.subsistema">
+            <field name="name">Motor a engranajes 4 cc</field>
+            <field name="codigo">183</field>
+            <field name="sequence">183</field>
+            <field name="sistema_id" ref="sistema_hidraulico"/>
+        </record>
+        <record id="subsistema_04_188" model="pv.subsistema">
+            <field name="name">Salida hidráulica trasera</field>
+            <field name="codigo">188</field>
+            <field name="sequence">188</field>
+            <field name="sistema_id" ref="sistema_hidraulico"/>
+        </record>
+        <record id="subsistema_04_195" model="pv.subsistema">
+            <field name="name">Bandeja hidráulica</field>
+            <field name="codigo">195</field>
+            <field name="sequence">195</field>
+            <field name="sistema_id" ref="sistema_hidraulico"/>
+        </record>
+        <record id="subsistema_04_196" model="pv.subsistema">
+            <field name="name">Válvula de corte</field>
+            <field name="codigo">196</field>
+            <field name="sequence">196</field>
+            <field name="sistema_id" ref="sistema_hidraulico"/>
+        </record>
+        <record id="subsistema_04_208" model="pv.subsistema">
+            <field name="name">Acumulador</field>
+            <field name="codigo">208</field>
+            <field name="sequence">208</field>
+            <field name="sistema_id" ref="sistema_hidraulico"/>
+        </record>
+        <record id="subsistema_05_057" model="pv.subsistema">
+            <field name="name">Tolva semilla - fertilizante</field>
+            <field name="codigo">57</field>
+            <field name="sequence">57</field>
+            <field name="sistema_id" ref="sistema_tolvas"/>
+        </record>
+        <record id="subsistema_05_058" model="pv.subsistema">
+            <field name="name">Tolva solo semilla</field>
+            <field name="codigo">58</field>
+            <field name="sequence">58</field>
+            <field name="sistema_id" ref="sistema_tolvas"/>
+        </record>
+        <record id="subsistema_05_059" model="pv.subsistema">
+            <field name="name">Tolva fertilizante</field>
+            <field name="codigo">59</field>
+            <field name="sequence">59</field>
+            <field name="sistema_id" ref="sistema_tolvas"/>
+        </record>
+        <record id="subsistema_05_060" model="pv.subsistema">
+            <field name="name">Tolva alfalfero</field>
+            <field name="codigo">60</field>
+            <field name="sequence">60</field>
+            <field name="sistema_id" ref="sistema_tolvas"/>
+        </record>
+        <record id="subsistema_05_174" model="pv.subsistema">
+            <field name="name">Resorte a gas</field>
+            <field name="codigo">174</field>
+            <field name="sequence">174</field>
+            <field name="sistema_id" ref="sistema_tolvas"/>
+        </record>
+        <record id="subsistema_06_061" model="pv.subsistema">
+            <field name="name">Rueda de mando</field>
+            <field name="codigo">61</field>
+            <field name="sequence">61</field>
+            <field name="sistema_id" ref="sistema_mando_siembra"/>
+        </record>
+        <record id="subsistema_06_062" model="pv.subsistema">
+            <field name="name">Maza de rueda de mando</field>
+            <field name="codigo">62</field>
+            <field name="sequence">62</field>
+            <field name="sistema_id" ref="sistema_mando_siembra"/>
+        </record>
+        <record id="subsistema_06_063" model="pv.subsistema">
+            <field name="name">Transmisión de siembra</field>
+            <field name="codigo">63</field>
+            <field name="sequence">63</field>
+            <field name="sistema_id" ref="sistema_mando_siembra"/>
+        </record>
+        <record id="subsistema_06_064" model="pv.subsistema">
+            <field name="name">Transmisión de siembra alfalfero</field>
+            <field name="codigo">64</field>
+            <field name="sequence">64</field>
+            <field name="sistema_id" ref="sistema_mando_siembra"/>
+        </record>
+        <record id="subsistema_06_065" model="pv.subsistema">
+            <field name="name">Transmisión de siembra con kit GG</field>
+            <field name="codigo">65</field>
+            <field name="sequence">65</field>
+            <field name="sistema_id" ref="sistema_mando_siembra"/>
+        </record>
+        <record id="subsistema_06_066" model="pv.subsistema">
+            <field name="name">Transmisión de fertilización</field>
+            <field name="codigo">66</field>
+            <field name="sequence">66</field>
+            <field name="sistema_id" ref="sistema_mando_siembra"/>
+        </record>
+        <record id="subsistema_06_067" model="pv.subsistema">
+            <field name="name">Caja de cambios</field>
+            <field name="codigo">67</field>
+            <field name="sequence">67</field>
+            <field name="sistema_id" ref="sistema_mando_siembra"/>
+        </record>
+        <record id="subsistema_06_068" model="pv.subsistema">
+            <field name="name">Caja variadora</field>
+            <field name="codigo">68</field>
+            <field name="sequence">68</field>
+            <field name="sistema_id" ref="sistema_mando_siembra"/>
+        </record>
+        <record id="subsistema_06_069" model="pv.subsistema">
+            <field name="name">Actuador de caja variadora</field>
+            <field name="codigo">69</field>
+            <field name="sequence">69</field>
+            <field name="sistema_id" ref="sistema_mando_siembra"/>
+        </record>
+        <record id="subsistema_06_173" model="pv.subsistema">
+            <field name="name">Tabla de siembra</field>
+            <field name="codigo">173</field>
+            <field name="sequence">173</field>
+            <field name="sistema_id" ref="sistema_mando_siembra"/>
+        </record>
+        <record id="subsistema_06_200" model="pv.subsistema">
+            <field name="name">Mando flexible</field>
+            <field name="codigo">200</field>
+            <field name="sequence">200</field>
+            <field name="sistema_id" ref="sistema_mando_siembra"/>
+        </record>
+        <record id="subsistema_06_201" model="pv.subsistema">
+            <field name="name">Mando de cajas escuadra N° 1 y 2</field>
+            <field name="codigo">201</field>
+            <field name="sequence">201</field>
+            <field name="sistema_id" ref="sistema_mando_siembra"/>
+        </record>
+        <record id="subsistema_06_202" model="pv.subsistema">
+            <field name="name">Corte LXL</field>
+            <field name="codigo">202</field>
+            <field name="sequence">202</field>
+            <field name="sistema_id" ref="sistema_mando_siembra"/>
+        </record>
+        <record id="subsistema_06_203" model="pv.subsistema">
+            <field name="name">Cubrecadenas</field>
+            <field name="codigo">203</field>
+            <field name="sequence">203</field>
+            <field name="sistema_id" ref="sistema_mando_siembra"/>
+        </record>
+        <record id="subsistema_06_204" model="pv.subsistema">
+            <field name="name">Tabla de fertilización</field>
+            <field name="codigo">204</field>
+            <field name="sequence">204</field>
+            <field name="sistema_id" ref="sistema_mando_siembra"/>
+        </record>
+        <record id="subsistema_07_070" model="pv.subsistema">
+            <field name="name">Dosificador de grano grueso mecánico</field>
+            <field name="codigo">70</field>
+            <field name="sequence">70</field>
+            <field name="sistema_id" ref="sistema_dosificador_semillas"/>
+        </record>
+        <record id="subsistema_07_071" model="pv.subsistema">
+            <field name="name">Dosificador de grano grueso neumático</field>
+            <field name="codigo">71</field>
+            <field name="sequence">71</field>
+            <field name="sistema_id" ref="sistema_dosificador_semillas"/>
+        </record>
+        <record id="subsistema_07_072" model="pv.subsistema">
+            <field name="name">Dosificador de semilla chorrillo Chevron</field>
+            <field name="codigo">72</field>
+            <field name="sequence">72</field>
+            <field name="sistema_id" ref="sistema_dosificador_semillas"/>
+        </record>
+        <record id="subsistema_07_073" model="pv.subsistema">
+            <field name="name">Y griega divisora</field>
+            <field name="codigo">73</field>
+            <field name="sequence">73</field>
+            <field name="sistema_id" ref="sistema_dosificador_semillas"/>
+        </record>
+        <record id="subsistema_07_074" model="pv.subsistema">
+            <field name="name">Hongo distribuidor de semilla</field>
+            <field name="codigo">74</field>
+            <field name="sequence">74</field>
+            <field name="sistema_id" ref="sistema_dosificador_semillas"/>
+        </record>
+        <record id="subsistema_07_075" model="pv.subsistema">
+            <field name="name">Dosificador de semilla chorrillo roldana</field>
+            <field name="codigo">75</field>
+            <field name="sequence">75</field>
+            <field name="sistema_id" ref="sistema_dosificador_semillas"/>
+        </record>
+        <record id="subsistema_07_076" model="pv.subsistema">
+            <field name="name">Sistema de abastecimiento de semillas</field>
+            <field name="codigo">76</field>
+            <field name="sequence">76</field>
+            <field name="sistema_id" ref="sistema_dosificador_semillas"/>
+        </record>
+        <record id="subsistema_07_077" model="pv.subsistema">
+            <field name="name">E-Flow (grafito)</field>
+            <field name="codigo">77</field>
+            <field name="sequence">77</field>
+            <field name="sistema_id" ref="sistema_dosificador_semillas"/>
+        </record>
+        <record id="subsistema_07_206" model="pv.subsistema">
+            <field name="name">Minitolva nacional</field>
+            <field name="codigo">206</field>
+            <field name="sequence">206</field>
+            <field name="sistema_id" ref="sistema_dosificador_semillas"/>
+        </record>
+        <record id="subsistema_07_207" model="pv.subsistema">
+            <field name="name">Minitolva PP</field>
+            <field name="codigo">207</field>
+            <field name="sequence">207</field>
+            <field name="sistema_id" ref="sistema_dosificador_semillas"/>
+        </record>
+        <record id="subsistema_08_078" model="pv.subsistema">
+            <field name="name">Dosificador Chevron de fertilizante</field>
+            <field name="codigo">78</field>
+            <field name="sequence">78</field>
+            <field name="sistema_id" ref="sistema_dosificador_fertilizante"/>
+        </record>
+        <record id="subsistema_08_079" model="pv.subsistema">
+            <field name="name">Y griega divisora</field>
+            <field name="codigo">79</field>
+            <field name="sequence">79</field>
+            <field name="sistema_id" ref="sistema_dosificador_fertilizante"/>
+        </record>
+        <record id="subsistema_08_080" model="pv.subsistema">
+            <field name="name">Hongo distribuidor de fertilizante</field>
+            <field name="codigo">80</field>
+            <field name="sequence">80</field>
+            <field name="sistema_id" ref="sistema_dosificador_fertilizante"/>
+        </record>
+        <record id="subsistema_09_081" model="pv.subsistema">
+            <field name="name">Brazo marcador con disco</field>
+            <field name="codigo">81</field>
+            <field name="sequence">81</field>
+            <field name="sistema_id" ref="sistema_marcadores"/>
+        </record>
+        <record id="subsistema_09_082" model="pv.subsistema">
+            <field name="name">Apoyo de marcador</field>
+            <field name="codigo">82</field>
+            <field name="sequence">82</field>
+            <field name="sistema_id" ref="sistema_marcadores"/>
+        </record>
+        <record id="subsistema_09_083" model="pv.subsistema">
+            <field name="name">Rueda de apoyo de marcador</field>
+            <field name="codigo">83</field>
+            <field name="sequence">83</field>
+            <field name="sistema_id" ref="sistema_marcadores"/>
+        </record>
+        <record id="subsistema_10_084" model="pv.subsistema">
+            <field name="name">Escalera, peldaño y barandas</field>
+            <field name="codigo">84</field>
+            <field name="sequence">84</field>
+            <field name="sistema_id" ref="sistema_acceso_tolvas"/>
+        </record>
+        <record id="subsistema_11_085" model="pv.subsistema">
+            <field name="name">Bastidor</field>
+            <field name="codigo">85</field>
+            <field name="sequence">85</field>
+            <field name="sistema_id" ref="sistema_cuerpo_siembra"/>
+        </record>
+        <record id="subsistema_11_086" model="pv.subsistema">
+            <field name="name">Disco plantador con maza</field>
+            <field name="codigo">86</field>
+            <field name="sequence">86</field>
+            <field name="sistema_id" ref="sistema_cuerpo_siembra"/>
+        </record>
+        <record id="subsistema_11_087" model="pv.subsistema">
+            <field name="name">Ruedas niveladoras</field>
+            <field name="codigo">87</field>
+            <field name="sequence">87</field>
+            <field name="sistema_id" ref="sistema_cuerpo_siembra"/>
+        </record>
+        <record id="subsistema_11_088" model="pv.subsistema">
+            <field name="name">Sistema afirmador de semilla</field>
+            <field name="codigo">88</field>
+            <field name="sequence">88</field>
+            <field name="sistema_id" ref="sistema_cuerpo_siembra"/>
+        </record>
+        <record id="subsistema_11_089" model="pv.subsistema">
+            <field name="name">Ruedas tapadoras</field>
+            <field name="codigo">89</field>
+            <field name="sequence">89</field>
+            <field name="sistema_id" ref="sistema_cuerpo_siembra"/>
+        </record>
+        <record id="subsistema_11_175" model="pv.subsistema">
+            <field name="name">Palanca de control</field>
+            <field name="codigo">175</field>
+            <field name="sequence">175</field>
+            <field name="sistema_id" ref="sistema_cuerpo_siembra"/>
+        </record>
+        <record id="subsistema_11_205" model="pv.subsistema">
+            <field name="name">Caja soporte y paralelogramo</field>
+            <field name="codigo">205</field>
+            <field name="sequence">205</field>
+            <field name="sistema_id" ref="sistema_cuerpo_siembra"/>
+        </record>
+        <record id="subsistema_12_090" model="pv.subsistema">
+            <field name="name">Vástago</field>
+            <field name="codigo">90</field>
+            <field name="sequence">90</field>
+            <field name="sistema_id" ref="sistema_cuchillas"/>
+        </record>
+        <record id="subsistema_12_091" model="pv.subsistema">
+            <field name="name">Cuchilla ondulada</field>
+            <field name="codigo">91</field>
+            <field name="sequence">91</field>
+            <field name="sistema_id" ref="sistema_cuchillas"/>
+        </record>
+        <record id="subsistema_12_092" model="pv.subsistema">
+            <field name="name">Disco fertilizador</field>
+            <field name="codigo">92</field>
+            <field name="sequence">92</field>
+            <field name="sistema_id" ref="sistema_cuchillas"/>
+        </record>
+        <record id="subsistema_12_093" model="pv.subsistema">
+            <field name="name">Cuchilla ex-inclinada</field>
+            <field name="codigo">93</field>
+            <field name="sequence">93</field>
+            <field name="sistema_id" ref="sistema_cuchillas"/>
+        </record>
+        <record id="subsistema_12_094" model="pv.subsistema">
+            <field name="name">Barrerrastrojos</field>
+            <field name="codigo">94</field>
+            <field name="sequence">94</field>
+            <field name="sistema_id" ref="sistema_cuchillas"/>
+        </record>
+        <record id="subsistema_12_095" model="pv.subsistema">
+            <field name="name">Varios</field>
+            <field name="codigo">95</field>
+            <field name="sequence">95</field>
+            <field name="sistema_id" ref="sistema_cuchillas"/>
+        </record>
+        <record id="subsistema_13_096" model="pv.subsistema">
+            <field name="name">Tubo telescópico</field>
+            <field name="codigo">96</field>
+            <field name="sequence">96</field>
+            <field name="sistema_id" ref="sistema_transporte"/>
+        </record>
+        <record id="subsistema_13_097" model="pv.subsistema">
+            <field name="name">Manguera de bajada de semilla</field>
+            <field name="codigo">97</field>
+            <field name="sequence">97</field>
+            <field name="sistema_id" ref="sistema_transporte"/>
+        </record>
+        <record id="subsistema_13_098" model="pv.subsistema">
+            <field name="name">Manguera de bajada de fertilizante</field>
+            <field name="codigo">98</field>
+            <field name="sequence">98</field>
+            <field name="sistema_id" ref="sistema_transporte"/>
+        </record>
+        <record id="subsistema_13_099" model="pv.subsistema">
+            <field name="name">Tubo de bajada de semillas</field>
+            <field name="codigo">99</field>
+            <field name="sequence">99</field>
+            <field name="sistema_id" ref="sistema_transporte"/>
+        </record>
+        <record id="subsistema_13_100" model="pv.subsistema">
+            <field name="name">Tubo de bajada de fertilizante</field>
+            <field name="codigo">100</field>
+            <field name="sequence">100</field>
+            <field name="sistema_id" ref="sistema_transporte"/>
+        </record>
+        <record id="subsistema_13_101" model="pv.subsistema">
+            <field name="name">Conductos de transporte de semilla y fertilizante</field>
+            <field name="codigo">101</field>
+            <field name="sequence">101</field>
+            <field name="sistema_id" ref="sistema_transporte"/>
+        </record>
+        <record id="subsistema_13_102" model="pv.subsistema">
+            <field name="name">Turbina de soplado</field>
+            <field name="codigo">102</field>
+            <field name="sequence">102</field>
+            <field name="sistema_id" ref="sistema_transporte"/>
+        </record>
+        <record id="subsistema_13_103" model="pv.subsistema">
+            <field name="name">Conductos de soplado</field>
+            <field name="codigo">103</field>
+            <field name="sequence">103</field>
+            <field name="sistema_id" ref="sistema_transporte"/>
+        </record>
+        <record id="subsistema_14_104" model="pv.subsistema">
+            <field name="name">Turbina de succión (sin correa)</field>
+            <field name="codigo">104</field>
+            <field name="sequence">104</field>
+            <field name="sistema_id" ref="sistema_aspiracion"/>
+        </record>
+        <record id="subsistema_14_105" model="pv.subsistema">
+            <field name="name">Barra cardánica</field>
+            <field name="codigo">105</field>
+            <field name="sequence">105</field>
+            <field name="sistema_id" ref="sistema_aspiracion"/>
+        </record>
+        <record id="subsistema_14_106" model="pv.subsistema">
+            <field name="name">Conductos colectores, bridas y niples</field>
+            <field name="codigo">106</field>
+            <field name="sequence">106</field>
+            <field name="sistema_id" ref="sistema_aspiracion"/>
+        </record>
+        <record id="subsistema_14_107" model="pv.subsistema">
+            <field name="name">Manguera de succión</field>
+            <field name="codigo">107</field>
+            <field name="sequence">107</field>
+            <field name="sistema_id" ref="sistema_aspiracion"/>
+        </record>
+        <record id="subsistema_14_108" model="pv.subsistema">
+            <field name="name">Vacuómetro</field>
+            <field name="codigo">108</field>
+            <field name="sequence">108</field>
+            <field name="sistema_id" ref="sistema_aspiracion"/>
+        </record>
+        <record id="subsistema_14_197" model="pv.subsistema">
+            <field name="name">Correa de turbina</field>
+            <field name="codigo">197</field>
+            <field name="sequence">197</field>
+            <field name="sistema_id" ref="sistema_aspiracion"/>
+        </record>
+        <record id="subsistema_15_109" model="pv.subsistema">
+            <field name="name">Monitor 2020 y MCC</field>
+            <field name="codigo">109</field>
+            <field name="sequence">109</field>
+            <field name="sistema_id" ref="sistema_precision_planting"/>
+        </record>
+        <record id="subsistema_15_110" model="pv.subsistema">
+            <field name="name">Arnés de tractor y cable de alimentación</field>
+            <field name="codigo">110</field>
+            <field name="sequence">110</field>
+            <field name="sistema_id" ref="sistema_precision_planting"/>
+        </record>
+        <record id="subsistema_15_111" model="pv.subsistema">
+            <field name="name">Cable adaptador GPS</field>
+            <field name="codigo">111</field>
+            <field name="sequence">111</field>
+            <field name="sistema_id" ref="sistema_precision_planting"/>
+        </record>
+        <record id="subsistema_15_112" model="pv.subsistema">
+            <field name="name">Radar</field>
+            <field name="codigo">112</field>
+            <field name="sequence">112</field>
+            <field name="sistema_id" ref="sistema_precision_planting"/>
+        </record>
+        <record id="subsistema_15_113" model="pv.subsistema">
+            <field name="name">Cable potencia y CAN tractor</field>
+            <field name="codigo">113</field>
+            <field name="sequence">113</field>
+            <field name="sistema_id" ref="sistema_precision_planting"/>
+        </record>
+        <record id="subsistema_15_114" model="pv.subsistema">
+            <field name="name">Cable prolongación CAN</field>
+            <field name="codigo">114</field>
+            <field name="sequence">114</field>
+            <field name="sistema_id" ref="sistema_precision_planting"/>
+        </record>
+        <record id="subsistema_15_115" model="pv.subsistema">
+            <field name="name">Cable potencia y CAN sembradora</field>
+            <field name="codigo">115</field>
+            <field name="sequence">115</field>
+            <field name="sistema_id" ref="sistema_precision_planting"/>
+        </record>
+        <record id="subsistema_15_116" model="pv.subsistema">
+            <field name="name">PDM</field>
+            <field name="codigo">116</field>
+            <field name="sequence">116</field>
+            <field name="sistema_id" ref="sistema_precision_planting"/>
+        </record>
+        <record id="subsistema_15_117" model="pv.subsistema">
+            <field name="name">Cable de potencia Apex</field>
+            <field name="codigo">117</field>
+            <field name="sequence">117</field>
+            <field name="sistema_id" ref="sistema_precision_planting"/>
+        </record>
+        <record id="subsistema_15_118" model="pv.subsistema">
+            <field name="name">Espina de pescado</field>
+            <field name="codigo">118</field>
+            <field name="sequence">118</field>
+            <field name="sistema_id" ref="sistema_precision_planting"/>
+        </record>
+        <record id="subsistema_15_119" model="pv.subsistema">
+            <field name="name">Cable SRM</field>
+            <field name="codigo">119</field>
+            <field name="sequence">119</field>
+            <field name="sistema_id" ref="sistema_precision_planting"/>
+        </record>
+        <record id="subsistema_15_120" model="pv.subsistema">
+            <field name="name">SRM</field>
+            <field name="codigo">120</field>
+            <field name="sequence">120</field>
+            <field name="sistema_id" ref="sistema_precision_planting"/>
+        </record>
+        <record id="subsistema_15_121" model="pv.subsistema">
+            <field name="name">Tubo Wave Vision</field>
+            <field name="codigo">121</field>
+            <field name="sequence">121</field>
+            <field name="sistema_id" ref="sistema_precision_planting"/>
+        </record>
+        <record id="subsistema_15_122" model="pv.subsistema">
+            <field name="name">Celda de carga</field>
+            <field name="codigo">122</field>
+            <field name="sequence">122</field>
+            <field name="sistema_id" ref="sistema_precision_planting"/>
+        </record>
+        <record id="subsistema_15_123" model="pv.subsistema">
+            <field name="name">Motor vDrive</field>
+            <field name="codigo">123</field>
+            <field name="sequence">123</field>
+            <field name="sistema_id" ref="sistema_precision_planting"/>
+        </record>
+        <record id="subsistema_15_124" model="pv.subsistema">
+            <field name="name">Sensor de vacío de aire</field>
+            <field name="codigo">124</field>
+            <field name="sequence">124</field>
+            <field name="sistema_id" ref="sistema_precision_planting"/>
+        </record>
+        <record id="subsistema_15_125" model="pv.subsistema">
+            <field name="name">Sensor de levante Wisker</field>
+            <field name="codigo">125</field>
+            <field name="sequence">125</field>
+            <field name="sistema_id" ref="sistema_precision_planting"/>
+        </record>
+        <record id="subsistema_15_126" model="pv.subsistema">
+            <field name="name">Pulmón neumático</field>
+            <field name="codigo">126</field>
+            <field name="sequence">126</field>
+            <field name="sistema_id" ref="sistema_precision_planting"/>
+        </record>
+        <record id="subsistema_15_127" model="pv.subsistema">
+            <field name="name">Compresor</field>
+            <field name="codigo">127</field>
+            <field name="sequence">127</field>
+            <field name="sistema_id" ref="sistema_precision_planting"/>
+        </record>
+        <record id="subsistema_15_128" model="pv.subsistema">
+            <field name="name">Línea de aire comprimido</field>
+            <field name="codigo">128</field>
+            <field name="sequence">128</field>
+            <field name="sistema_id" ref="sistema_precision_planting"/>
+        </record>
+        <record id="subsistema_15_129" model="pv.subsistema">
+            <field name="name">Cable 4 pines</field>
+            <field name="codigo">129</field>
+            <field name="sequence">129</field>
+            <field name="sistema_id" ref="sistema_precision_planting"/>
+        </record>
+        <record id="subsistema_15_130" model="pv.subsistema">
+            <field name="name">Cableado Row Flow</field>
+            <field name="codigo">130</field>
+            <field name="sequence">130</field>
+            <field name="sistema_id" ref="sistema_precision_planting"/>
+        </record>
+        <record id="subsistema_15_131" model="pv.subsistema">
+            <field name="name">Cable 9 pines Row Flow</field>
+            <field name="codigo">131</field>
+            <field name="sequence">131</field>
+            <field name="sistema_id" ref="sistema_precision_planting"/>
+        </record>
+        <record id="subsistema_15_132" model="pv.subsistema">
+            <field name="name">Cable potencia a embragues</field>
+            <field name="codigo">132</field>
+            <field name="sequence">132</field>
+            <field name="sistema_id" ref="sistema_precision_planting"/>
+        </record>
+        <record id="subsistema_15_133" model="pv.subsistema">
+            <field name="name">Módulo de relés</field>
+            <field name="codigo">133</field>
+            <field name="sequence">133</field>
+            <field name="sistema_id" ref="sistema_precision_planting"/>
+        </record>
+        <record id="subsistema_15_134" model="pv.subsistema">
+            <field name="name">Módulo Row Flow</field>
+            <field name="codigo">134</field>
+            <field name="sequence">134</field>
+            <field name="sistema_id" ref="sistema_precision_planting"/>
+        </record>
+        <record id="subsistema_15_135" model="pv.subsistema">
+            <field name="name">Módulo Smart Connector</field>
+            <field name="codigo">135</field>
+            <field name="sequence">135</field>
+            <field name="sistema_id" ref="sistema_precision_planting"/>
+        </record>
+        <record id="subsistema_15_136" model="pv.subsistema">
+            <field name="name">Sensor RPM motor PP</field>
+            <field name="codigo">136</field>
+            <field name="sequence">136</field>
+            <field name="sistema_id" ref="sistema_precision_planting"/>
+        </record>
+        <record id="subsistema_15_137" model="pv.subsistema">
+            <field name="name">RUM</field>
+            <field name="codigo">137</field>
+            <field name="sequence">137</field>
+            <field name="sistema_id" ref="sistema_precision_planting"/>
+        </record>
+        <record id="subsistema_15_138" model="pv.subsistema">
+            <field name="name">Equipo hidráulico Delta Force</field>
+            <field name="codigo">138</field>
+            <field name="sequence">138</field>
+            <field name="sistema_id" ref="sistema_precision_planting"/>
+        </record>
+        <record id="subsistema_15_139" model="pv.subsistema">
+            <field name="name">Cilindro Delta Force</field>
+            <field name="codigo">139</field>
+            <field name="sequence">139</field>
+            <field name="sistema_id" ref="sistema_precision_planting"/>
+        </record>
+        <record id="subsistema_15_176" model="pv.subsistema">
+            <field name="name">Alternador</field>
+            <field name="codigo">176</field>
+            <field name="sequence">176</field>
+            <field name="sistema_id" ref="sistema_precision_planting"/>
+        </record>
+        <record id="subsistema_15_184" model="pv.subsistema">
+            <field name="name">Monitor 2020 Gen3 y MCC</field>
+            <field name="codigo">184</field>
+            <field name="sequence">184</field>
+            <field name="sistema_id" ref="sistema_precision_planting"/>
+        </record>
+        <record id="subsistema_15_185" model="pv.subsistema">
+            <field name="name">Sistema vApply</field>
+            <field name="codigo">185</field>
+            <field name="sequence">185</field>
+            <field name="sistema_id" ref="sistema_precision_planting"/>
+        </record>
+        <record id="subsistema_15_198" model="pv.subsistema">
+            <field name="name">Clarity</field>
+            <field name="codigo">198</field>
+            <field name="sequence">198</field>
+            <field name="sistema_id" ref="sistema_precision_planting"/>
+        </record>
+        <record id="subsistema_15_199" model="pv.subsistema">
+            <field name="name">Smart Firmer</field>
+            <field name="codigo">199</field>
+            <field name="sequence">199</field>
+            <field name="sistema_id" ref="sistema_precision_planting"/>
+        </record>
+        <record id="subsistema_16_140" model="pv.subsistema">
+            <field name="name">Monitor MAP7 Lite</field>
+            <field name="codigo">140</field>
+            <field name="sequence">140</field>
+            <field name="sistema_id" ref="sistema_leaf"/>
+        </record>
+        <record id="subsistema_16_141" model="pv.subsistema">
+            <field name="name">Cable de alimentación MAP7</field>
+            <field name="codigo">141</field>
+            <field name="sequence">141</field>
+            <field name="sistema_id" ref="sistema_leaf"/>
+        </record>
+        <record id="subsistema_16_142" model="pv.subsistema">
+            <field name="name">Cable lanza sembradora</field>
+            <field name="codigo">142</field>
+            <field name="sequence">142</field>
+            <field name="sistema_id" ref="sistema_leaf"/>
+        </record>
+        <record id="subsistema_16_143" model="pv.subsistema">
+            <field name="name">Ramal</field>
+            <field name="codigo">143</field>
+            <field name="sequence">143</field>
+            <field name="sistema_id" ref="sistema_leaf"/>
+        </record>
+        <record id="subsistema_16_144" model="pv.subsistema">
+            <field name="name">Prolongación de ramal</field>
+            <field name="codigo">144</field>
+            <field name="sequence">144</field>
+            <field name="sistema_id" ref="sistema_leaf"/>
+        </record>
+        <record id="subsistema_16_145" model="pv.subsistema">
+            <field name="name">Sensor 5 LED</field>
+            <field name="codigo">145</field>
+            <field name="sequence">145</field>
+            <field name="sistema_id" ref="sistema_leaf"/>
+        </record>
+        <record id="subsistema_16_146" model="pv.subsistema">
+            <field name="name">Sensor 7 LED</field>
+            <field name="codigo">146</field>
+            <field name="sequence">146</field>
+            <field name="sistema_id" ref="sistema_leaf"/>
+        </record>
+        <record id="subsistema_16_147" model="pv.subsistema">
+            <field name="name">Sensor RPM Leaf con nodo</field>
+            <field name="codigo">147</field>
+            <field name="sequence">147</field>
+            <field name="sistema_id" ref="sistema_leaf"/>
+        </record>
+        <record id="subsistema_16_148" model="pv.subsistema">
+            <field name="name">Sensor de vacío Leaf con nodo</field>
+            <field name="codigo">148</field>
+            <field name="sequence">148</field>
+            <field name="sistema_id" ref="sistema_leaf"/>
+        </record>
+        <record id="subsistema_16_149" model="pv.subsistema">
+            <field name="name">Sensor de presión Leaf con nodo</field>
+            <field name="codigo">149</field>
+            <field name="sequence">149</field>
+            <field name="sistema_id" ref="sistema_leaf"/>
+        </record>
+        <record id="subsistema_16_150" model="pv.subsistema">
+            <field name="name">Sensor de levante Leaf</field>
+            <field name="codigo">150</field>
+            <field name="sequence">150</field>
+            <field name="sistema_id" ref="sistema_leaf"/>
+        </record>
+        <record id="subsistema_16_151" model="pv.subsistema">
+            <field name="name">Antena receptora GPS</field>
+            <field name="codigo">151</field>
+            <field name="sequence">151</field>
+            <field name="sistema_id" ref="sistema_leaf"/>
+        </record>
+        <record id="subsistema_16_152" model="pv.subsistema">
+            <field name="name">ECU Leaf</field>
+            <field name="codigo">152</field>
+            <field name="sequence">152</field>
+            <field name="sistema_id" ref="sistema_leaf"/>
+        </record>
+        <record id="subsistema_16_153" model="pv.subsistema">
+            <field name="name">Nodo de caja variadora</field>
+            <field name="codigo">153</field>
+            <field name="sequence">153</field>
+            <field name="sistema_id" ref="sistema_leaf"/>
+        </record>
+        <record id="subsistema_16_154" model="pv.subsistema">
+            <field name="name">Consola de mando</field>
+            <field name="codigo">154</field>
+            <field name="sequence">154</field>
+            <field name="sistema_id" ref="sistema_leaf"/>
+        </record>
+        <record id="subsistema_16_177" model="pv.subsistema">
+            <field name="name">Cable de alimentación</field>
+            <field name="codigo">177</field>
+            <field name="sequence">177</field>
+            <field name="sistema_id" ref="sistema_leaf"/>
+        </record>
+        <record id="subsistema_16_178" model="pv.subsistema">
+            <field name="name">Sensor 4 LED</field>
+            <field name="codigo">178</field>
+            <field name="sequence">178</field>
+            <field name="sistema_id" ref="sistema_leaf"/>
+        </record>
+        <record id="subsistema_16_179" model="pv.subsistema">
+            <field name="name">Filtro de señal de radar</field>
+            <field name="codigo">179</field>
+            <field name="sequence">179</field>
+            <field name="sistema_id" ref="sistema_leaf"/>
+        </record>
+        <record id="subsistema_16_180" model="pv.subsistema">
+            <field name="name">Cable adaptación radar PP ("Y")</field>
+            <field name="codigo">180</field>
+            <field name="sequence">180</field>
+            <field name="sistema_id" ref="sistema_leaf"/>
+        </record>
+        <record id="subsistema_16_189" model="pv.subsistema">
+            <field name="name">Monitor MAP7 Pro</field>
+            <field name="codigo">189</field>
+            <field name="sequence">189</field>
+            <field name="sistema_id" ref="sistema_leaf"/>
+        </record>
+        <record id="subsistema_16_190" model="pv.subsistema">
+            <field name="name">Radar</field>
+            <field name="codigo">190</field>
+            <field name="sequence">190</field>
+            <field name="sistema_id" ref="sistema_leaf"/>
+        </record>
+        <record id="subsistema_16_191" model="pv.subsistema">
+            <field name="name">Monitor MAP7 Plus</field>
+            <field name="codigo">191</field>
+            <field name="sequence">191</field>
+            <field name="sistema_id" ref="sistema_leaf"/>
+        </record>
+        <record id="subsistema_16_192" model="pv.subsistema">
+            <field name="name">Monitor Orizon</field>
+            <field name="codigo">192</field>
+            <field name="sequence">192</field>
+            <field name="sistema_id" ref="sistema_leaf"/>
+        </record>
+        <record id="subsistema_16_193" model="pv.subsistema">
+            <field name="name">Concentrador</field>
+            <field name="codigo">193</field>
+            <field name="sequence">193</field>
+            <field name="sistema_id" ref="sistema_leaf"/>
+        </record>
+        <record id="subsistema_16_209" model="pv.subsistema">
+            <field name="name">Motor eléctrico</field>
+            <field name="codigo">209</field>
+            <field name="sequence">209</field>
+            <field name="sistema_id" ref="sistema_leaf"/>
+        </record>
+        <record id="subsistema_16_210" model="pv.subsistema">
+            <field name="name">Cable adaptador GPS</field>
+            <field name="codigo">210</field>
+            <field name="sequence">210</field>
+            <field name="sistema_id" ref="sistema_leaf"/>
+        </record>
+        <record id="subsistema_16_211" model="pv.subsistema">
+            <field name="name">Kit Conectia</field>
+            <field name="codigo">211</field>
+            <field name="sequence">211</field>
+            <field name="sistema_id" ref="sistema_leaf"/>
+        </record>
+        <record id="subsistema_16_212" model="pv.subsistema">
+            <field name="name">Cableado de ECU</field>
+            <field name="codigo">212</field>
+            <field name="sequence">212</field>
+            <field name="sistema_id" ref="sistema_leaf"/>
+        </record>
+        <record id="subsistema_16_213" model="pv.subsistema">
+            <field name="name">Sensor RPM con linterna</field>
+            <field name="codigo">213</field>
+            <field name="sequence">213</field>
+            <field name="sistema_id" ref="sistema_leaf"/>
+        </record>
+        <record id="subsistema_16_214" model="pv.subsistema">
+            <field name="name">Cableado kit cámaras</field>
+            <field name="codigo">214</field>
+            <field name="sequence">214</field>
+            <field name="sistema_id" ref="sistema_leaf"/>
+        </record>
+        <record id="subsistema_16_215" model="pv.subsistema">
+            <field name="name">Kit cámaras</field>
+            <field name="codigo">215</field>
+            <field name="sequence">215</field>
+            <field name="sistema_id" ref="sistema_leaf"/>
+        </record>
+        <record id="subsistema_17_155" model="pv.subsistema">
+            <field name="name">Monitor Fusion</field>
+            <field name="codigo">155</field>
+            <field name="sequence">155</field>
+            <field name="sistema_id" ref="sistema_cuffia"/>
+        </record>
+        <record id="subsistema_17_156" model="pv.subsistema">
+            <field name="name">Cable de alimentación del monitor</field>
+            <field name="codigo">156</field>
+            <field name="sequence">156</field>
+            <field name="sistema_id" ref="sistema_cuffia"/>
+        </record>
+        <record id="subsistema_17_157" model="pv.subsistema">
+            <field name="name">Cable sobre lanza</field>
+            <field name="codigo">157</field>
+            <field name="sequence">157</field>
+            <field name="sistema_id" ref="sistema_cuffia"/>
+        </record>
+        <record id="subsistema_17_158" model="pv.subsistema">
+            <field name="name">Nodo mando de caja variadora</field>
+            <field name="codigo">158</field>
+            <field name="sequence">158</field>
+            <field name="sistema_id" ref="sistema_cuffia"/>
+        </record>
+        <record id="subsistema_17_159" model="pv.subsistema">
+            <field name="name">Sensor de presión con nodo</field>
+            <field name="codigo">159</field>
+            <field name="sequence">159</field>
+            <field name="sistema_id" ref="sistema_cuffia"/>
+        </record>
+        <record id="subsistema_17_160" model="pv.subsistema">
+            <field name="name">Sensor de vacío con nodo</field>
+            <field name="codigo">160</field>
+            <field name="sequence">160</field>
+            <field name="sistema_id" ref="sistema_cuffia"/>
+        </record>
+        <record id="subsistema_17_161" model="pv.subsistema">
+            <field name="name">Nodo electro presión dual</field>
+            <field name="codigo">161</field>
+            <field name="sequence">161</field>
+            <field name="sistema_id" ref="sistema_cuffia"/>
+        </record>
+        <record id="subsistema_17_162" model="pv.subsistema">
+            <field name="name">Nodo sensado semilla / fertilizante</field>
+            <field name="codigo">162</field>
+            <field name="sequence">162</field>
+            <field name="sistema_id" ref="sistema_cuffia"/>
+        </record>
+        <record id="subsistema_17_163" model="pv.subsistema">
+            <field name="name">Cableado</field>
+            <field name="codigo">163</field>
+            <field name="sequence">163</field>
+            <field name="sistema_id" ref="sistema_cuffia"/>
+        </record>
+        <record id="subsistema_17_164" model="pv.subsistema">
+            <field name="name">Sensor de levante</field>
+            <field name="codigo">164</field>
+            <field name="sequence">164</field>
+            <field name="sistema_id" ref="sistema_cuffia"/>
+        </record>
+        <record id="subsistema_17_165" model="pv.subsistema">
+            <field name="name">Sensor RPM</field>
+            <field name="codigo">165</field>
+            <field name="sequence">165</field>
+            <field name="sistema_id" ref="sistema_cuffia"/>
+        </record>
+        <record id="subsistema_17_166" model="pv.subsistema">
+            <field name="name">Sensor 3 LED</field>
+            <field name="codigo">166</field>
+            <field name="sequence">166</field>
+            <field name="sistema_id" ref="sistema_cuffia"/>
+        </record>
+        <record id="subsistema_17_167" model="pv.subsistema">
+            <field name="name">Sensor 4 LED</field>
+            <field name="codigo">167</field>
+            <field name="sequence">167</field>
+            <field name="sistema_id" ref="sistema_cuffia"/>
+        </record>
+        <record id="subsistema_18_168" model="pv.subsistema">
+            <field name="name">Lona</field>
+            <field name="codigo">168</field>
+            <field name="sequence">168</field>
+            <field name="sistema_id" ref="sistema_accesorios"/>
+        </record>
+        <record id="subsistema_18_169" model="pv.subsistema">
+            <field name="name">Balanza</field>
+            <field name="codigo">169</field>
+            <field name="sequence">169</field>
+            <field name="sistema_id" ref="sistema_accesorios"/>
+        </record>
+        <record id="subsistema_18_170" model="pv.subsistema">
+            <field name="name">Manual de instrucciones</field>
+            <field name="codigo">170</field>
+            <field name="sequence">170</field>
+            <field name="sistema_id" ref="sistema_accesorios"/>
+        </record>
+        <record id="subsistema_18_186" model="pv.subsistema">
+            <field name="name">Enganche trasero</field>
+            <field name="codigo">186</field>
+            <field name="sequence">186</field>
+            <field name="sistema_id" ref="sistema_accesorios"/>
+        </record>
+        <record id="subsistema_18_187" model="pv.subsistema">
+            <field name="name">Iluminación</field>
+            <field name="codigo">187</field>
+            <field name="sequence">187</field>
+            <field name="sistema_id" ref="sistema_accesorios"/>
+        </record>
+        <record id="subsistema_18_216" model="pv.subsistema">
+            <field name="name">Kit de calibración</field>
+            <field name="codigo">216</field>
+            <field name="sequence">216</field>
+            <field name="sistema_id" ref="sistema_accesorios"/>
+        </record>
+        <record id="subsistema_19_200" model="pv.subsistema">
+            <field name="name">Sensor de levante</field>
+            <field name="codigo">200</field>
+            <field name="sequence">200</field>
+            <field name="sistema_id" ref="sistema_arag"/>
+        </record>
+        <record id="subsistema_19_201" model="pv.subsistema">
+            <field name="name">Motor eléctrico</field>
+            <field name="codigo">201</field>
+            <field name="sequence">201</field>
+            <field name="sistema_id" ref="sistema_arag"/>
+        </record>
+        <record id="subsistema_19_202" model="pv.subsistema">
+            <field name="name">Kit cámaras</field>
+            <field name="codigo">202</field>
+            <field name="sequence">202</field>
+            <field name="sistema_id" ref="sistema_arag"/>
+        </record>
+        <record id="subsistema_19_203" model="pv.subsistema">
+            <field name="name">Cableado kit cámaras</field>
+            <field name="codigo">203</field>
+            <field name="sequence">203</field>
+            <field name="sistema_id" ref="sistema_arag"/>
+        </record>
+        <record id="subsistema_19_204" model="pv.subsistema">
+            <field name="name">Sensor 4 LED fertilizante</field>
+            <field name="codigo">204</field>
+            <field name="sequence">204</field>
+            <field name="sistema_id" ref="sistema_arag"/>
+        </record>
+        <record id="subsistema_19_205" model="pv.subsistema">
+            <field name="name">Sensor 4 LED semilla</field>
+            <field name="codigo">205</field>
+            <field name="sequence">205</field>
+            <field name="sistema_id" ref="sistema_arag"/>
+        </record>
+        <record id="subsistema_19_206" model="pv.subsistema">
+            <field name="name">Cableado</field>
+            <field name="codigo">206</field>
+            <field name="sequence">206</field>
+            <field name="sistema_id" ref="sistema_arag"/>
+        </record>
+        <record id="subsistema_19_207" model="pv.subsistema">
+            <field name="name">ECU</field>
+            <field name="codigo">207</field>
+            <field name="sequence">207</field>
+            <field name="sistema_id" ref="sistema_arag"/>
+        </record>
+        <record id="subsistema_19_208" model="pv.subsistema">
+            <field name="name">Sensor de RPM</field>
+            <field name="codigo">208</field>
+            <field name="sequence">208</field>
+            <field name="sistema_id" ref="sistema_arag"/>
+        </record>
+    </data>
+</odoo>

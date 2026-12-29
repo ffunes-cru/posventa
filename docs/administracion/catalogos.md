@@ -9,6 +9,15 @@ resolverlo. Los mantiene el Administrador de Posventa desde **Posventa ‣ Confi
 | Tipos de desvío de los reclamos Pre-PM | **Tipos de Desvío** |
 | Motivos de rechazo y de falta de cobertura | **Motivos de Rechazo** |
 
+## Códigos de SAP
+
+Los sistemas y subsistemas vienen cargados con los códigos del catálogo de avisos de SAP. El sistema lleva el código
+del grupo (`ZCS-0001`) y el subsistema, el suyo dentro del grupo. Un mismo código de subsistema puede estar en dos
+sistemas distintos.
+
+El nombre se puede cambiar; el código conviene dejarlo como está. Las actualizaciones del módulo no pisan los cambios.
+Un subsistema nuevo de SAP hay que agregarlo a mano. Los problemas no se cargan desde SAP.
+
 ## Agregar una pregunta a los reclamos de un subsistema
 
 1. Abrir el subsistema en **Posventa ‣ Configuración ‣ Subsistemas**.
