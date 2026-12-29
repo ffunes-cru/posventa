@@ -117,3 +117,23 @@ class TestImportMaquinas(TestPosventaCommon):
         maquinas = self.env['pv.maquina'].search(wizard.action_import()['domain'], order='of')
         self.assertEqual(maquinas.mapped('fecha_salida_fabrica'), [date(2026, 3, 15), date(2026, 1, 2), date.today()])
         self.assertEqual(maquinas[0].garantia_vence, date(2027, 3, 15))
+
+    def test_06_modulos_y_numero_de_maquina(self):
+        """Las columnas opcionales cargan los otros módulos; una OF repetida en cualquier módulo es un error."""
+        a = self.concesionario_a.name
+        self.env['pv.maquina'].create({'tipo': 'gringa', 'of': 'OF-M0', 'of_modulo_2': 'OF-M0B',
+                                       'concesionario_id': self.concesionario_a.id})
+        wizard = self._wizard(
+            ['OF-M1', 'domina', a, '', '', '', '', 'OF-M2', '', 31060],
+            ['OF-M2', 'gringa', a, '', '', '', '', '', '', ''],
+            ['OF-M0B', 'gringa', a, '', '', '', '', '', '', ''],
+            ['OF-M3', 'gringa', a, '', '', '', '', 'OF-M3', '', ''],
+            ['OF-M4', 'gringa', a, '', '', '', '', '', '', ''],
+            encabezados=ENCABEZADOS + ['OF Módulo 2', 'of modulo 3', 'Número de Máquina'],
+        )
+        wizard.action_preview()
+        self.assertEqual((wizard.lineas_ok, wizard.lineas_error), (2, 3))
+        maquinas = self.env['pv.maquina'].search(wizard.action_import()['domain'], order='of')
+        self.assertEqual(maquinas.mapped('of'), ['OF-M1', 'OF-M4'])
+        self.assertEqual((maquinas[0].of_modulo_2, maquinas[0].numero_maquina), ('OF-M2', '31060'))
+        self.assertFalse(maquinas[1].of_modulo_2)

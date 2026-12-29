@@ -112,7 +112,8 @@ class PosventaPortal(CustomerPortal):
         elif estado in dict(ESTADO_MAQUINA):
             domain.append(('estado', '=', estado))
         if search:
-            domain += ['|', '|', ('of', 'ilike', search), ('name', 'ilike', search), ('cliente_nombre', 'ilike', search)]
+            domain += ['|', '|', ('name', 'ilike', search), ('cliente_nombre', 'ilike', search),
+                       *request.env['pv.maquina']._dominio_buscar(search)]
         Maquina = request.env['pv.maquina']
         total = Maquina.search_count(domain)
         pager = portal_pager(url='/my/posventa/maquinas', url_args={'search': search, 'estado': estado},
@@ -236,7 +237,8 @@ class PosventaPortal(CustomerPortal):
         if estado in dict(ESTADO_TICKET):
             domain.append(('estado', '=', estado))
         if search:
-            domain += ['|', '|', ('name', 'ilike', search), ('of', 'ilike', search), ('descripcion', 'ilike', search)]
+            domain += ['|', '|', '|', ('name', 'ilike', search), ('of', 'ilike', search), ('descripcion', 'ilike', search),
+                       *request.env['pv.maquina']._dominio_buscar(search, 'maquina_id.')]
         Ticket = request.env['pv.ticket']
         total = Ticket.search_count(domain)
         pager = portal_pager(url='/my/posventa/tickets', url_args={'search': search, 'estado': estado},

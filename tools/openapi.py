@@ -60,6 +60,8 @@ ESQUEMAS = {
                              obligatorio=SI_NO, opciones=lista(TEXTO)),
     'Maquina': objeto(**{
         'of': dict(TEXTO, description='Orden de Fabricación: identifica la máquina.'),
+        'of_modulos': dict(lista(TEXTO), description='OF de los otros módulos, si la máquina tiene más de uno.'),
+        'numero_maquina': opcional(TEXTO),
         'tipo': TEXTO, 'tipo_nombre': TEXTO,
         'estado': dict(TEXTO, enum=['pendiente', 'liberada', 'stock', 'vendida']),
         'concesionario': TEXTO, 'cliente': opcional(TEXTO), 'ciudad': opcional(TEXTO), 'provincia': opcional(TEXTO),
@@ -138,7 +140,8 @@ ESQUEMAS = {
 
 # --- Atajos para escribir operaciones ---
 PARAMETROS = {
-    'of': {'name': 'of', 'in': 'path', 'required': True, 'schema': TEXTO, 'description': 'Orden de Fabricación.'},
+    'of': {'name': 'of', 'in': 'path', 'required': True, 'schema': TEXTO,
+           'description': 'Orden de Fabricación, de cualquiera de los módulos de la máquina.'},
     'numero': {'name': 'numero', 'in': 'path', 'required': True, 'schema': TEXTO, 'description': 'Número del reclamo.'},
     'certificado_id': {'name': 'certificado_id', 'in': 'path', 'required': True, 'schema': ENTERO},
     'archivo_id': {'name': 'archivo_id', 'in': 'path', 'required': True, 'schema': ENTERO},
@@ -181,7 +184,7 @@ RUTAS = {
         respuestas={200: datos(ref('Concesionario'))})},
     '/maquinas': {'get': dict(
         resumen='Máquinas del concesionario y las que le proponen trasladar.',
-        parametros=[filtro('estado'), filtro('buscar', 'OF o nombre del cliente.')] + PAGINA,
+        parametros=[filtro('estado'), filtro('buscar', 'OF, número de máquina o nombre del cliente.')] + PAGINA,
         respuestas={200: pagina(ref('Maquina'))})},
     '/maquinas/{of}': {'get': dict(
         resumen='Una máquina, con su próximo certificado, sus certificados, sus reclamos y qué se puede hacer con ella.',

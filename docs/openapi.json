@@ -158,6 +158,17 @@
             "type": "string",
             "description": "Orden de Fabricación: identifica la máquina."
           },
+          "of_modulos": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "OF de los otros módulos, si la máquina tiene más de uno."
+          },
+          "numero_maquina": {
+            "type": "string",
+            "nullable": true
+          },
           "tipo": {
             "type": "string"
           },
@@ -929,7 +940,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "OF o nombre del cliente."
+            "description": "OF, número de máquina o nombre del cliente."
           },
           {
             "name": "limite",
@@ -1015,7 +1026,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Orden de Fabricación."
+            "description": "Orden de Fabricación, de cualquiera de los módulos de la máquina."
           }
         ]
       }
@@ -1091,7 +1102,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Orden de Fabricación."
+            "description": "Orden de Fabricación, de cualquiera de los módulos de la máquina."
           }
         ],
         "requestBody": {
@@ -1228,7 +1239,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Orden de Fabricación."
+            "description": "Orden de Fabricación, de cualquiera de los módulos de la máquina."
           },
           {
             "name": "Idempotency-Key",
@@ -1323,7 +1334,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Orden de Fabricación."
+            "description": "Orden de Fabricación, de cualquiera de los módulos de la máquina."
           }
         ],
         "requestBody": {
@@ -1435,7 +1446,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Orden de Fabricación."
+            "description": "Orden de Fabricación, de cualquiera de los módulos de la máquina."
           },
           {
             "name": "accion",
@@ -1524,7 +1535,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Orden de Fabricación."
+            "description": "Orden de Fabricación, de cualquiera de los módulos de la máquina."
           }
         ],
         "requestBody": {

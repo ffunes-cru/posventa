@@ -59,6 +59,14 @@ class TestPortalPosventa(TestPosventaCommon, HttpCase):
         self.assertIn('Productor Juan Perez', self.url_open('/my/posventa/maquinas?search=Juan').text)
         self.assertEqual(self.url_open('/my/posventa/certificados').status_code, 200)
 
+        # La OF de otro módulo también encuentra la máquina, sus certificados y sus reclamos
+        self.maquina_a.sudo().of_modulo_2 = 'MODULO-2'
+        self.assertIn('OF-PORTAL-A / MODULO-2', self.url_open(f'/my/posventa/maquina/{self.maquina_a.id}').text)
+        self.assertIn('OF-PORTAL-A', self.url_open('/my/posventa/maquinas?search=MODULO-2').text)
+        self.assertIn(self.ticket_a.name, self.url_open('/my/posventa/tickets?search=MODULO-2').text)
+        certificados = self.env['pv.certificado'].with_user(self.user_concesionario_a).get_portal_list_data('MODULO-2')
+        self.assertEqual({c['maquina_id'] for c in certificados}, {self.maquina_a.id})
+
         # Registros de otro concesionario: vuelve al listado sin mostrar datos
         res = self.url_open(f'/my/posventa/maquina/{self.maquina_b.id}')
         self.assertTrue(res.url.endswith('/my/posventa/maquinas'))

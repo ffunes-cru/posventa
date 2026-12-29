@@ -11,17 +11,19 @@ y sin importar mayúsculas.
 | Columna | Obligatoria | Qué va |
 |---|---|---|
 | `of` | Sí | Orden de fabricación. No puede existir ya ni repetirse en el archivo. |
-| `tipo` | Sí | `pionera`, `gringa`, `drilor`, `plantor` o `mixia`. |
+| `tipo` | Sí | `pionera`, `gringa`, `drilor`, `plantor`, `mixia` o `domina`. |
 | `concesionario` | Sí | Nombre de una empresa marcada **Es Concesionario** (**Posventa ‣ Configuración ‣ Concesionarios**). |
 | `cliente` | No | Nombre de un contacto de Odoo. |
 | `ciudad` | No | Texto libre. |
 | `provincia` | No | Provincia argentina. También `CABA` o `Capital Federal`. |
 | `estado` | No | `liberada` (si está vacío), `stock` o `vendida`. |
+| `of módulo 2`, `of módulo 3` | No | Las OF de los otros módulos, si la máquina tiene más de uno. En `of` va la del primero. Tampoco pueden repetirse. |
+| `número de máquina` | No | El número propio de la máquina, si se conoce. |
 | `salida de fábrica` | No | Fecha desde la que corre la garantía. No puede ser futura. Vacía, queda la fecha de la importación. |
 
 :::{note}
 Las columnas `cliente`, `ciudad`, `provincia` y `estado` tienen que estar en el encabezado aunque estén vacías.
-`salida de fábrica` puede faltar.
+`salida de fábrica`, las OF de los otros módulos y `número de máquina` pueden faltar.
 :::
 
 ## Importar

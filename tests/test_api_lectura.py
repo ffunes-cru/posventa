@@ -110,6 +110,17 @@ class TestApiLectura(ApiCase):
         self._assert_error(self._get('/maquinas/OF-API-B'), 404, 'no_encontrado')
         self._assert_error(self._get('/maquinas/NO-EXISTE'), 404, 'no_encontrado')
 
+    def test_05b_maquina_por_la_of_de_otro_modulo(self):
+        maquina = self.env['pv.maquina'].search([('of', '=', 'OF-API-A')])
+        maquina.write({'of_modulo_2': 'MODULO-2', 'numero_maquina': '31060'})
+        datos = self._datos('/maquinas/MODULO-2')
+        self.assertEqual((datos['of'], datos['of_modulos'], datos['numero_maquina']), ('OF-API-A', ['MODULO-2'], '31060'))
+        self.assertEqual([m['of'] for m in self._datos('/maquinas', buscar='3106')], ['OF-API-A'])
+        self.assertEqual(len(self._datos('/certificados', of='MODULO-2')), 1)
+        self.assertEqual(len(self._datos('/reclamos', of='MODULO-2')), 1)
+        # Lo ajeno sigue sin aparecer, tampoco por el otro módulo
+        self._assert_error(self._get('/maquinas/MODULO-2', self.clave_b), 404, 'no_encontrado')
+
     def test_06_traslado_pendiente_hacia_el_concesionario(self):
         self.maquina_b.with_user(self.user_concesionario_b)._iniciar_transferencia(
             self.concesionario_a, self.env.ref('base.state_ar_s'), 'Rosario')

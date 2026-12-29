@@ -236,7 +236,7 @@ class PosventaApi(http.Controller):
         return registro
 
     def _maquina(self, of):
-        return self._buscar('pv.maquina', [('of', '=', of)])
+        return self._buscar('pv.maquina', request.env['pv.maquina']._dominio_of(of))
 
     def _reclamo(self, numero):
         return self._buscar('pv.ticket', [('name', '=', numero)])
@@ -260,10 +260,11 @@ class PosventaApi(http.Controller):
     @http.route(f'{RAIZ}/maquinas', methods=['GET'], **RUTA)
     @endpoint
     def maquinas(self, **kw):
-        """Máquinas del concesionario y las que le proponen trasladar. Filtros: estado, buscar (OF o cliente)."""
+        """Máquinas del concesionario y las que le proponen trasladar. Filtros: estado, buscar (OF, número de máquina o cliente)."""
         dominio = self._filtro(kw, 'estado', 'estado', ESTADO_MAQUINA)
         if kw.get('buscar'):
-            dominio += ['|', ('of', 'ilike', kw['buscar']), ('cliente_nombre', 'ilike', kw['buscar'])]
+            dominio += ['|', ('cliente_nombre', 'ilike', kw['buscar']),
+                        *request.env['pv.maquina']._dominio_buscar(kw['buscar'])]
         return self._lista('pv.maquina', dominio, formato.maquina, kw, 'create_date desc, id desc')
 
     @http.route(f'{RAIZ}/maquinas/<string:of>', methods=['GET'], **RUTA)
@@ -301,7 +302,7 @@ class PosventaApi(http.Controller):
         dominio = (self._filtro(kw, 'tipo', 'tipo', Certificado._fields['tipo'].selection)
                    + self._filtro(kw, 'estado', 'estado_certificado', Certificado._fields['estado_certificado'].selection))
         if kw.get('of'):
-            dominio.append(('maquina_id.of', '=', kw['of']))
+            dominio += request.env['pv.maquina']._dominio_of(kw['of'], 'maquina_id.')
         return self._lista('pv.certificado', dominio, formato.certificado, kw, 'fecha desc, id desc')
 
     @http.route(f'{RAIZ}/certificados/<int:certificado_id>', methods=['GET'], **RUTA)
@@ -570,7 +571,7 @@ class PosventaApi(http.Controller):
         """Reclamos del concesionario. Filtros: estado, tipo, of, buscar (número o descripción)."""
         dominio = self._filtro(kw, 'estado', 'estado', ESTADO_TICKET) + self._filtro(kw, 'tipo', 'tipo_ticket', TIPO_TICKET)
         if kw.get('of'):
-            dominio.append(('of', '=', kw['of']))
+            dominio += ['|', ('of', '=', kw['of']), *request.env['pv.maquina']._dominio_of(kw['of'], 'maquina_id.')]
         if kw.get('buscar'):
             dominio += ['|', ('name', 'ilike', kw['buscar']), ('descripcion', 'ilike', kw['buscar'])]
         return self._lista('pv.ticket', dominio, formato.reclamo, kw, 'create_date desc, id desc')

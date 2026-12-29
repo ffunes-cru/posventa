@@ -318,8 +318,8 @@ class PvCertificado(models.Model):
         """Certificados visibles por el usuario para el listado del portal."""
         domain = [('active', '=', True)]
         if search_term:
-            domain += ['|', '|', ('maquina_id.of', 'ilike', search_term), ('archivo_nombre', 'ilike', search_term),
-                       ('concesionario_nombre', 'ilike', search_term)]
+            domain += ['|', '|', ('archivo_nombre', 'ilike', search_term), ('concesionario_nombre', 'ilike', search_term),
+                       *self.env['pv.maquina']._dominio_buscar(search_term, 'maquina_id.')]
         if tipo_filter:
             domain.append(('tipo', '=', tipo_filter))
         if estado_filter:
