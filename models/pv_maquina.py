@@ -3,7 +3,8 @@
 from dateutil.relativedelta import relativedelta
 
 from odoo import api, fields, models, _
-from odoo.exceptions import AccessError, UserError
+from odoo.exceptions import AccessError, UserError, ValidationError
+from odoo.fields import Domain
 
 
 TIPO_MAQUINA = [
@@ -12,6 +13,7 @@ TIPO_MAQUINA = [
     ('drilor', 'DRILOR'),
     ('plantor', 'PLANTOR'),
     ('mixia', 'MIXIA'),
+    ('domina', 'DOMINA'),
 ]
 
 ESTADO_MAQUINA = [
@@ -28,7 +30,12 @@ ESTADOS_LIBERABLES = ('stock', 'vendida')
 ESTADOS_MAQUINA_SIN_TICKETS = ('liberada', 'pendiente')
 
 # Datos de fábrica que solo modifica el Administrador de Posventa
-CAMPOS_SOLO_ADMIN = {'of', 'tipo', 'concesionario_id', 'cliente_id', 'ciudad', 'provincia_id', 'fecha_salida_fabrica'}
+CAMPOS_SOLO_ADMIN = {'of', 'of_modulo_2', 'of_modulo_3', 'numero_maquina', 'tipo', 'concesionario_id', 'cliente_id',
+                     'ciudad', 'provincia_id', 'fecha_salida_fabrica'}
+
+# Una máquina de varios módulos tiene una OF por módulo; la identifica la primera
+CAMPOS_OF_MODULOS = ('of_modulo_2', 'of_modulo_3')
+CAMPOS_OF = ('of', *CAMPOS_OF_MODULOS)
 
 # La garantía dura un año desde la salida de fábrica; liberar o trasladar la máquina no la renueva
 GARANTIA_MESES = 12
@@ -39,9 +46,17 @@ class PvMaquina(models.Model):
     _description = 'Máquina Posventa'
     _inherit = ['mail.thread', 'mail.activity.mixin']
     _order = 'create_date desc'
+    _rec_names_search = ['name', 'of_modulo_2', 'of_modulo_3', 'numero_maquina']
 
     name = fields.Char(string='Referencia', compute='_compute_name', store=True)
-    of = fields.Char(string='Orden de Fabricación', required=True, tracking=True, index=True)
+    of = fields.Char(string='Orden de Fabricación', required=True, tracking=True, index=True,
+                     help='Identifica la máquina. Si tiene varios módulos, es la OF del primero.')
+    of_modulo_2 = fields.Char(string='OF del Módulo 2', tracking=True, index='btree_not_null',
+                              help='Solo si la máquina tiene más de un módulo.')
+    of_modulo_3 = fields.Char(string='OF del Módulo 3', tracking=True, index='btree_not_null',
+                              help='Solo si la máquina tiene tres módulos.')
+    numero_maquina = fields.Char(string='Número de Máquina', tracking=True, index='btree_not_null',
+                                 help='Número propio de la máquina, distinto de la OF. Es opcional.')
     tipo = fields.Selection(TIPO_MAQUINA, string='Tipo de Máquina', required=True, tracking=True)
     cliente_id = fields.Many2one('res.partner', string='Cliente', tracking=True)
     # Los related se leen como superusuario: el portal muestra el nombre sin dar acceso al contacto
@@ -97,6 +112,36 @@ class PvMaquina(models.Model):
     is_pv_admin = fields.Boolean(compute='_compute_is_pv_admin')
 
     _of_unique = models.Constraint('UNIQUE(of)', 'Ya existe una máquina con esta Orden de Fabricación.')
+
+    @api.constrains(*CAMPOS_OF)
+    def _check_of_sin_repetir(self):
+        """Una OF es de una sola máquina, sea la principal o la de otro módulo (también si está archivada)."""
+        Maquina = self.sudo().with_context(active_test=False)
+        for rec in self:
+            ofs = rec._ofs()
+            if len(set(ofs)) != len(ofs):
+                raise ValidationError(_('La máquina %s tiene la misma OF en más de un módulo.', rec.of))
+            otra = Maquina.search(
+                Domain('id', '!=', rec.id) & Domain.OR(Domain(campo, 'in', ofs) for campo in CAMPOS_OF), limit=1)
+            if otra:
+                repetidas = ', '.join(sorted(set(ofs) & set(otra._ofs())))
+                raise ValidationError(_('La OF %(ofs)s ya está cargada en la máquina %(maquina)s.',
+                                        ofs=repetidas, maquina=otra.name))
+
+    def _ofs(self):
+        """Las OF de la máquina: la principal y las de los otros módulos."""
+        self.ensure_one()
+        return [self[campo] for campo in CAMPOS_OF if self[campo]]
+
+    @api.model
+    def _dominio_of(self, of, prefijo=''):
+        """Dominio de la máquina que tiene esa OF, en cualquiera de sus módulos."""
+        return list(Domain.OR(Domain(f'{prefijo}{campo}', '=', of) for campo in CAMPOS_OF))
+
+    @api.model
+    def _dominio_buscar(self, texto, prefijo=''):
+        """Dominio de búsqueda por una parte de la OF (de cualquier módulo) o del número de máquina."""
+        return list(Domain.OR(Domain(f'{prefijo}{campo}', 'ilike', texto) for campo in (*CAMPOS_OF, 'numero_maquina')))
 
     # --- Computes ---
     @api.depends('fecha_salida_fabrica')
@@ -205,6 +250,8 @@ class PvMaquina(models.Model):
             'id': self.id,
             'name': self.name or '',
             'of': self.of or '',
+            'of_modulos': [self[campo] for campo in CAMPOS_OF_MODULOS if self[campo]],
+            'numero_maquina': self.numero_maquina or '',
             'tipo_label': dict(TIPO_MAQUINA).get(self.tipo, ''),
             'cliente': self.cliente_nombre or '',
             'ciudad': self.ciudad or '',

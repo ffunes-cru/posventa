@@ -11,7 +11,7 @@ que ya trasladó) sobre un registro al que sí tiene acceso.
 """
 from odoo.tools import html2plaintext
 
-from ..models.pv_maquina import TIPO_MAQUINA
+from ..models.pv_maquina import CAMPOS_OF_MODULOS, TIPO_MAQUINA
 
 RAIZ = '/posventa/api/v1'
 
@@ -40,6 +40,8 @@ def maquina(rec):
     pendiente = rec.estado == 'pendiente'
     return {
         'of': rec.of,
+        'of_modulos': [rec[campo] for campo in CAMPOS_OF_MODULOS if rec[campo]],
+        'numero_maquina': texto(rec.numero_maquina),
         'tipo': rec.tipo,
         'tipo_nombre': dict(TIPO_MAQUINA).get(rec.tipo),
         'estado': rec.estado,

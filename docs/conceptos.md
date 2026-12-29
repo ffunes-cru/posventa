@@ -28,7 +28,7 @@ flowchart LR
 
 | Término | Significado |
 |---|---|
-| **OF** | Orden de Fabricación. Identifica la máquina; es única. |
+| **OF** | Orden de Fabricación. Identifica la máquina; es única. Una máquina de varios módulos tiene una OF por módulo: la identifica la primera y se la encuentra por cualquiera. |
 | **Concesionario** | Empresa de la red que vende y atiende las máquinas. En Odoo es la empresa (`res.partner`) marcada *Es Concesionario* (módulo `concesionarios`); sus empleados son contactos de esa empresa con acceso al portal, o miembros de su equipo de ventas. |
 | **Cliente** | El productor dueño final de la máquina. Es un contacto de Odoo; el concesionario ve solo su nombre. |
 | **Liberada** | Estado de la máquina recién salida de fábrica (o reiniciada): todavía no tiene certificados. No admite reclamos. |

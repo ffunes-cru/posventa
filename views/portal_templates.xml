@@ -268,7 +268,7 @@
                 <div class="card-body">
                     <div class="d-flex flex-wrap justify-content-between gap-2 mb-2">
                         <div>
-                            <div class="text-muted small">OF <t t-out="d['of']"/> · <t t-out="d['tipo_label']"/></div>
+                            <div class="text-muted small">OF <t t-out="' / '.join([d['of'], *d['of_modulos']])"/> · <t t-if="d['numero_maquina']">N° de máquina <t t-out="d['numero_maquina']"/> · </t><t t-out="d['tipo_label']"/></div>
                             <div><i class="fa fa-user me-1"/><t t-out="d['cliente'] or 'Sin cliente asignado'"/></div>
                             <div class="text-muted small"><t t-out="d['ciudad']"/><t t-if="d['provincia']">, <t t-out="d['provincia']"/></t></div>
                         </div>

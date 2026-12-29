@@ -673,3 +673,25 @@ class TestMaquinaCertificados(TestPosventaCommon):
 
         with self.assertRaises(UserError):
             maquina.with_user(self.user_concesionario_a).write({'fecha_salida_fabrica': hoy})
+
+    def test_13_of_de_los_otros_modulos(self):
+        """Una máquina de varios módulos se encuentra por cualquiera de sus OF, y ninguna OF se repite."""
+        Maquina = self.env['pv.maquina']
+        base = {'tipo': 'domina', 'concesionario_id': self.concesionario_a.id}
+        maquina = Maquina.create({**base, 'of': '90666', 'of_modulo_2': '90667', 'numero_maquina': '91060'})
+        for texto in ('90666', '90667', '91060'):
+            self.assertEqual(Maquina.name_search(texto), [(maquina.id, maquina.display_name)], texto)
+            self.assertEqual(Maquina.search(Maquina._dominio_buscar(texto)), maquina, texto)
+        self.assertEqual(Maquina.search(Maquina._dominio_of('90667')), maquina)
+        self.assertFalse(Maquina.search(Maquina._dominio_of('91060')), 'el número de máquina no es una OF')
+
+        for vals in ({'of': '90667'}, {'of': '90700', 'of_modulo_2': '90666'}, {'of': '90700', 'of_modulo_3': '90667'},
+                     {'of': '90700', 'of_modulo_2': '90700'}):
+            with self.assertRaises(ValidationError, msg=vals):
+                Maquina.create({**base, **vals})
+        # Tampoco si la otra máquina está archivada
+        maquina.active = False
+        with self.assertRaises(ValidationError):
+            Maquina.create({**base, 'of': '90667'})
+        with self.assertRaises(UserError):
+            maquina.with_user(self.user_concesionario_a).write({'of_modulo_2': '90668'})

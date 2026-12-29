@@ -7,6 +7,9 @@
         <field name="arch" type="xml">
             <list string="Máquinas" create="1">
                 <field name="of"/>
+                <field name="of_modulo_2" optional="hide"/>
+                <field name="of_modulo_3" optional="hide"/>
+                <field name="numero_maquina" optional="hide"/>
                 <field name="tipo"/>
                 <field name="concesionario_id"/>
                 <field name="cliente_id"/>
@@ -62,6 +65,9 @@
                     <group>
                         <group string="Datos de Fábrica">
                             <field name="of" readonly="not is_pv_admin"/>
+                            <field name="of_modulo_2" readonly="not is_pv_admin"/>
+                            <field name="of_modulo_3" readonly="not is_pv_admin" invisible="not of_modulo_2 and not of_modulo_3"/>
+                            <field name="numero_maquina" readonly="not is_pv_admin"/>
                             <field name="tipo" readonly="not is_pv_admin"/>
                             <field name="fecha_salida_fabrica" readonly="not is_pv_admin"/>
                             <field name="garantia_vence"/>
@@ -112,7 +118,7 @@
         <field name="model">pv.maquina</field>
         <field name="arch" type="xml">
             <search>
-                <field name="of"/>
+                <field name="of" string="OF o Número de Máquina" filter_domain="['|', '|', '|', ('of', 'ilike', self), ('of_modulo_2', 'ilike', self), ('of_modulo_3', 'ilike', self), ('numero_maquina', 'ilike', self)]"/>
                 <field name="tipo"/>
                 <field name="concesionario_id"/>
                 <field name="cliente_id"/>
@@ -147,6 +153,9 @@
         <field name="arch" type="xml">
             <list string="Máquinas" create="0" delete="0" edit="0">
                 <field name="of"/>
+                <field name="of_modulo_2" optional="hide"/>
+                <field name="of_modulo_3" optional="hide"/>
+                <field name="numero_maquina" optional="hide"/>
                 <field name="tipo"/>
                 <field name="concesionario_id"/>
                 <field name="cliente_id"/>

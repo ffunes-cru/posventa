@@ -97,7 +97,10 @@ erDiagram
 | `liberacion_solicitada` | boolean | Liberación Solicitada |  |
 | `liberacion_solicitante_id` | many2one | Liberación Solicitada por | → `res.users` |
 | `name` | char | Referencia | calculado (guardado) |
-| `of` | char | Orden de Fabricación | obligatorio |
+| `numero_maquina` | char | Número de Máquina | Número propio de la máquina, distinto de la OF. Es opcional. |
+| `of` | char | Orden de Fabricación | obligatorio; Identifica la máquina. Si tiene varios módulos, es la OF del primero. |
+| `of_modulo_2` | char | OF del Módulo 2 | Solo si la máquina tiene más de un módulo. |
+| `of_modulo_3` | char | OF del Módulo 3 | Solo si la máquina tiene tres módulos. |
 | `provincia_destino_id` | many2one | Provincia Destino | → `res.country.state` |
 | `provincia_id` | many2one | Provincia | → `res.country.state` |
 | `ticket_count` | integer | Ticket Count | calculado |
@@ -106,7 +109,7 @@ erDiagram
 | `tiene_feu` | boolean | Tiene FEU | calculado (guardado) |
 | `tiene_feu_vigente` | boolean | Tiene FEU Vigente | calculado (guardado) |
 | `tiene_fru` | boolean | Tiene FRU | calculado (guardado) |
-| `tipo` | selection | Tipo de Máquina | valores: `pionera`, `gringa`, `drilor`, `plantor`, `mixia`; obligatorio |
+| `tipo` | selection | Tipo de Máquina | valores: `pionera`, `gringa`, `drilor`, `plantor`, `mixia`, `domina`; obligatorio |
 
 ### `pv.problema` — Problema / Código de Falla
 | Campo | Tipo | Etiqueta | Detalle |
@@ -188,7 +191,7 @@ erDiagram
 | `multimedia_ids` | one2many | Archivos Multimedia Pesados | → `pv.ticket.multimedia` |
 | `multimedia_url` | char | Multimedia (link Google Drive) |  |
 | `name` | char | Número |  |
-| `of` | char | Orden de Fabricación | related `m.a.q.u.i.n.a._.i.d...o.f` |
+| `of` | char | Orden de Fabricación | related `m.a.q.u.i.n.a._.i.d...o.f`; Identifica la máquina. Si tiene varios módulos, es la OF del primero. |
 | `operador_id` | many2one | Cargado por | → `res.partner` |
 | `operador_nombre` | char | Nombre del Operador | related `o.p.e.r.a.d.o.r._.i.d...n.a.m.e` |
 | `placeholder_descripcion` | text | Guía para descripción | related `s.u.b.s.i.s.t.e.m.a._.i.d...p.l.a.c.e.h.o.l.d.e.r._.d.e.s.c.r.i.p.c.i.o.n`; Texto de ayuda que se muestra al concesionario para guiar la descripción del problema |

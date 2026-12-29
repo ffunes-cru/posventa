@@ -11,7 +11,7 @@ from odoo import fields, models, _
 from odoo.fields import Domain
 from odoo.exceptions import UserError
 
-from ..models.pv_maquina import TIPO_MAQUINA
+from ..models.pv_maquina import CAMPOS_OF_MODULOS, TIPO_MAQUINA
 
 try:
     import openpyxl
@@ -21,6 +21,9 @@ except ImportError:
 COLUMNAS_ESPERADAS = ['of', 'tipo', 'concesionario', 'cliente', 'ciudad', 'provincia', 'estado']
 # Opcional: si no está o la celda está vacía, la máquina toma la fecha de carga
 COLUMNA_SALIDA_FABRICA = 'salida de fabrica'
+# También opcionales: {columna: campo}
+COLUMNAS_IDENTIFICACION = {'of modulo 2': 'of_modulo_2', 'of modulo 3': 'of_modulo_3',
+                           'numero de maquina': 'numero_maquina'}
 FORMATOS_FECHA = ('%d/%m/%Y', '%d-%m-%Y', '%Y-%m-%d')
 ESTADOS_IMPORTABLES = ('liberada', 'stock', 'vendida')
 FILAS_EN_VISTA_PREVIA = 20
@@ -102,9 +105,9 @@ class PvImportMaquinas(models.TransientModel):
         if not filas:
             raise UserError(_('El archivo está vacío.'))
         encabezados = [str(h or '').strip().lower() for h in filas[0]]
-        # "Salida de fábrica" se acepta con o sin tilde
-        encabezados = [COLUMNA_SALIDA_FABRICA if _clave(h) == _clave(COLUMNA_SALIDA_FABRICA) else h
-                       for h in encabezados]
+        # Las columnas opcionales se aceptan con o sin tilde
+        opcionales = {_clave(c): c for c in (COLUMNA_SALIDA_FABRICA, *COLUMNAS_IDENTIFICACION)}
+        encabezados = [opcionales.get(_clave(h), h) for h in encabezados]
         faltantes = [c for c in COLUMNAS_ESPERADAS if c not in encabezados]
         if faltantes:
             raise UserError(_('Faltan las columnas %(faltantes)s en el archivo. Columnas esperadas: %(esperadas)s',
@@ -143,7 +146,8 @@ class PvImportMaquinas(models.TransientModel):
         provincias = _indice(estados_ar)
         for alias, codigo in ALIAS_PROVINCIAS.items():
             provincias[alias] = estados_ar.filtered(lambda e: e.code == codigo).ids
-        ofs_usadas = set(self.env['pv.maquina'].with_context(active_test=False).search([]).mapped('of'))
+        ofs_usadas = {of for maquina in self.env['pv.maquina'].with_context(active_test=False).search([])
+                      for of in maquina._ofs()}
         tipos = dict(TIPO_MAQUINA)
         hoy = fields.Date.context_today(self)
 
@@ -153,12 +157,15 @@ class PvImportMaquinas(models.TransientModel):
                 _celda(fila, c) for c in ('of', 'tipo', 'concesionario', 'cliente', 'provincia'))
             tipo = tipo.lower()
             estado = _celda(fila, 'estado').lower() or 'liberada'
+            identificacion = {campo: _celda(fila, columna) for columna, campo in COLUMNAS_IDENTIFICACION.items()}
+            ofs = [o for o in (of, *(identificacion[campo] for campo in CAMPOS_OF_MODULOS)) if o]
             problemas = []
 
             if not of:
                 problemas.append(_('OF vacía'))
-            elif of in ofs_usadas:
-                problemas.append(_('OF duplicada (ya existe o se repite en el archivo): %s', of))
+            repetidas = sorted({o for o in ofs if o in ofs_usadas or ofs.count(o) > 1})
+            if repetidas:
+                problemas.append(_('OF duplicada (ya existe o se repite en el archivo): %s', ', '.join(repetidas)))
             if tipo not in tipos:
                 problemas.append(_('Tipo inválido: %s', tipo))
             if not concesionario:
@@ -177,12 +184,13 @@ class PvImportMaquinas(models.TransientModel):
             if salida_fabrica and salida_fabrica > hoy:
                 problemas.append(_('Salida de fábrica en el futuro: %s', salida_fabrica.strftime('%d/%m/%Y')))
 
-            ofs_usadas.add(of)
+            ofs_usadas.update(ofs)
             if problemas:
                 errores.append((linea, of, problemas))
                 continue
             validas.append({
                 'of': of,
+                **{campo: valor for campo, valor in identificacion.items() if valor},
                 'tipo': tipo,
                 'concesionario_id': concesionario_id,
                 'cliente_id': cliente_id,

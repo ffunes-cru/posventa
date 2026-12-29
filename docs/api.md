@@ -42,7 +42,8 @@ Para tener en cuenta:
 
 - **Clave en cada pedido:** encabezado `Authorization: Bearer <clave>`. Sin clave válida, 401.
 - **Cada clave ve solo lo de su concesionario.** Pedir algo de otro responde igual que si no existiera: 404.
-- **Identificadores:** la máquina por su **OF** y el reclamo por su **número** (`TK-000123`). Certificados,
+- **Identificadores:** la máquina por su **OF** (si tiene varios módulos, sirve la de cualquiera; la respuesta trae siempre la
+  primera en `of` y las otras en `of_modulos`) y el reclamo por su **número** (`TK-000123`). Certificados,
   archivos y elementos de catálogo llevan un `id` numérico propio de la API.
 - **Fechas** en ISO 8601: `2026-12-04` y, con hora, `2026-12-04T14:30:00Z` (UTC).
 - **Listas:** parámetros `limite` (1 a 200, por defecto 50) y `desde` (0 a 1.000.000.000, por defecto 0). La respuesta trae
@@ -73,7 +74,7 @@ Error:
 | Ruta (`GET`) | Devuelve | Filtros |
 |---|---|---|
 | `/concesionario` | El concesionario de la clave y cuándo vence la clave. Sirve para probar la conexión. | — |
-| `/maquinas` | Máquinas del concesionario y las que le proponen trasladar. | `estado`, `buscar` (OF o cliente) |
+| `/maquinas` | Máquinas del concesionario y las que le proponen trasladar. | `estado`, `buscar` (OF, número de máquina o cliente) |
 | `/maquinas/<OF>` | La máquina con su próximo certificado a cargar, sus certificados, sus reclamos y qué se puede hacer con ella (`puede`). | — |
 | `/certificados` | Certificados que cargó el concesionario y los de sus máquinas. | `tipo`, `estado`, `of` |
 | `/certificados/<id>` | Un certificado. | — |
