@@ -44,3 +44,5 @@ access_pv_liberar_maquina_wizard_admin,pv.liberar.maquina.wizard admin,model_pv_
 access_sap_consulta_pv_admin,sap.consulta admin posventa,sap_conexion.model_sap_consulta,group_pv_admin,1,0,0,0
 access_pv_sap_aviso_wizard_staff,pv.sap.aviso.wizard staff,model_pv_sap_aviso_wizard,group_pv_staff,1,1,1,1
 access_pv_sap_aviso_wizard_linea_staff,pv.sap.aviso.wizard.linea staff,model_pv_sap_aviso_wizard_linea,group_pv_staff,1,1,1,1
+access_pv_sap_pedido_wizard_staff,pv.sap.pedido.wizard staff,model_pv_sap_pedido_wizard,group_pv_staff,1,1,1,1
+access_pv_sap_pedido_wizard_linea_staff,pv.sap.pedido.wizard.linea staff,model_pv_sap_pedido_wizard_linea,group_pv_staff,1,1,1,1

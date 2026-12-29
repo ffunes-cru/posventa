@@ -301,3 +301,46 @@ class TestSapPantallas(TestPosventaCommon, HttpCase):
             ticket.action_enviar_datos_sap()
         self.assertEqual(self.env['mail.mail'].search_count(dominio), enviados)
 
+    # --- Paginación de pedidos en el portal ---
+    def test_11_paginacion_de_pedidos(self):
+        self.authenticate('concesionario_a', 'concesionario_a')
+        pedidos = [{'Pedido': str(n).zfill(10), 'Concesionario': CODIGO_A} for n in range(1001, 1026)]
+        with self._sap(pedidos):
+            primera = self.url_open('/my/posventa/pedidos?desde=2026-03-01&hasta=2026-03-31').text
+        self.assertIn('/my/posventa/pedido/1020"', primera)
+        self.assertNotIn('/my/posventa/pedido/1021"', primera)
+        self.assertRegex(primera, r'/my/posventa/pedidos/page/2\?[^"]*desde=2026-03-01', 'conserva las fechas')
+        self.assertNotIn('Se muestran los pedidos más nuevos', primera)
+        with self._sap(pedidos) as get:
+            segunda = self.url_open('/my/posventa/pedidos/page/2?desde=2026-03-01&hasta=2026-03-31').text
+        self.assertIn(f"Concesionario eq '{CODIGO_A}'", get.call_args.kwargs['params']['$filter'])
+        self.assertNotIn('/my/posventa/pedido/1020"', segunda)
+        self.assertIn('/my/posventa/pedido/1025"', segunda)
+        with self._sap(pedidos * 8):
+            self.assertIn('Se muestran los pedidos más nuevos', self.url_open('/my/posventa/pedidos').text)
+
+    # --- Ver el pedido desde el ticket (Staff) ---
+    def test_12_el_staff_ve_el_pedido_del_ticket(self):
+        ticket = self.ticket.with_user(self.user_staff)
+        with self.assertRaisesRegex(UserError, 'no tiene cargado el número de pedido'):
+            ticket.action_ver_pedido_sap()
+        ticket.sap_numero_pedido = '5'
+        with self._sap([PEDIDO_A]) as get:
+            accion = ticket.action_ver_pedido_sap()
+        self.assertEqual(get.call_args.kwargs['params']['$filter'],
+                         f"Pedido eq '0000000005' and Concesionario eq '{CODIGO_A}'")
+        asistente = self.env[accion['res_model']].with_user(self.user_staff).browse(accion['res_id'])
+        asistente.invalidate_recordset()
+        self.assertEqual((asistente.pedido, asistente.aviso, asistente.estado_entrega, asistente.fecha),
+                         ('5', '300000001', 'Entrega parcial', date(2026, 3, 2)))
+        self.assertEqual(asistente.posicion_ids.mapped(lambda p: (p.material, p.cantidad, p.estado)),
+                         [('123456', 2.0, 'Entregado')])
+        self.assertEqual(asistente.remito_ids.mapped('entrega'), ['80000007'])
+
+        # El pedido de otro concesionario no se muestra aunque SAP lo devuelva
+        with self._sap([dict(PEDIDO_A, Concesionario=CODIGO_B)]), self.assertLogs(level='WARNING'), \
+                self.assertRaisesRegex(UserError, 'SAP no tiene el pedido'):
+            ticket.action_ver_pedido_sap()
+        with self._sap([PEDIDO_A]) as get, self.assertRaisesRegex(UserError, 'Staff'):
+            self.ticket.with_user(self.user_concesionario_a).action_ver_pedido_sap()
+        get.assert_not_called()
