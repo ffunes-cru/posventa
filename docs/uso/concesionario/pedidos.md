@@ -12,7 +12,8 @@ de SAP en el momento de la consulta.
 3. Hacer clic en **Buscar**.
 
 :::{note}
-Sin fechas, se muestran los pedidos de los últimos 90 días.
+Sin fechas, se muestran los pedidos de los últimos 90 días. Se listan de a 20 por página y hasta 200, los más
+nuevos primero: si hay más, la pantalla lo avisa y conviene acotar las fechas.
 :::
 
 Cada pedido muestra su número, la fecha de creación, el número de aviso y el estado de entrega.

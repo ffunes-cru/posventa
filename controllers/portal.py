@@ -13,12 +13,15 @@ from odoo.exceptions import AccessError, MissingError, UserError, ValidationErro
 from odoo.http import request
 from odoo.addons.portal.controllers.portal import CustomerPortal, pager as portal_pager
 
+from odoo.addons.sap_conexion.models.sap_consulta import MAX_FILAS
+
 from ..models.pv_maquina import ESTADO_MAQUINA
 from ..models.pv_ticket import ESTADO_TICKET
 
 TICKETS_POR_PAGINA = 20
 MAQUINAS_POR_PAGINA = 20
 CERTIFICADOS_POR_PAGINA = 30
+PEDIDOS_POR_PAGINA = 20
 
 ERRORES_DE_NEGOCIO = (AccessError, MissingError, UserError, ValidationError)
 
@@ -281,8 +284,9 @@ class PosventaPortal(CustomerPortal):
         except ValueError:
             return None
 
-    @http.route('/my/posventa/pedidos', type='http', auth='user', website=True)
-    def portal_posventa_pedidos(self, numero='', desde='', hasta='', **kw):
+    @http.route(['/my/posventa/pedidos', '/my/posventa/pedidos/page/<int:page>'],
+                type='http', auth='user', website=True)
+    def portal_posventa_pedidos(self, page=1, numero='', desde='', hasta='', **kw):
         if not self._pv_concesionario():
             return self._pv_render('posventa.portal_sin_concesionario', {})
         Consulta = request.env['pv.sap']
@@ -293,9 +297,14 @@ class PosventaPortal(CustomerPortal):
                 desde=self._pv_fecha(desde), hasta=self._pv_fecha(hasta), numero=numero)]
         except ERRORES_DE_NEGOCIO as e:
             error = e.args[0] if e.args else str(e)
+        # SAP devuelve hasta MAX_FILAS pedidos por consulta; se paginan acá
+        pager = portal_pager(url='/my/posventa/pedidos', url_args={'numero': numero, 'desde': desde, 'hasta': hasta},
+                             total=len(pedidos), page=page, step=PEDIDOS_POR_PAGINA)
         return self._pv_render('posventa.portal_posventa_pedidos', {
             'page_name': 'pv_pedidos',
-            'pedidos': pedidos,
+            'pedidos': pedidos[pager['offset']:pager['offset'] + PEDIDOS_POR_PAGINA],
+            'pager': pager,
+            'incompleto': len(pedidos) >= MAX_FILAS,
             'error': error,
             'numero': numero,
             'desde': desde,

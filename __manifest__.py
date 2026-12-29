@@ -50,6 +50,7 @@ Módulo para la gestión integral de reclamos de posventa:
         'wizard/pv_api_clave_wizard_views.xml',
         'wizard/pv_concesionario_usuario_wizard_views.xml',
         'wizard/pv_sap_aviso_wizard_views.xml',
+        'wizard/pv_sap_pedido_wizard_views.xml',
         # Views
         'views/res_config_settings_views.xml',
         'views/res_partner_views.xml',

@@ -34,6 +34,14 @@ La búsqueda trae solo avisos del concesionario del reclamo: los que en SAP tien
 
 El cuadro de notas de la pestaña es para anotaciones internas.
 
+## Ver el pedido
+
+1. En la pestaña **Datos SAP (IT / PV)**, al lado de **Nro. Pedido SAP**, hacer clic en **Ver pedido**.
+2. Revisar las posiciones, el estado de entrega y los remitos.
+
+Se lee de SAP en el momento y se puede ver con el reclamo en cualquier estado. Si el número es de un pedido de otro
+concesionario, avisa que SAP no lo tiene.
+
 ## Enviar los datos al concesionario
 
 El envío está disponible con el reclamo **ACEPTADO** o **CERRADO** y al menos un número de SAP cargado.
