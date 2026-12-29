@@ -1,7 +1,7 @@
 # Part of Crucianelli Posventa Module
 {
     'name': 'Posventa Crucianelli',
-    'version': '19.0.2.2.0',
+    'version': '19.0.2.4.0',
     'category': 'Services/Aftersales',
     'summary': 'Gestión integral de reclamos de posventa centrada en la máquina',
     'description': """
@@ -35,6 +35,7 @@ Módulo para la gestión integral de reclamos de posventa:
         # Data
         'data/ir_sequence_data.xml',
         'data/pv_sistema_data.xml',
+        'data/pv_subsistema_data.xml',
         'data/pv_tipo_desvio_data.xml',
         'data/pv_tipo_rechazo_data.xml',
         'data/ir_cron_data.xml',
